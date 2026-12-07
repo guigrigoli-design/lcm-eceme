@@ -9,7 +9,7 @@ const scripts = [...read("index.html").matchAll(/<script[^>]*src=["']([^"']+)["'
 const endpoints = [...read("js/app_core.js").matchAll(/\['([^']+)',\s*'(data_[^']+\.json)'\]/g)].map(m=>[m[1],m[2]]);
 const data = () => Object.fromEntries(endpoints.filter(([k])=>k!=="access").map(([k,p])=>[k,JSON.parse(read(p))]));
 function app(store={},alerts=[]){
- const ctx=vm.createContext({localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=v},alert:x=>alerts.push(x),confirm:()=>true,setTimeout:fn=>fn()});
+ const ctx=vm.createContext({URL,localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=v},alert:x=>alerts.push(x),confirm:()=>true,setTimeout:fn=>fn()});
  for(const s of scripts)vm.runInContext(read(s),ctx,{filename:s});
  return vm.runInContext("lcmApp()",ctx);
 }
@@ -49,4 +49,17 @@ test("invalid domains, role lists and oversized text rejected",()=>{
 test("corrupt local storage fails closed and expression-injection IDs are excluded",()=>{
  const a=app({lcm_academic_hub:"not json"});a.loadPersistence();assert.equal(a.projects.length,0);
  const b=app({lcm_academic_hub:JSON.stringify([{id:"1);alert(1);//",title:"Bad",author:"test",description:"",domainId:1,status:"andamento",needsCredit:[],manifests:[]}])});b.loadPersistence();assert.equal(b.projects.length,0);
+});
+
+test("public content encodes unsafe text and preserves permitted intro breaks",()=>{
+ const a=app();a.loading=false;a.view="home";a.data.intro={pt:'Hello<br><img src=x onerror=alert(1)>'};a.data.news=[{image:'x" onerror="alert(1)',title:{pt:'<script>alert(1)</script>'},desc:{pt:'<b>Unsafe</b>'}}];
+ const html=a.renderCurrentView();assert.ok(html.includes("Hello<br>&lt;img"));assert.ok(html.includes("&lt;script&gt;"));assert.ok(!html.includes('src="x" onerror='));
+});
+test("public publication links deny unsafe schemes and encode URL attributes",()=>{
+ const a=app();a.loading=false;a.view="publications";a.data.publications=[{year:2025,title:'Unsafe <img src=x>',link:'javascript:alert(1)'},{year:2025,title:"Safe",link:"https://example.org/article?a=1&b=2"},{year:2025,title:"Malformed",link:'https://example.org/" onmouseover="alert(1)'}];
+ const html=a.renderCurrentView();assert.ok(!html.includes('href="javascript:'));assert.ok(html.includes('href="https://example.org/article?a=1&amp;b=2"'));assert.equal((html.match(/aria-disabled="true"/g)||[]).length,2);assert.ok(!html.includes("<img src=x>"));
+});
+test("public document list preserves explicit file_link and rejects path traversal",()=>{
+ const a=app();a.loading=false;a.view="theses";a.data.theses=[{year:2025,title:"Remote",file_link:"https://example.org/a.pdf"},{year:2025,title:"Local",file_link:"local.pdf"},{year:2025,title:"Blocked",file_link:"../private.pdf"}];
+ const html=a.renderCurrentView();assert.ok(html.includes('href="https://example.org/a.pdf"'));assert.ok(html.includes('href="./local.pdf"'));assert.ok(!html.includes('href="../private.pdf"'));
 });
