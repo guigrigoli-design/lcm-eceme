@@ -9,10 +9,12 @@ function renderResearcherArea(app) {
     return `
         <div class="container mx-auto px-4 py-12">
             <div class="flex flex-wrap gap-3 justify-between items-center mb-10 border-b pb-6">
-                <div><h2 class="text-2xl font-bold text-[#1e3a2c] uppercase">Painel Acadêmico LCM</h2><p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Sessão Ativa: ${lcmEscapeText(app.currentUser)}</p></div>
+                <div><h2 class="text-2xl font-bold text-[#1e3a2c] uppercase">Painel Acadêmico LCM</h2><p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Sessão Ativa: ${lcmEscapeText(app.currentUserName || app.currentUser)}</p></div>
                 <button @click="logout()" class="bg-red-700 text-white px-5 py-2 rounded text-[10px] font-bold uppercase shadow-md hover:bg-red-900 transition">Sair</button>
             </div>
             
+            <p class="mb-5 text-xs border-l-4 border-eb-gold p-3 bg-yellow-50">Ambiente de desenvolvimento: registros acadêmicos locais a este navegador e separados por conta; não compartilhados. Acervo legado preservado, sem importação automática.</p>
+            ${app.currentRole==='administrator'?'<p class="mb-4 text-sm"><a href="auth-dev.html" class="underline font-bold text-[#1e3a2c]">Gestão administrativa experimental (nova autenticação necessária)</a></p>':''}
             <div class="flex flex-wrap justify-center gap-4 sm:gap-12 mb-12 border-b">
                 <button @click="researcherSubView = 'andamento'" class="pb-3 text-xs font-bold uppercase ${app.researcherSubView === 'andamento' ? 'tab-active' : 'text-gray-400'}">Em Andamento</button>
                 <button @click="researcherSubView = 'futuro'" class="pb-3 text-xs font-bold uppercase ${app.researcherSubView === 'futuro' ? 'tab-active' : 'text-gray-400'}">Projetos Futuros</button>
@@ -141,12 +143,14 @@ function renderResearcherArea(app) {
 }
 
 function renderResearcherLogin(app) {
-    return `<div class="px-4 py-12 sm:py-32 flex justify-center"><div class="bg-white p-6 sm:p-12 rounded-xl shadow-2xl border-t-8 border-eb-gold w-full max-w-md text-center">
-        <h3 class="font-bold uppercase text-[#1e3a2c] text-xl mb-8 tracking-tighter">Autenticação Institucional</h3>
-        <div class="space-y-5">
-            <input type="email" x-model="loginEmail" placeholder="E-mail" class="w-full border-2 p-3 rounded text-sm outline-none focus:border-eb-green">
-            <input type="password" x-model="loginPass" placeholder="Senha" class="w-full border-2 p-3 rounded text-sm outline-none focus:border-eb-green">
-            <button @click="handleLogin()" class="w-full bg-[#1e3a2c] text-white font-bold py-3 rounded uppercase text-xs hover:bg-black transition shadow-lg">Entrar</button>
-        </div>
-    </div></div>`;
+ const state=app.authState||{phase:"login"},phase=state.phase;
+ const status=lcmEscapeText(state.error||state.message||"");
+ const button='class="w-full bg-[#1e3a2c] text-white font-bold py-3 rounded uppercase text-xs"';
+ let fields="";
+ if(phase==="login")fields=`<form @submit.prevent="handleLogin()" class="space-y-5"><label for="portal-email">E-mail</label><input id="portal-email" type="email" autocomplete="username" x-model="loginEmail" placeholder="E-mail" required class="w-full border-2 p-3 rounded text-sm"><label for="portal-password">Senha</label><input id="portal-password" type="password" autocomplete="current-password" x-model="loginPass" placeholder="Senha" required class="w-full border-2 p-3 rounded text-sm"><button type="submit" ${button}>Entrar</button><button type="button" @click="recoverPortalPassword()" class="text-sm underline">Esqueci minha senha</button></form>`;
+ else if(phase==="enroll")fields=`<p class="mb-4">Configure um aplicativo autenticador para continuar.</p><button @click="beginMfa()" ${button}>Configurar MFA</button>`;
+ else if(phase==="challenge")fields=`<form @submit.prevent="verifyMfa()" class="space-y-4">${state.secret?'<p class="text-sm break-all select-all">Chave do autenticador: '+lcmEscapeText(state.secret)+'</p>':''}<label for="portal-code">Código de seis dígitos</label><input id="portal-code" inputmode="numeric" autocomplete="one-time-code" x-model="mfaCode" pattern="[0-9]{6}" required class="w-full border-2 p-3 rounded"><button ${button}>Verificar código</button></form>`;
+ else if(phase==="busy")fields='<p role="status">Validando acesso...</p>';
+ else if(phase==="unavailable")fields='<p>Recarregue a página para tentar novamente.</p>';
+ return `<div class="px-4 py-12 sm:py-24 flex justify-center"><div class="bg-white p-6 sm:p-12 rounded-xl shadow-2xl border-t-8 border-eb-gold w-full max-w-md text-center"><h3 class="font-bold uppercase text-[#1e3a2c] text-xl mb-8">Autenticação Institucional</h3><p class="text-xs mb-5">Ambiente de desenvolvimento — acesso exclusivamente por convite.</p><p role="status" aria-live="polite" class="text-sm mb-4">${status}</p>${fields}${["enroll","challenge"].includes(phase)?'<button @click="logout()" class="mt-5 text-sm underline">Cancelar acesso</button>':''}</div></div>`;
 }

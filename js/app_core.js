@@ -72,6 +72,7 @@ function lcmIntroMarkup(value) {
 }
 
 function lcmApp() {
+    let authClient=null, authController=null, initialized=false, signingOut=false;
     return {
         // --- ESTADO INICIAL ---
         view: 'home', 
@@ -80,6 +81,10 @@ function lcmApp() {
         mobileMenuOpen: false, 
         isLoggedIn: false, 
         currentUser: null,
+        currentUserName: '',
+        currentRole: null,
+        authState: {phase:'login',error:'',message:'',secret:''},
+        mfaCode: '',
         activeSlide: 0, 
         cnpSubView: 'coords', 
         researcherSubView: 'andamento',
@@ -87,7 +92,7 @@ function lcmApp() {
         loginPass: '',
         
         // --- DATA BUCKETS ---
-        data: { news: [], researchers: [], theses: [], publications: [], ic: { coords: [], docs: [], students: [] }, coordinators: [], intro: {}, events: [], domains_info: [], access: [], emeriti: [] },
+        data: { news: [], researchers: [], theses: [], publications: [], ic: { coords: [], docs: [], students: [] }, coordinators: [], intro: {}, events: [], domains_info: [], emeriti: [] },
         projects: [], 
 
         // --- FORMULÁRIOS REATIVOS ---
@@ -120,8 +125,10 @@ function lcmApp() {
 
         // --- MÉTODOS DE CICLO DE VIDA ---
         async init() {
+            if (initialized) return;
+            initialized=true;
+            this.initPortalAuth();
             await this.loadAllModules();
-            this.loadPersistence();
             this.loading = false;
         },
 
@@ -131,7 +138,7 @@ function lcmApp() {
                 ['theses', 'data_theses.json'], ['publications', 'data_publications.json'], 
                 ['ic', 'data_ic.json'], ['coordinators', 'data_coordinators.json'], 
                 ['intro', 'data_intro.json'], ['events', 'data_events.json'], 
-                ['domains_info', 'data_domains.json'], ['access', 'data_access.json'],
+                ['domains_info', 'data_domains.json'],
                 ['emeriti', 'data_emeriti.json']
             ];
             await Promise.all(endpoints.map(async ([key, file]) => {
@@ -139,9 +146,6 @@ function lcmApp() {
                     const r = await fetch(`./${file}?v=${Date.now()}`);
                     this.data[key] = await r.json();
                 } catch(e) { 
-                    if (key === 'access') {
-                        console.error("ALERTA CRÍTICO: O arquivo data_access.json falhou no carregamento.");
-                    }
                     this.data[key] = (key === 'ic') ? { coords: [], docs: [], students: [] } : (key === 'intro' ? {} : []);
                 }
             }));
@@ -149,13 +153,18 @@ function lcmApp() {
 
         // --- PERSISTÊNCIA HÍBRIDA ---
         loadPersistence() {
+            this.projects=[];
+            if(!this.isLoggedIn || !this.currentUser) return;
             try {
-                const saved = localStorage.getItem('lcm_academic_hub');
-                this.projects = lcmAcademicRecords(saved ? JSON.parse(saved) : [], this.creditOptions);
-            } catch { this.projects = []; }
+                const saved=localStorage.getItem('lcm_academic_hub_v2:'+this.currentUser);
+                this.projects=lcmAcademicRecords(saved?JSON.parse(saved):[],this.creditOptions);
+            } catch { this.projects=[]; }
         },
-
-        savePersistence() { localStorage.setItem('lcm_academic_hub', JSON.stringify(this.projects)); },
+        savePersistence() {
+            if(!this.isLoggedIn || !this.currentUser) return;
+            try { localStorage.setItem('lcm_academic_hub_v2:'+this.currentUser,JSON.stringify(this.projects)); }
+            catch { alert("Não foi possível guardar o registro neste navegador."); }
+        },
 
         // --- MÉTODOS AUXILIARES CREDIT ---
         toggleRole(role) {
@@ -184,38 +193,55 @@ function lcmApp() {
             setTimeout(() => { this.view = current; }, 50);
         },
 
-        // --- MOTOR DE AUTENTICAÇÃO BLINDADO ---
-        handleLogin() {
-            const inputEmail = (this.loginEmail || '').trim().toLowerCase();
-            const inputPass = (this.loginPass || '').trim();
-
-            if (!inputEmail || !inputPass) {
-                return alert("Por favor, preencha todos os campos de credenciais.");
-            }
-
-            const dbAccess = this.data.access || [];
-            const user = dbAccess.find(x => {
-                const dbEmail = (x.email || '').trim().toLowerCase();
-                const dbPass = String(x.pass || '').trim();
-                return dbEmail === inputEmail && dbPass === inputPass;
-            });
-
-            if (user) { 
-                this.isLoggedIn = true; 
-                this.currentUser = (user.email || inputEmail).trim().toLowerCase(); 
-                this.view = 'researcher_area'; 
-                this.loginEmail = '';
-                this.loginPass = '';
-            } else { 
-                if (dbAccess.length === 0) {
-                    alert("Erro de Infraestrutura: O banco de dados de usuários está vazio ou corrompido no servidor (data_access.json).");
-                } else {
-                    alert("Acesso Negado: Usuário ou senha incorretos.");
-                }
+        // --- AUTENTICAÇÃO SUPABASE ---
+        initPortalAuth() {
+            if(authController) return;
+            try {
+                if(!globalThis.supabase?.createClient || !globalThis.LCM_DEV_AUTH?.url || !globalThis.createLcmAuthController) throw Error("Auth unavailable");
+                authClient=globalThis.supabase.createClient(LCM_DEV_AUTH.url,LCM_DEV_AUTH.publishableKey,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});
+                authController=createLcmAuthController(authClient,state=>this.applyPortalAuth(state));
+                authClient.auth.onAuthStateChange((event,session)=>{
+                    if(event==="SIGNED_OUT") authController.signedOut();
+                    else if(event==="TOKEN_REFRESHED" && authController.state.phase==="authorized") setTimeout(()=>authController.resolve(),0);
+                });
+            } catch { this.authState={phase:'unavailable',error:'Serviço de autenticação indisponível. Tente novamente.',message:'',secret:''}; }
+        },
+        applyPortalAuth(state) {
+            const previous=this.currentUser;
+            this.authState={phase:state.phase,error:state.error||'',message:state.message||'',secret:state.secret||''};
+            if(state.phase==='authorized' && state.profile?.id){
+                this.isLoggedIn=true;this.currentUser=state.profile.id;this.currentUserName=state.profile.name;this.currentRole=state.profile.role;
+                if(previous!==this.currentUser)this.loadPersistence();
+                if(this.view==='researcher_login')this.view='researcher_area';
+            } else {
+                this.isLoggedIn=false;this.currentUser=null;this.currentUserName='';this.currentRole=null;this.projects=[];
+                this.showProjectForm=false;this.showInterestModal=false;this.selectedProject=null;
+                this.newProj={title:'',domainId:1,description:'',needsCredit:[]};this.manifestForm={text:'',selectedRoles:[]};
+                if(this.view==='researcher_area')this.view='researcher_login';
             }
         },
-
-        logout() { this.isLoggedIn = false; this.view = 'home'; this.currentUser = null; },
+        async handleLogin() {
+            if(!authController)this.initPortalAuth();
+            if(!authController)return;
+            const email=this.loginEmail.trim(),password=this.loginPass;
+            this.loginPass='';
+            if(!email||!password)return alert("Preencha e-mail e senha.");
+            await authController.login(email,password);
+        },
+        async beginMfa(){if(authController)await authController.startMfa();},
+        async verifyMfa(){const code=this.mfaCode;this.mfaCode='';if(authController)await authController.verify(code);},
+        async recoverPortalPassword(){
+            if(!authController||!this.loginEmail.trim())return alert("Informe seu e-mail.");
+            await authController.recover(this.loginEmail,new URL('auth-dev.html',location.href).href);
+        },
+        async logout() {
+            if(signingOut)return;
+            signingOut=true;
+            this.loginEmail='';this.loginPass='';this.mfaCode='';
+            this.applyPortalAuth({phase:'login'});
+            this.view='home';
+            try{if(authController)await authController.logout();}finally{signingOut=false;}
+        },
 
         // --- GESTÃO DE PESQUISA ---
         confirmPublish() {
