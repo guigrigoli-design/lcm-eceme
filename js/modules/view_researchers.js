@@ -15,7 +15,7 @@ function renderResearchers(app) {
 
     return `<div class="container mx-auto px-6 py-12">
         <h3 class="text-xl font-bold text-[#1e3a2c] uppercase border-b-4 border-[#c5a059] pb-2 mb-10">${uiLabels[lang].plenos}</h3>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-12 mb-20">${getGroup(true).map(renderCard).join('')}</div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-12 mb-20">${getGroup(true).map(renderCard).join('')}</div>
         <h3 class="text-xl font-bold text-gray-400 uppercase border-b-4 border-gray-100 pb-2 mb-10">${uiLabels[lang].regular}</h3>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-12">${getGroup(false).map(renderCard).join('')}</div></div>`;
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-12">${getGroup(false).map(renderCard).join('')}</div></div>`;
 }
