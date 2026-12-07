@@ -1,0 +1,24 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {createInviteHandler} from "../supabase/functions/lcm-invite/handler.mjs";
+const origin="http://127.0.0.1:4173",valid={email:"Researcher@example.invalid",displayName:"Synthetic researcher",role:"researcher",domainId:1};
+const authorized={id:"admin",role:"administrator",aal:"aal2",accessGranted:true};
+function fixture({actor=authorized,failInvite=false,failProfile=false,reauthorize}={}){
+ const calls=[];let n=0;
+ const h=createInviteHandler({origin,authorize:async()=>{n++;return n===2&&reauthorize!==undefined?reauthorize:actor;},invite:async email=>{calls.push(["invite",email]);if(failInvite)throw Error("smtp");return {id:"new-user"};},createProfile:async(p,by)=>{calls.push(["profile",p,by]);if(failProfile)throw Error("db");}});
+ return {calls,send:(input=valid,{method="POST",token="test",requestOrigin=origin}={})=>h(new Request(origin+"/invite",{method,headers:{origin:requestOrigin,...(token?{authorization:"Bearer "+token}:{}),"content-type":"application/json"},...(method==="POST"?{body:JSON.stringify(input)}:{})}))};
+}
+test("administrator AAL2 can invite researcher",async()=>{const f=fixture(),r=await f.send();assert.equal(r.status,201);assert.deepEqual(f.calls,[["invite","researcher@example.invalid"],["profile",{user_id:"new-user",display_name:"Synthetic researcher",role:"researcher",domain_id:1,active:true},"admin"]]);});
+test("admin can invite coordinator with valid domain",async()=>{const f=fixture();assert.equal((await f.send({...valid,role:"coordinator",domainId:2})).status,201);});
+test("anonymous denied before side effects",async()=>{const f=fixture();assert.equal((await f.send(valid,{token:""})).status,401);assert.equal(f.calls.length,0);});
+for(const actor of [null,{...authorized,role:"researcher"},{...authorized,role:"coordinator"},{...authorized,aal:"aal1"},{...authorized,accessGranted:false}]){
+ test("unauthorized actor denied: "+JSON.stringify(actor),async()=>{const f=fixture({actor});assert.equal((await f.send()).status,403);assert.equal(f.calls.length,0);});
+}
+test("revoked actor on recheck cannot send invite",async()=>{const f=fixture({reauthorize:null});assert.equal((await f.send()).status,403);assert.equal(f.calls.length,0);});
+for(const input of [{...valid,role:"administrator"},{...valid,domainId:4},{...valid,redirectTo:"https://elsewhere.invalid"},{...valid,active:false},{...valid,email:"bad"},{...valid,displayName:""}]){
+ test("reject invalid or privileged input "+JSON.stringify(input),async()=>{const f=fixture();assert.equal((await f.send(input)).status,400);assert.equal(f.calls.length,0);});
+}
+test("wrong origin rejected",async()=>{const f=fixture();assert.equal((await f.send(valid,{requestOrigin:"https://elsewhere.invalid"})).status,403);assert.equal(f.calls.length,0);});
+test("GET rejected",async()=>{const f=fixture();assert.equal((await f.send(valid,{method:"GET"})).status,405);});
+test("invite failure leaves no profile",async()=>{const f=fixture({failInvite:true});assert.equal((await f.send()).status,502);assert.equal(f.calls.length,1);});
+test("partial failure returns reconciliation, never success",async()=>{const f=fixture({failProfile:true});const r=await f.send();assert.equal(r.status,503);assert.equal((await r.json()).code,"invitation_requires_reconciliation");});

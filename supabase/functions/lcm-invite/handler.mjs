@@ -1,0 +1,33 @@
+// Invitation endpoint: independent of the UI, deny by default.
+export function createInviteHandler({origin,authorize,invite,createProfile}) {
+ if(!origin||typeof authorize!=="function"||typeof invite!=="function"||typeof createProfile!=="function")throw Error("Missing trusted configuration");
+ return async function handle(req){
+  const cors={"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info","Vary":"Origin","Cache-Control":"no-store","Content-Type":"application/json"};
+  const respond=(status,code)=>new Response(JSON.stringify({code}),{status,headers:cors});
+  if(req.headers.get("origin")&&req.headers.get("origin")!==origin)return new Response(null,{status:403});
+  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
+  if(req.method!=="POST")return respond(405,"method_not_allowed");
+  const bearer=req.headers.get("authorization")||"";
+  if(!/^Bearer [^\s]+$/i.test(bearer))return respond(401,"unauthenticated");
+  let actor;
+  try{actor=await authorize(bearer.slice(7));}catch{return respond(503,"authorization_unavailable");}
+  if(!actor?.id||actor.role!=="administrator"||actor.accessGranted!==true||actor.aal!=="aal2")return respond(403,"administrator_mfa_required");
+  let input;try{const raw=await req.text();if(raw.length>4096)return respond(413,"request_too_large");input=JSON.parse(raw);}catch{return respond(400,"invalid_request");}
+  if(!input||typeof input!=="object"||Array.isArray(input)||Object.keys(input).some(k=>!["email","displayName","role","domainId"].includes(k)))return respond(400,"invalid_request");
+  const email=typeof input.email==="string"?input.email.trim().toLowerCase():"",displayName=typeof input.displayName==="string"?input.displayName.trim():"";
+  const role=input.role,domainId=input.domainId;
+  if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!displayName||displayName.length>160||!["researcher","coordinator"].includes(role)||![1,2,3].includes(domainId))return respond(400,"invalid_fields");
+  // Recheck before side effects. No browser-supplied actor, redirect, active flag or privilege.
+  try{
+   const current=await authorize(bearer.slice(7));
+   if(!current||current.id!==actor.id||current.role!=="administrator"||current.aal!=="aal2"||current.accessGranted!==true)return respond(403,"administrator_mfa_required");
+  }catch{return respond(503,"authorization_unavailable");}
+  let invited;try{invited=await invite(email);}catch{return respond(502,"invite_not_completed");}
+  if(!invited?.id)return respond(502,"invite_not_completed");
+  // Insert only. Never upsert, grant administrator, or delete existing users on failure.
+  // If profile insertion fails, invited identity has no approved profile and access remains denied.
+  try{await createProfile({user_id:invited.id,display_name:displayName,role,domain_id:domainId,active:true},actor.id);}
+  catch{return respond(503,"invitation_requires_reconciliation");}
+  return respond(201,"invitation_created");
+ };
+}

@@ -2,7 +2,7 @@
   "name": "lcm-quality",
   "private": true,
   "scripts": {
-    "test": "node --test tests/core-checks.cjs tests/auth-dev.test.cjs",
+    "test": "node --test tests/core-checks.cjs tests/auth-dev.test.cjs tests/admin-invite.test.mjs",
     "test:browser": "playwright test"
   },
   "devDependencies": {
