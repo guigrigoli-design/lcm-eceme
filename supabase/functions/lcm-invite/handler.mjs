@@ -1,0 +1,47 @@
+// Invitation endpoint: independent of the UI, deny by default.
+export function createInviteHandler({origin,authorize,invite,createProfile,reserve,markFailed}) {
+ if(!origin||typeof authorize!=="function"||typeof invite!=="function"||typeof createProfile!=="function"||typeof reserve!=="function"||typeof markFailed!=="function")throw Error("Missing trusted configuration");
+ return async function handle(req){
+  const cors={"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info","Vary":"Origin","Cache-Control":"no-store","Content-Type":"application/json"};
+  const respond=(status,code)=>new Response(JSON.stringify({code}),{status,headers:cors});
+  if(req.headers.get("origin")&&req.headers.get("origin")!==origin)return new Response(null,{status:403});
+  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
+  if(req.method!=="POST")return respond(405,"method_not_allowed");
+  const bearer=req.headers.get("authorization")||"";
+  if(!/^Bearer [^\s]+$/i.test(bearer))return respond(401,"unauthenticated");
+  let actor;
+  try{actor=await authorize(bearer.slice(7));}catch{return respond(503,"authorization_unavailable");}
+  if(!actor?.id||actor.role!=="administrator"||actor.accessGranted!==true||actor.aal!=="aal2")return respond(403,"administrator_mfa_required");
+  let input;try{const raw=await req.text();if(raw.length>4096)return respond(413,"request_too_large");input=JSON.parse(raw);}catch{return respond(400,"invalid_request");}
+  if(!input||typeof input!=="object"||Array.isArray(input)||Object.keys(input).some(k=>!["email","displayName","role","domainId"].includes(k)))return respond(400,"invalid_request");
+  const email=typeof input.email==="string"?input.email.trim().toLowerCase():"",displayName=typeof input.displayName==="string"?input.displayName.trim():"";
+  const role=input.role,domainId=input.domainId;
+  if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!displayName||displayName.length>160||!["researcher","coordinator"].includes(role)||![1,2,3].includes(domainId))return respond(400,"invalid_fields");
+  // Recheck before side effects. No browser-supplied actor, redirect, active flag or privilege.
+  try{
+   const current=await authorize(bearer.slice(7));
+   if(!current||current.id!==actor.id||current.role!=="administrator"||current.aal!=="aal2"||current.accessGranted!==true)return respond(403,"administrator_mfa_required");
+  }catch{return respond(503,"authorization_unavailable");}
+  let attempt;try{attempt=await reserve(actor.id);}catch{return respond(503,"authorization_unavailable");}
+  if(!attempt)return respond(429,"invite_rate_limited");
+  const fail=async(subject,status)=>{try{await markFailed(attempt,actor.id,subject,status);}catch{/* reservation stays visible for reconciliation */}};
+  // Recheck after the database reservation and before the external Auth side effect.
+  const stillAuthorized=async()=>{
+   const current=await authorize(bearer.slice(7));
+   return current?.id===actor.id&&current.role==="administrator"&&current.aal==="aal2"&&current.accessGranted===true;
+  };
+  try{if(!await stillAuthorized()){await fail(null,"failed");return respond(403,"administrator_mfa_required");}}
+  catch{await fail(null,"failed");return respond(503,"authorization_unavailable");}
+  let invited;try{invited=await invite(email);}catch{await fail(null,"failed");return respond(502,"invite_not_completed");}
+  if(!invited?.id){await fail(null,"failed");return respond(502,"invite_not_completed");}
+  // Email delivery cannot be rolled back. If authorization is lost during delivery,
+  // retain the identity without an approved profile and flag the attempt for reconciliation.
+  try{if(!await stillAuthorized()){await fail(invited.id,"reconciliation");return respond(503,"invitation_requires_reconciliation");}}
+  catch{await fail(invited.id,"reconciliation");return respond(503,"invitation_requires_reconciliation");}
+  // Insert only. Never upsert, grant administrator, or delete existing users on failure.
+  // If profile insertion fails, invited identity has no approved profile and access remains denied.
+  try{await createProfile({user_id:invited.id,display_name:displayName,role,domain_id:domainId,active:true},actor.id,attempt);}
+  catch{await fail(invited.id,"reconciliation");return respond(503,"invitation_requires_reconciliation");}
+  return respond(201,"invitation_created");
+ };
+}

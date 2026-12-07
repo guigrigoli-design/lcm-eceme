@@ -26,9 +26,9 @@ function renderContact(app) {
                 </div>
                 
                 <div class="flex flex-wrap gap-6 sm:gap-10 mt-12 border-t pt-10">
-                    <a href="https://instagram.com/lcmeceme" target="_blank" class="text-4xl text-[#1e3a2c] hover:text-[#c5a059] transition"><i class="fa-brands fa-instagram"></i></a>
-                    <a href="https://linkedin.com/company/lcmeceme" target="_blank" class="text-4xl text-[#1e3a2c] hover:text-[#c5a059] transition"><i class="fa-brands fa-linkedin"></i></a>
-                    <a href="https://youtube.com/@LaboratórioCiênciasMilitares" target="_blank" class="text-4xl text-[#1e3a2c] hover:text-[#c5a059] transition"><i class="fa-brands fa-youtube"></i></a>
+                    <a href="https://instagram.com/lcmeceme" target="_blank" rel="noopener noreferrer" class="text-4xl text-[#1e3a2c] hover:text-[#c5a059] transition"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="https://linkedin.com/company/lcmeceme" target="_blank" rel="noopener noreferrer" class="text-4xl text-[#1e3a2c] hover:text-[#c5a059] transition"><i class="fa-brands fa-linkedin"></i></a>
+                    <a href="https://youtube.com/@LaboratórioCiênciasMilitares" target="_blank" rel="noopener noreferrer" class="text-4xl text-[#1e3a2c] hover:text-[#c5a059] transition"><i class="fa-brands fa-youtube"></i></a>
                 </div>
             </div>
             <div class="h-[450px] rounded shadow-2xl overflow-hidden border-2 border-white">

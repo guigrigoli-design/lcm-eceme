@@ -1,0 +1,44 @@
+name: LCM dependency candidate review
+on:
+  push:
+    branches: ['dev/02-seguranca']
+    paths: ['.github/workflows/dependency-review.yml','tools/dependency-candidate.json','index.html','js/**']
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve and audit exact candidate versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          candidate="$RUNNER_TEMP/lcm-dependency-review"
+          mkdir -p "$candidate"
+          cp tools/dependency-candidate.json "$candidate/package.json"
+          cd "$candidate"
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm audit --json > audit.json || true
+          node -e 'const a=require("./audit.json");if(!a.metadata?.vulnerabilities)process.exit(1);console.log("LCM_DEPENDENCY_AUDIT "+JSON.stringify(a.metadata.vulnerabilities));for(const [n,v] of Object.entries(a.vulnerabilities||{}))console.log("LCM_ADVISORY "+JSON.stringify({name:n,severity:v.severity,direct:v.isDirect,fix:v.fixAvailable}));'
+          printf '%s\n' '@tailwind base;' '@tailwind components;' '@tailwind utilities;' > input.css
+          cd "$GITHUB_WORKSPACE"
+          node "$candidate/node_modules/tailwindcss/lib/cli.js" -i "$candidate/input.css" -o "$candidate/tailwind.min.css" --content './index.html,./js/app_core.js,./js/modules/view_*.js' --minify
+          test -s "$candidate/tailwind.min.css"
+          test -s "$candidate/node_modules/alpinejs/dist/cdn.min.js"
+          test -s "$candidate/node_modules/@supabase/supabase-js/dist/umd/supabase.js"
+          test -s "$candidate/node_modules/@fortawesome/fontawesome-free/css/all.min.css"
+          mkdir -p "$candidate/review"
+          cp "$candidate/package.json" "$candidate/package-lock.json" "$candidate/audit.json" "$candidate/tailwind.min.css" "$candidate/review/"
+          echo "LCM_CANDIDATE_BUILD_PASS"
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: dependency-review
+          path: ${{ runner.temp }}/lcm-dependency-review/review/
+          retention-days: 7

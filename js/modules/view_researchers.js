@@ -7,10 +7,10 @@ function renderResearchers(app) {
     }).sort((a,b) => a.name.localeCompare(b.name, 'pt-BR'));
 
     const renderCard = (r) => `<div class="flex flex-col items-center">
-        <div class="circle-container"><img src="${r.photo}" class="circle-img" onerror="this.src='https://via.placeholder.com/150'"></div>
-        <h4 class="font-bold text-center text-xs h-10 flex items-center">${r.name}</h4>
-        <p class="text-[9px] text-[#c5a059] font-bold uppercase mt-1">${r.role[lang]}</p>
-        <a href="${r.lattes}" target="_blank" class="text-[8px] font-bold border-2 border-[#1e3a2c] px-3 py-1 rounded-full mt-3">LATTES CV</a>
+        <div class="circle-container"><img src="${lcmImageAttr(r.photo)}" class="circle-img" onerror="this.onerror=null; this.src='https://via.placeholder.com/150'"></div>
+        <h4 class="font-bold text-center text-xs h-10 flex items-center">${lcmEscapeText(r.name)}</h4>
+        <p class="text-[9px] text-[#c5a059] font-bold uppercase mt-1">${lcmEscapeText(r.role[lang])}</p>
+        <a ${lcmLinkAttr(r.lattes)} class="text-[8px] font-bold border-2 border-[#1e3a2c] px-3 py-1 rounded-full mt-3">LATTES CV</a>
     </div>`;
 
     return `<div class="container mx-auto px-6 py-12">
