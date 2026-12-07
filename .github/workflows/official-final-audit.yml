@@ -1,0 +1,49 @@
+name: LCM final official artifact browser audit
+on:
+  push:
+    branches: [review/dns-cutover]
+    paths: ['.github/workflows/official-final-audit.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: LCM-PROD-OFFICIAL-PREPARED
+          run-id: 47778759534
+          github-token: ${{ github.token }}
+          path: official
+      - name: Public asset comparison and allowlist
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,json
+          root=Path("official")
+          expected=json.loads(Path("tools/official-public-baseline.json").read_text())
+          for n,d in expected.items():
+              data=(root/n).read_bytes()
+              assert hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest()==d,n
+          m=json.loads((root/"vendor/manifest.json").read_text())
+          for n,d in m["sha256"].items():assert hashlib.sha256((root/"vendor"/n).read_bytes()).hexdigest()==d,n
+          print("PUBLIC_BLOBS_PASS",len(expected),"VENDOR_HASHES_PASS",len(m["sha256"]))
+          PY
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npx playwright test --config playwright.official.config.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: official-final-evidence
+          path: |
+            official-visual/
+            playwright-report/
+            test-results/
+          retention-days: 7
