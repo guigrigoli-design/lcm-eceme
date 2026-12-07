@@ -13,7 +13,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: lcm-preview-dev
-          run-id: 47767694279
+          run-id: 47769193230
           github-token: ${{ github.token }}
           path: expected
       - name: Verify remote public assets and security headers
@@ -35,6 +35,13 @@ jobs:
           root=pathlib.Path("expected")
           manifest=json.loads((root/"vendor/manifest.json").read_text())
           paths=["js/app_core.js","js/lcm-auth.js","js/auth-dev-config.js","js/auth-dev-page.js","js/modules/view_researcher_area.js","auth-dev.css","vendor/manifest.json"]+["vendor/"+p for p in manifest["sha256"]]
+          rules={}
+          route=None
+          for line in (root/"_headers").read_text().splitlines():
+              if not line.strip():continue
+              if not line.startswith(" "):route=line.strip();rules[route]={}
+              else:
+                  k,v=line.strip().split(":",1);rules[route][k]=v.strip()
           ok=True
           for p in paths:
               status,h,b=get("/"+p)
@@ -44,7 +51,11 @@ jobs:
           for path,marker in [("/",b"vendor/tailwind.min.css"),("/auth-dev",b"encerre esta sess")]:
               status,h,b=get(path)
               result={"path":path,"status":status,"expected_content":marker in b,"local_sdk":b"vendor/supabase.js" in b,"no_external_scripts":not bool(re.search(rb'<script[^>]*src=["\x27]https?:',b,re.I)),"noindex":"noindex" in h.get("X-Robots-Tag","").lower(),"nosniff":h.get("X-Content-Type-Options","").lower()=="nosniff","no_referrer":h.get("Referrer-Policy","").lower()=="no-referrer","frame_deny":h.get("X-Frame-Options","").upper()=="DENY","no_store":"no-store" in h.get("Cache-Control","").lower(),"csp_present":bool(h.get("Content-Security-Policy")),"csp_report_only_present":bool(h.get("Content-Security-Policy-Report-Only")),"permissions_policy_present":bool(h.get("Permissions-Policy"))}
+              expected=rules[path]["Content-Security-Policy"]
+              normalize=lambda v: sorted(" ".join(d.split()) for d in v.split(";") if d.strip())
+              result["csp_exact"]=normalize(h.get("Content-Security-Policy",""))==normalize(expected)
               print("LCM_PAGE",json.dumps(result))
+              ok=ok and result["csp_exact"]
               ok=ok and status==200 and all(result[k] for k in ["expected_content","local_sdk","no_external_scripts","noindex","nosniff","no_referrer","frame_deny","no_store"])
           status,h,_=get("/auth-dev.html?lcm_probe=1")
           dest=urlsplit(urljoin(origin,h.get("Location","")))
@@ -55,6 +66,6 @@ jobs:
               status,h,_=get(path,"HEAD")
               print("LCM_LEGACY",json.dumps({"path":path,"status":status}))
               ok=ok and status in (403,404,410)
-          print("LCM_02K_PASS" if ok else "LCM_02K_REVIEW_REQUIRED")
+          print("LCM_02M_PASS" if ok else "LCM_02M_REVIEW_REQUIRED")
           raise SystemExit(0 if ok else 1)
           PY
