@@ -1,0 +1,92 @@
+name: LCM official static artifact preparation - no deployment
+on:
+  push:
+    branches: [review/dns-cutover]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: lcm-preview-dev
+          run-id: 47776826005
+          github-token: ${{ github.token }}
+          path: official
+      - name: Prepare production-only assets and verify
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json,hashlib,re
+          root=Path("official")
+          dev="myfgimscxvczmkhxunij"
+          prod="fskzxgkvblyltxkkjmqs"
+          def replace(path,old,new):
+              f=root/path
+              t=f.read_text()
+              assert old in t,path
+              f.write_text(t.replace(old,new),encoding="utf-8")
+          cfg={"url":"https://"+prod+".supabase.co","publishableKey":"sb_publishable_KtPKranDKaJNzkGIDPP8_g_G-V3bjPU","environment":"production"}
+          assert cfg["publishableKey"].startswith("sb_publishable_")
+          (root/"js/auth-dev-config.js").write_text("window.LCM_DEV_AUTH=Object.freeze("+json.dumps(cfg,separators=(",",":"))+");\n",encoding="utf-8")
+          headers=root/"_headers"
+          h=headers.read_text().replace(dev,prod).replace("  X-Robots-Tag: noindex, nofollow, noarchive\n","")
+          for route in ["/auth-dev","/auth-dev.html"]:
+              h=h.replace("\n"+route+"\n","\n"+route+"\n  X-Robots-Tag: noindex, nofollow, noarchive\n")
+          assert h.count("X-Robots-Tag:")==2
+          headers.write_text(h,encoding="utf-8")
+          replace("auth-dev.html","<head>","<head><meta name=\"robots\" content=\"noindex,nofollow,noarchive\">")
+          replace("auth-dev.html","LCM | Autenticação experimental","LCM | Autenticação institucional")
+          replace("auth-dev.html","ECEME — Ambiente de desenvolvimento","ECEME — Acesso institucional")
+          replace("auth-dev.html","Teste isolado. Utilize somente contas fictícias autorizadas. Não informe dados institucionais ou senhas de outros serviços.","Acesso reservado a usuários autorizados. Não reutilize senhas de outros serviços.")
+          replace("auth-dev.html","Emissão experimental. Envie convites somente a destinatários autorizados para homologação.","Envie convites somente a destinatários institucionalmente autorizados.")
+          replace("js/modules/view_researcher_area.js","Ambiente experimental. Envie convites somente a destinatários autorizados para homologação.","Envie convites somente a destinatários institucionalmente autorizados.")
+          replace("js/modules/view_researcher_area.js","Ambiente de desenvolvimento: registros acadêmicos locais a este navegador e separados por conta; não compartilhados. Acervo legado preservado, sem importação automática.","Atenção: os registros acadêmicos são locais a este navegador, separados por conta e não compartilhados. Não insira dados sensíveis. Acervo legado preservado, sem importação automática.")
+          (root/"LEIA-ME.txt").unlink(missing_ok=True)
+          manifest=json.loads((root/"vendor/manifest.json").read_text())
+          for path,digest in manifest["sha256"].items():
+              assert hashlib.sha256((root/"vendor"/path).read_bytes()).hexdigest()==digest,path
+          forbidden=["data_access.json","CNAME","js/main.js","js/views.js","js/researcher_area.js","researcher_area.js","package-lock.json","supabase/config.toml","LEIA-ME.txt","data_projects.json"]
+          for path in forbidden:assert not (root/path).exists(),path
+          for path in ["index.html","auth-dev.html","js/auth-dev-config.js","_headers"]:
+              assert dev not in (root/path).read_text(),path
+          for path in ["index.html","auth-dev.html"]:
+              html=(root/path).read_text()
+              assert not re.search(r'<script[^>]+src=["\x27]https?://',html,re.I),path
+          assert "noindex" not in (root/"index.html").read_text().lower()
+          files=[p for p in root.rglob("*") if p.is_file()]
+          max_bytes=max(p.stat().st_size for p in files)
+          assert len(files)<20000 and max_bytes<=25*1024*1024
+          print("OFFICIAL_BUILD_PASS "+json.dumps({"files":len(files),"max_file_bytes":max_bytes,"vendor_hashes":len(manifest["sha256"]),"forbidden_absent":len(forbidden),"public_noindex":False,"auth_noindex":True,"total_bytes":sum(p.stat().st_size for p in files)}))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LCM-PROD-OFFICIAL-PREPARED
+          path: official/
+          retention-days: 7
+      - name: Read-only verify candidate availability and registrar
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import urllib.request,urllib.error,json
+          origin="https://falling-pond-b10c.guigrigoli.workers.dev"
+          for method in ["GET","HEAD"]:
+              for path in ["/","/auth-dev"]:
+                  try:
+                      r=urllib.request.urlopen(urllib.request.Request(origin+path,method=method,headers={"User-Agent":"LCM-DEV-Verification"}),timeout=10)
+                      print("CANDIDATE_HTTP "+json.dumps({"method":method,"path":path,"status":r.status,"csp":bool(r.headers.get("Content-Security-Policy")),"host":urllib.parse.urlsplit(r.url).hostname}))
+                      r.close()
+                  except urllib.error.HTTPError as e:print("CANDIDATE_HTTP "+json.dumps({"method":method,"path":path,"status":e.code}))
+                  except Exception as e:print("CANDIDATE_HTTP_ERROR "+type(e).__name__)
+          try:
+              with urllib.request.urlopen("https://rdap.org/domain/cienciasmilitares.org",timeout=15) as r:d=json.load(r)
+              for e in d.get("entities",[]):
+                  if "registrar" in e.get("roles",[]):
+                      fn=[x[3] for x in e.get("vcardArray",[None,[]])[1] if x[0]=="fn"]
+                      print("REGISTRAR "+json.dumps({"name":fn,"handle":e.get("handle")}))
+          except Exception as e:print("REGISTRAR_LOOKUP_ERROR "+type(e).__name__)
+          PY
