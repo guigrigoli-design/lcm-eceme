@@ -8,27 +8,27 @@ function renderResearcherArea(app) {
 
     return `
         <div class="container mx-auto px-4 py-12">
-            <div class="flex justify-between items-center mb-10 border-b pb-6">
+            <div class="flex flex-wrap gap-3 justify-between items-center mb-10 border-b pb-6">
                 <div><h2 class="text-2xl font-bold text-[#1e3a2c] uppercase">Painel Acadêmico LCM</h2><p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Sessão Ativa: ${app.currentUser}</p></div>
                 <button @click="logout()" class="bg-red-700 text-white px-5 py-2 rounded text-[10px] font-bold uppercase shadow-md hover:bg-red-900 transition">Sair</button>
             </div>
             
-            <div class="flex justify-center space-x-12 mb-12 border-b">
+            <div class="flex flex-wrap justify-center gap-4 sm:gap-12 mb-12 border-b">
                 <button @click="researcherSubView = 'andamento'" class="pb-3 text-xs font-bold uppercase ${app.researcherSubView === 'andamento' ? 'tab-active' : 'text-gray-400'}">Em Andamento</button>
                 <button @click="researcherSubView = 'futuro'" class="pb-3 text-xs font-bold uppercase ${app.researcherSubView === 'futuro' ? 'tab-active' : 'text-gray-400'}">Projetos Futuros</button>
             </div>
 
-            <div class="flex justify-between items-center mb-8">
+            <div class="flex flex-wrap gap-3 justify-between items-center mb-8">
                 <h3 class="text-xl font-bold text-[#1e3a2c] uppercase">${app.researcherSubView === 'andamento' ? 'Pesquisas Ativas' : 'Projetos de Pesquisa Futuros'}</h3>
                 <button @click="showProjectForm = true" class="bg-eb-gold text-[#1e3a2c] px-6 py-2 rounded font-bold text-[10px] uppercase shadow">Publicar Pesquisa</button>
             </div>
 
             <div class="grid grid-cols-1 gap-10">
                 ${projects.map(p => `
-                    <div class="p-8 rounded-lg shadow-xl bg-white border-l-8 ${p.domainId == 1 ? 'border-blue-800' : (p.domainId == 2 ? 'border-green-800' : 'border-orange-800')}">
-                        <div class="flex justify-between mb-4">
+                    <div class="p-4 sm:p-8 min-w-0 break-words rounded-lg shadow-xl bg-white border-l-8 ${p.domainId == 1 ? 'border-blue-800' : (p.domainId == 2 ? 'border-green-800' : 'border-orange-800')}">
+                        <div class="flex flex-wrap gap-3 justify-between mb-4">
                             <h4 class="text-xl font-bold uppercase text-[#1e3a2c]">${p.title}</h4>
-                            <div class="flex space-x-4">
+                            <div class="flex flex-wrap gap-3">
                                 ${p.author === app.currentUser ? `
                                     <button @click="deleteProject(${p.id})" class="text-red-700 hover:scale-110 transition"><i class="fa-solid fa-trash-can"></i></button>
                                     ${p.status === 'futuro' ? `<button @click="migrateToOngoing(${p.id})" class="text-blue-700 hover:scale-110 transition"><i class="fa-solid fa-rocket"></i></button>` : ''}
@@ -38,14 +38,14 @@ function renderResearcherArea(app) {
                         </div>
                         <p class="text-gray-700 italic border-t pt-4 mb-6 text-base">${p.description}</p>
                         
-                        <div class="bg-gray-50 p-6 rounded-lg border space-y-4">
+                        <div class="bg-gray-50 p-3 sm:p-6 rounded-lg border space-y-4 min-w-0">
                             <h5 class="text-[11px] font-bold uppercase mb-2 text-[#c5a059] flex items-center">
                                 <i class="fa-solid fa-users-rectangle mr-2"></i> Colaboradores Interessados e Funções CRediT:
                             </h5>
                             <div class="grid grid-cols-1 gap-4">
                                 ${p.manifests && p.manifests.length > 0 ? p.manifests.map(m => `
                                     <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-sm relative">
-                                        <div class="flex justify-between items-center border-b pb-2 mb-2">
+                                        <div class="flex flex-wrap gap-2 justify-between items-center border-b pb-2 mb-2">
                                             <span class="font-bold text-[#1e3a2c] text-xs uppercase"><i class="fa-solid fa-user-check mr-1"></i> Colaborador: ${m.author}</span>
                                             <span class="text-[10px] text-gray-400 font-bold"><i class="fa-solid fa-calendar-alt mr-1"></i> ${m.date}</span>
                                         </div>
@@ -57,7 +57,7 @@ function renderResearcherArea(app) {
                                         </div>
                                         <p class="text-gray-600 text-[11px] italic bg-slate-50 p-2.5 rounded border border-gray-100 leading-relaxed">"${m.text}"</p>
                                         
-                                        <div class="mt-2 pt-2 border-t border-dashed flex justify-between items-center text-[9px] text-gray-400 font-bold uppercase tracking-tight">
+                                        <div class="mt-2 pt-2 border-t border-dashed flex flex-wrap gap-2 justify-between items-center text-[9px] text-gray-400 font-bold uppercase tracking-tight">
                                             <span>Nome do Colaborador: ${m.author}</span>
                                             ${m.author === app.currentUser ? `
                                                 <button @click="deleteManifest(${p.id}, ${m.id})" class="text-red-600 hover:text-red-800 font-bold transition flex items-center space-x-1 border border-red-200 px-2 py-0.5 rounded bg-red-50 shadow-xs">
@@ -79,7 +79,7 @@ function renderResearcherArea(app) {
             </div>
 
             <div x-show="showInterestModal" class="fixed inset-0 bg-black/90 flex items-center justify-center p-4 z-[110]" x-cloak>
-                <div class="bg-white p-8 rounded-xl max-w-2xl w-full shadow-2xl relative">
+                <div class="bg-white p-4 sm:p-8 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative">
                     <button @click="showInterestModal = false" class="absolute top-4 right-4 text-2xl text-gray-400 hover:text-red-600">×</button>
                     <h3 class="text-xl font-bold uppercase mb-6 border-b pb-4 text-[#1e3a2c]">${app.uiLabels[app.lang].creditTitle}</h3>
                     
@@ -107,7 +107,7 @@ function renderResearcherArea(app) {
             </div>
 
             <div x-show="showProjectForm" class="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-[100]" x-cloak>
-                <div class="bg-white p-10 rounded-xl max-w-2xl w-full shadow-2xl">
+                <div class="bg-white p-4 sm:p-10 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
                     <h3 class="text-xl font-bold uppercase mb-6 text-[#1e3a2c] border-b pb-4">Nova Publicação Acadêmica</h3>
                     <div class="space-y-4">
                         <input type="text" x-model="newProj.title" placeholder="Título da Pesquisa Científica" class="w-full border-2 p-3 rounded text-sm outline-none focus:border-eb-gold">
@@ -130,7 +130,7 @@ function renderResearcherArea(app) {
                             </div>
                         </div>
 
-                        <div class="flex space-x-4 mt-6">
+                        <div class="flex flex-wrap gap-3 mt-6">
                             <button @click="confirmPublish()" class="bg-[#1e3a2c] text-white px-10 py-3 rounded font-bold uppercase text-xs shadow-lg">Confirmar Publicação</button>
                             <button @click="showProjectForm = false" class="bg-gray-300 px-6 py-3 rounded font-bold uppercase text-xs">Cancelar</button>
                         </div>
@@ -141,7 +141,7 @@ function renderResearcherArea(app) {
 }
 
 function renderResearcherLogin(app) {
-    return `<div class="py-32 flex justify-center"><div class="bg-white p-12 rounded-xl shadow-2xl border-t-8 border-eb-gold w-full max-w-md text-center">
+    return `<div class="px-4 py-12 sm:py-32 flex justify-center"><div class="bg-white p-6 sm:p-12 rounded-xl shadow-2xl border-t-8 border-eb-gold w-full max-w-md text-center">
         <h3 class="font-bold uppercase text-[#1e3a2c] text-xl mb-8 tracking-tighter">Autenticação Institucional</h3>
         <div class="space-y-5">
             <input type="email" x-model="loginEmail" placeholder="E-mail" class="w-full border-2 p-3 rounded text-sm outline-none focus:border-eb-green">

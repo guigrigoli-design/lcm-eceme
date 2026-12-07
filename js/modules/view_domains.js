@@ -16,16 +16,16 @@ function renderDomains(app) {
                 
                 return `
                 <div class="mb-20 bg-white rounded-xl shadow-xl overflow-hidden border-t-8 border-[#c5a059]">
-                    <div class="w-full h-96 min-h-[384px] bg-slate-100 flex items-center justify-center overflow-hidden relative shadow-inner">
+                    <div class="w-full h-56 sm:h-96 sm:min-h-[384px] bg-slate-100 flex items-center justify-center overflow-hidden relative shadow-inner">
                         <img src="${imgPath || 'https://via.placeholder.com/800x400?text=LCM'}" 
                              class="w-full h-full object-cover block" 
-                             style="display: block; min-h: 384px;"
+                             style="display: block;"
                              alt="${d.title?.[lang] || ''}"
                              loading="lazy"
                              onerror="this.onerror=null; this.src='https://via.placeholder.com/800x400?text=LCM+Imagem+Ausente';">
                     </div>
-                    <div class="p-10">
-                        <h3 class="text-3xl font-bold text-[#1e3a2c] uppercase mb-4">${d.title?.[lang] || ""}</h3>
+                    <div class="p-5 sm:p-10">
+                        <h3 class="text-xl sm:text-3xl font-bold text-[#1e3a2c] uppercase mb-4">${d.title?.[lang] || ""}</h3>
                         <p class="text-gray-700 italic border-l-4 border-eb-gold pl-6 mb-10 text-lg leading-relaxed">${d.description?.[lang] || ""}</p>
                         <h4 class="text-[10px] font-bold uppercase text-gray-400 mb-6 tracking-widest border-b pb-2">Pesquisadores Vinculados</h4>
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">

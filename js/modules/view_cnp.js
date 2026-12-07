@@ -9,7 +9,7 @@ function renderCNP(app) {
     };
 
     const subNav = `
-        <div class="flex justify-center space-x-6 mb-12 border-b">
+        <div class="flex flex-wrap justify-center gap-3 sm:gap-6 mb-12 border-b">
             <button @click="setCnpSubView('coords')" class="pb-3 text-[10px] uppercase font-bold tracking-widest ${cnpSubView === 'coords' ? 'tab-active' : 'text-gray-400'}">${labels[lang].s1}</button>
             <button @click="setCnpSubView('docs')" class="pb-3 text-[10px] uppercase font-bold tracking-widest ${cnpSubView === 'docs' ? 'tab-active' : 'text-gray-400'}">${labels[lang].s2}</button>
             <button @click="setCnpSubView('students')" class="pb-3 text-[10px] uppercase font-bold tracking-widest ${cnpSubView === 'students' ? 'tab-active' : 'text-gray-400'}">${labels[lang].s3}</button>
@@ -21,7 +21,7 @@ function renderCNP(app) {
     } else if (cnpSubView === 'docs') {
         content = renderDocumentListFull(ic.docs || [], lang);
     } else {
-        content = `<div class="grid grid-cols-2 md:grid-cols-4 gap-8">${(ic.students || []).map(s => renderResearcherCard(s, lang)).join('')}</div>`;
+        content = `<div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-8">${(ic.students || []).map(s => renderResearcherCard(s, lang)).join('')}</div>`;
     }
 
     return `

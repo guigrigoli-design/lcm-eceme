@@ -1,0 +1,11 @@
+{
+  "name": "lcm-quality",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/core-checks.cjs",
+    "test:browser": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.2"
+  }
+}

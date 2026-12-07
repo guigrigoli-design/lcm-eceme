@@ -6,7 +6,7 @@ function renderContact(app) {
 
     return `
         <div class="container mx-auto px-6 py-16 grid md:grid-cols-2 gap-12">
-            <div class="bg-white p-10 rounded shadow-lg border-l-8 border-[#1e3a2c]">
+            <div class="bg-white p-5 sm:p-10 min-w-0 break-words rounded shadow-lg border-l-8 border-[#1e3a2c]">
                 <h2 class="text-3xl font-bold text-[#1e3a2c] uppercase mb-10">${menuLabels[lang].contact}</h2>
                 <div class="space-y-8">
                     <div class="flex items-center text-gray-800">
@@ -25,7 +25,7 @@ function renderContact(app) {
                     </div>
                 </div>
                 
-                <div class="flex space-x-10 mt-12 border-t pt-10">
+                <div class="flex flex-wrap gap-6 sm:gap-10 mt-12 border-t pt-10">
                     <a href="https://instagram.com/lcmeceme" target="_blank" class="text-4xl text-[#1e3a2c] hover:text-[#c5a059] transition"><i class="fa-brands fa-instagram"></i></a>
                     <a href="https://linkedin.com/company/lcmeceme" target="_blank" class="text-4xl text-[#1e3a2c] hover:text-[#c5a059] transition"><i class="fa-brands fa-linkedin"></i></a>
                     <a href="https://youtube.com/@LaboratórioCiênciasMilitares" target="_blank" class="text-4xl text-[#1e3a2c] hover:text-[#c5a059] transition"><i class="fa-brands fa-youtube"></i></a>

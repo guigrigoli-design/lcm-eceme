@@ -7,7 +7,8 @@ function lcmApp() {
         // --- ESTADO INICIAL ---
         view: 'home', 
         lang: 'pt', 
-        loading: true, 
+        loading: true,
+        mobileMenuOpen: false, 
         isLoggedIn: false, 
         currentUser: null,
         activeSlide: 0, 
@@ -214,6 +215,11 @@ function lcmApp() {
             };
             return router[this.view] ? router[this.view]() : '';
         },
+        navigateTo(v) {
+            this.view = v;
+            this.mobileMenuOpen = false;
+            if (typeof window !== 'undefined') window.scrollTo(0, 0);
+        },
         setCnpSubView(v) { this.cnpSubView = v; }
     }
 }
@@ -255,10 +261,10 @@ function renderDocumentListFull(docs, lang) {
                     const fallbackAlert = targetUrl ? '' : 'onclick="alert(\'Erro de Parâmetro: O endereço deste arquivo PDF não pôde ser lido.\'); return false;"';
 
                     return `
-                    <div class="bg-white border-l-8 border-[#1e3a2c] p-8 shadow-md flex justify-between items-center group hover:border-[#c5a059] transition-all">
-                        <div class="flex-grow pr-10">
+                    <div class="bg-white border-l-8 border-[#1e3a2c] p-4 sm:p-8 shadow-md flex justify-between items-center gap-3 group hover:border-[#c5a059] transition-all">
+                        <div class="flex-grow min-w-0 pr-2 sm:pr-10 break-words">
                             <h4 class="font-bold text-[17px] text-[#1e3a2c] uppercase">${d.title || "Documento Sem Título"}</h4>
-                            <div class="flex items-center mt-3 space-x-4">
+                            <div class="flex flex-wrap items-center mt-3 gap-2 sm:gap-4">
                                 <span class="text-[10px] bg-[#c5a059]/10 text-[#c5a059] px-2 py-0.5 rounded font-bold uppercase border border-[#c5a059]/20">${d.type?.[lang] || d.type || "Doc"}</span>
                                 <span class="text-[10px] text-gray-400 font-bold uppercase italic">${d.authors || ''}</span>
                             </div>
