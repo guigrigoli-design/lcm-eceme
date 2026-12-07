@@ -1,0 +1,29 @@
+name: LCM 02-S3 custom domain HTML transformation audit
+on:
+  push:
+    branches: [review/02-s3-official]
+    paths: ['.github/workflows/02-s3-html-check.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Compare HTML across the two public hosts
+        run: |
+          python3 - <<'PY'
+          import subprocess,hashlib,difflib,re,json
+          from html.parser import HTMLParser
+          class Parser(HTMLParser):
+              def __init__(self):super().__init__();self.scripts=[]
+              def handle_starttag(self,tag,attrs):
+                  if tag=="script":self.scripts.append(dict(attrs).get("src","inline"))
+          def get(host,path):
+              return subprocess.check_output(["curl","-fsS","--max-time","15","-A","LCM-DEV-Verification","-H","Accept-Encoding: identity","https://"+host+path]).decode()
+          for path in ["/","/auth-dev"]:
+              a=get("lcm-eceme-prod.guigrigoli.workers.dev",path);b=get("cienciasmilitares.org",path)
+              p=Parser();p.feed(a);q=Parser();q.feed(b)
+              print("HTML_SCRIPTS "+json.dumps({"path":path,"worker":p.scripts,"domain":q.scripts}),flush=True)
+              print("HTML_DIFF "+json.dumps({"path":path,"same":a==b,"worker_bytes":len(a.encode()),"domain_bytes":len(b.encode()),"changes":[{"tag":tag,"old_chars":j-i,"new_chars":l-k,"new_markers":[m for m in ["cloudflareinsights","/cdn-cgi/","rocket-loader","data-cfemail","challenge-platform","beacon.min.js"] if m in b[k:l]]} for tag,i,j,k,l in difflib.SequenceMatcher(None,a,b,autojunk=False).get_opcodes() if tag!="equal"]}),flush=True)
+          PY
