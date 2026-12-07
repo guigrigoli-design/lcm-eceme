@@ -16,9 +16,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@v3
         with:
-          version: latest
+          version: '3.5.0'
+      - run: supabase --version
       - run: supabase start --help && supabase status --help
       - run: supabase start > "$RUNNER_TEMP/lcm-start.log" 2>&1
       - run: npm install --no-save --ignore-scripts --no-audit --no-fund @supabase/supabase-js@2.120.0
@@ -36,4 +37,4 @@ jobs:
           node tests/auth-local-e2e.cjs
       - name: Stop isolated stack
         if: always()
-        run: supabase stop --no-backup
+        run: if command -v supabase >/dev/null 2>&1; then supabase stop --no-backup; fi

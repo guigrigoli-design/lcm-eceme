@@ -14,9 +14,9 @@ async function make(role,active=true,profile=true){const email=role+"-"+accounts
 function ctrl(){const client=fresh();clients.push(client);return {client,a:createAuthController(client,()=>{},d=>console.log("AUTH_DIAGNOSTIC "+d.stage+" "+d.code))};}
 async function mailContains(email){for(let i=0;i<20;i++){const r=await fetch(mail+"/api/v1/messages");if(r.ok){const d=await r.json();if(d.messages?.some(m=>m.To?.some(t=>t.Address===email)))return true;}await new Promise(r=>setTimeout(r,500));}return false;}
 async function run(){
- const signup=await fresh().auth.signUp({email:"blocked-"+suffix+"@example.invalid",password:pw()});assert.ok(signup.error,"Public signup unexpectedly allowed");pass("public signup disabled");
+ const signup=await fresh().auth.signUp({email:"blocked-"+suffix+"@example.invalid",password:pw()});assert.equal(signup.error?.code,"signup_disabled","Public signup must be blocked specifically by signup policy, not a disabled provider");pass("public signup disabled");
  const researcher=await make("researcher"),coordinator=await make("coordinator"),administrator=await make("administrator"),disabled=await make("researcher",false),unapproved=await make("researcher",true,false);
- const bad=ctrl();await bad.a.login(researcher.email,"wrong");assert.equal(bad.a.state.phase,"login");pass("invalid password denied");
+ const bad=ctrl();const invalid=await bad.client.auth.signInWithPassword({email:researcher.email,password:"wrong"});assert.equal(invalid.error?.code,"invalid_credentials","Wrong password must be rejected specifically as invalid credentials");await bad.a.login(researcher.email,"wrong");assert.equal(bad.a.state.phase,"login");pass("invalid password denied");
  const r=ctrl();
  await r.a.login(researcher.email,researcher.password);assert.equal(r.a.state.phase,"authorized","Valid login failed; see AUTH_DIAGNOSTIC stages");assert.equal(r.a.state.profile.role,"researcher");pass("real identity/profile; metadata cannot elevate role");
  const visible=ok(await r.client.from("lcm_profiles").select("user_id"),"researcher read");assert.deepEqual(visible.map(x=>x.user_id),[researcher.id]);assert.ok((await r.client.from("lcm_profiles").update({role:"administrator"}).eq("user_id",researcher.id)).error);pass("RLS read and write isolation");

@@ -13,12 +13,12 @@ enabled = false
 [auth]
 enabled = true
 site_url = "http://127.0.0.1:4173"
-additional_redirect_urls = ["http://127.0.0.1:4173/"]
+additional_redirect_urls = ["http://127.0.0.1:4173/auth-dev.html"]
 jwt_expiry = 3600
 enable_signup = false
 enable_anonymous_sign_ins = false
 [auth.email]
-enable_signup = false
+enabled = true
 enable_confirmations = true
 [auth.mfa.totp]
 enroll_enabled = true
