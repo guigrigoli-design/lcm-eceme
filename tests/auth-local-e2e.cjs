@@ -33,7 +33,7 @@ async function run(){
  for(const userClient of [a.client,r.client,c.client,fresh()])assert.ok((await mutate(userClient,coordinator.id,false)).error);pass("status mutation denies anonymous, researcher, coordinator and admin AAL1");
  const inviteBody={email:"service-"+suffix+"@example.invalid",displayName:"Synthetic invited researcher",role:"researcher",domainId:1};
  assert.equal((await invoke(await token(a.client),inviteBody)).status,403);assert.equal((await invoke(await token(r.client),inviteBody)).status,403);assert.equal((await invoke(await token(c.client),inviteBody)).status,403);assert.equal((await invoke("invalid",inviteBody)).status,403);pass("real server adapter blocks AAL1, researcher, coordinator and invalid token");
- await a.a.startMfa();assert.equal(a.a.state.phase,"challenge");await a.a.verify(totp(a.a.state.secret));assert.equal(a.a.state.phase,"authorized");assert.ok(ok(await a.client.from("lcm_profiles").select("user_id"),"AAL2 read").length>=4);pass("real TOTP and admin AAL2");
+ await a.a.startMfa();assert.equal(a.a.state.phase,"challenge");const adminSecret=a.a.state.secret;await a.a.verify(totp(adminSecret));assert.equal(a.a.state.phase,"authorized");assert.ok(ok(await a.client.from("lcm_profiles").select("user_id"),"AAL2 read").length>=4);pass("real TOTP and admin AAL2");
  assert.equal(ok(await a.client.rpc("lcm_admin_session_valid"),"admin session"),true);assert.ok((await mutate(a.client,administrator.id,false)).error);assert.ok((await a.client.from("lcm_profiles").update({active:false}).eq("user_id",coordinator.id)).error);pass("admin cannot disable self or directly update table");
  assert.equal(ok(await mutate(a.client,coordinator.id,false),"deactivate coordinator"),true);assert.equal(ok(await c.client.rpc("lcm_access_context"),"disabled coordinator").length,0);assert.equal(ok(await mutate(a.client,coordinator.id,true),"reactivate coordinator"),true);assert.equal(ok(await mutate(a.client,coordinator.id,true),"idempotent"),false);const changes=ok(await a.client.from("lcm_access_audit").select("actor_id,subject_id,previous_active,new_active").eq("subject_id",coordinator.id).eq("action","UPDATE"),"profile audit");assert.ok(changes.some(x=>x.actor_id===administrator.id&&x.previous_active===true&&x.new_active===false));assert.ok(changes.some(x=>x.actor_id===administrator.id&&x.previous_active===false&&x.new_active===true));pass("profile activation and deactivation recorded with verified actor");
  assert.equal(ok(await c.client.rpc("lcm_access_context"),"old session after reactivation").length,0);const refreshed=await c.client.auth.refreshSession();if(!refreshed.error)assert.equal(ok(await c.client.rpc("lcm_access_context"),"refreshed stale session").length,0);const cNew=ctrl();await cNew.a.login(coordinator.email,coordinator.password);assert.equal(cNew.a.state.phase,"authorized");pass("reactivation requires new login; old and refreshed tokens denied");
@@ -48,6 +48,40 @@ async function run(){
  const inviteEmail="invite-"+suffix+"@example.invalid";const inv=ok(await admin.auth.admin.inviteUserByEmail(inviteEmail,{redirectTo:"http://127.0.0.1:4173/auth-dev.html"}),"invite");accounts.push(inv.user.id);assert.ok(await mailContains(inviteEmail),"Invite missing from local mail sink");pass("admin invitation captured by local Mailpit");
  const u=await make("researcher");ok(await fresh().auth.resetPasswordForEmail(u.email,{redirectTo:"http://127.0.0.1:4173/auth-dev.html"}),"recovery");assert.ok(await mailContains(u.email),"Recovery missing from local mail sink");pass("recovery email captured by Mailpit");
  for(const [name,engine,viewport] of [["desktop",chromium,{width:1440,height:900}],["mobile",webkit,{width:390,height:844}]]){const browser=await engine.launch();try{const page=await browser.newPage({viewport});await page.route("**/js/auth-dev-config.js",route=>route.fulfill({contentType:"application/javascript",body:"window.LCM_DEV_AUTH="+JSON.stringify({url,publishableKey:pub,environment:"local-test"})+";"}));await page.goto("http://127.0.0.1:4173/auth-dev.html");await page.getByLabel("E-mail",{exact:true}).fill(u.email);await page.getByLabel("Senha",{exact:true}).fill(u.password);await page.getByRole("button",{name:"Entrar",exact:true}).click();await page.getByText("Acesso validado",{exact:true}).waitFor({state:"visible",timeout:30000});assert.equal(await page.locator("#admin-invite").isVisible(),false);assert.equal(await page.locator("#admin-profiles").isVisible(),false);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.getByRole("button",{name:"Encerrar sessão",exact:true}).click();await page.getByRole("button",{name:"Entrar",exact:true}).waitFor({state:"visible"});pass("real browser login/logout "+name);
-   await page.goto("http://127.0.0.1:4173/index.html");await page.getByText("Bem-vindo",{exact:true}).waitFor({state:"visible"});const toggle=page.locator("#lcm-menu-toggle");if(await toggle.isVisible())await toggle.click();await page.getByRole("button",{name:"Área do Pesquisador",exact:true}).click();await page.getByPlaceholder("E-mail").fill(u.email);await page.getByPlaceholder("Senha").fill(u.password);await page.getByRole("button",{name:"Entrar",exact:true}).click();await page.getByText("Painel Acadêmico LCM",{exact:true}).waitFor({state:"visible",timeout:30000});await page.getByRole("button",{name:"Sair",exact:true}).click();await page.getByText("Bem-vindo",{exact:true}).waitFor({state:"visible"});pass("real integrated portal login/logout "+name);}finally{await browser.close();}}
+   await page.goto("http://127.0.0.1:4173/index.html");await page.getByText("Bem-vindo",{exact:true}).waitFor({state:"visible"});const toggle=page.locator("#lcm-menu-toggle");if(await toggle.isVisible())await toggle.click();await page.getByRole("button",{name:"Área do Pesquisador",exact:true}).click();await page.getByPlaceholder("E-mail").fill(u.email);await page.getByPlaceholder("Senha").fill(u.password);await page.getByRole("button",{name:"Entrar",exact:true}).click();await page.getByText("Painel Acadêmico LCM",{exact:true}).waitFor({state:"visible",timeout:30000});await page.getByRole("button",{name:"Sair",exact:true}).click();await page.getByText("Bem-vindo",{exact:true}).waitFor({state:"visible"});pass("real integrated portal login/logout "+name);
+   // Administrative browser uses the same actual Auth session; no credential mocks.
+   if(await toggle.isVisible())await toggle.click();
+   await page.getByRole("button",{name:"Área do Pesquisador",exact:true}).click();
+   await page.getByPlaceholder("E-mail").fill(administrator.email);
+   await page.getByPlaceholder("Senha").fill(administrator.password);
+   await page.getByRole("button",{name:"Entrar",exact:true}).click();
+   await page.getByLabel("Código de seis dígitos").waitFor({state:"visible",timeout:30000});
+   assert.equal(await page.getByRole("button",{name:"Gestão administrativa",exact:true}).count(),0);
+   await page.getByLabel("Código de seis dígitos").fill(totp(adminSecret));
+   await page.getByRole("button",{name:"Verificar código",exact:true}).click();
+   await page.getByRole("button",{name:"Gestão administrativa",exact:true}).click({timeout:30000});
+   await page.getByRole("heading",{name:"Administração LCM",exact:true}).waitFor({state:"visible"});
+   const row=page.locator("li").filter({has:page.getByText("Synthetic coordinator",{exact:true})});
+   await row.getByRole("button",{name:"Desativar acesso",exact:true}).waitFor({state:"visible"});
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   assert.equal(await page.getByRole("button",{name:"Anterior",exact:true}).isDisabled(),true);
+   page.once("dialog",d=>d.accept());
+   await row.getByRole("button",{name:"Desativar acesso",exact:true}).click();
+   await row.getByRole("button",{name:"Reativar acesso",exact:true}).waitFor({state:"visible",timeout:30000});
+   assert.equal(ok(await admin.from("lcm_profiles").select("active").eq("user_id",coordinator.id).single(),"browser deactivation").active,false);
+   page.once("dialog",d=>d.accept());
+   await row.getByRole("button",{name:"Reativar acesso",exact:true}).click();
+   await row.getByRole("button",{name:"Desativar acesso",exact:true}).waitFor({state:"visible",timeout:30000});
+   assert.equal(ok(await admin.from("lcm_profiles").select("active").eq("user_id",coordinator.id).single(),"browser reactivation").active,true);
+   const auditRows=ok(await admin.from("lcm_access_audit").select("actor_id,subject_id,previous_active,new_active").eq("subject_id",coordinator.id).eq("action","UPDATE"),"browser audit");
+   assert.ok(auditRows.some(x=>x.actor_id===administrator.id&&x.previous_active&&!x.new_active));
+   assert.ok(auditRows.some(x=>x.actor_id===administrator.id&&!x.previous_active&&x.new_active));
+   if(process.env.LCM_VISUAL_DIR){const fs=require("node:fs");fs.mkdirSync(process.env.LCM_VISUAL_DIR,{recursive:true});await page.screenshot({path:process.env.LCM_VISUAL_DIR+"/admin-"+name+".png",fullPage:true});}
+   await page.getByRole("button",{name:"Voltar ao painel acadêmico",exact:true}).click();
+   await page.getByRole("button",{name:"Gestão administrativa",exact:true}).click();
+   await page.getByRole("heading",{name:"Administração LCM",exact:true}).waitFor({state:"visible"});
+   await page.getByRole("button",{name:"Sair",exact:true}).click();
+   await page.getByText("Bem-vindo",{exact:true}).waitFor({state:"visible"});
+   pass("real integrated administration MFA and profile management "+name);}finally{await browser.close();}}
 }
 (async()=>{try{await run();console.log("LOCAL_AUTH_E2E_PASS");}catch(e){console.error("LOCAL_AUTH_E2E_FAIL: "+e.message);process.exitCode=1;}finally{for(const c of clients)await c.auth.signOut({scope:"local"}).catch(()=>{});for(const id of accounts)await admin.auth.admin.deleteUser(id).catch(()=>{});}})();
