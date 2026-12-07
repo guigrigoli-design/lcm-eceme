@@ -13,6 +13,40 @@ function totp(secret){let n=0,b=0;const bytes=[];for(const c of secret.toUpperCa
 async function make(role,active=true,profile=true){const email=role+"-"+accounts.length+"-"+suffix+"@example.invalid",password=pw();const {user}=ok(await admin.auth.admin.createUser({email,password,email_confirm:true,user_metadata:{role:"administrator"}}),"create test user");accounts.push(user.id);if(profile)ok(await admin.from("lcm_profiles").insert({user_id:user.id,display_name:"Synthetic "+role,role,domain_id:role==="administrator"?null:1,active}),"profile");return {email,password,id:user.id};}
 function ctrl(){const client=fresh();clients.push(client);return {client,a:createAuthController(client,()=>{},d=>console.log("AUTH_DIAGNOSTIC "+d.stage+" "+d.code))};}
 async function mailContains(email){for(let i=0;i<20;i++){const r=await fetch(mail+"/api/v1/messages");if(r.ok){const d=await r.json();if(d.messages?.some(m=>m.To?.some(t=>t.Address===email)))return true;}await new Promise(r=>setTimeout(r,500));}return false;}
+async function mailLink(email,type){
+ const listing=await fetch(mail+"/api/v1/messages");
+ assert.ok(listing.ok,"Mail listing unavailable");
+ const msg=(await listing.json()).messages?.find(m=>m.To?.some(t=>t.Address===email));
+ assert.ok(msg?.ID,"Mail message missing");
+ const res=await fetch(mail+"/view/"+encodeURIComponent(msg.ID)+".html");
+ assert.ok(res.ok,"Mail HTML unavailable");
+ const body=await res.text();
+ const links=[...body.matchAll(/href\s*=\s*["']([^"']+)["']/gi)].map(m=>m[1].replace(/&amp;|&#38;/g,"&"));
+ const link=links.find(v=>{try{const u=new URL(v);return local(u.href)&&u.origin===new URL(url).origin&&u.pathname==="/auth/v1/verify"&&u.searchParams.get("type")===type&&u.searchParams.get("redirect_to")==="http://127.0.0.1:4173/auth-dev.html";}catch{return false;}});
+ if(!link)throw Error("Expected local Auth verification link missing");
+ return link;
+}
+async function completeMailFlow(email,type,oldPassword){
+ const browser=await chromium.launch();
+ try{
+  const page=await browser.newPage({viewport:{width:1280,height:900}});
+  await page.route("**/js/auth-dev-config.js",route=>route.fulfill({contentType:"application/javascript",body:"window.LCM_DEV_AUTH="+JSON.stringify({url,publishableKey:pub,environment:"local-test"})+";"}));
+  const link=await mailLink(email,type);
+  await page.goto(link);
+  await page.getByLabel("Nova senha (mínimo de 12 caracteres)",{exact:true}).waitFor({state:"visible",timeout:30000});
+  assert.equal(await page.getByRole("heading",{name:"Acesso validado",exact:true}).isVisible(),false);
+  assert.equal(await page.evaluate(()=>location.hash.includes("access_token")),false);
+  const nextPassword=pw();
+  await page.getByLabel("Nova senha (mínimo de 12 caracteres)",{exact:true}).fill(nextPassword);
+  await page.getByRole("button",{name:"Definir senha",exact:true}).click();
+  await page.getByRole("button",{name:"Entrar",exact:true}).waitFor({state:"visible",timeout:30000});
+  if(oldPassword){const old=await fresh().auth.signInWithPassword({email,password:oldPassword});assert.equal(old.error?.code,"invalid_credentials");}
+  const verified=ctrl();await verified.a.login(email,nextPassword);assert.equal(verified.a.state.phase,"authorized");assert.equal(verified.a.state.profile.role,"researcher");
+  await verified.a.logout();
+  pass("real mail link "+type+" password setup and authorized login");
+ }catch{throw Error("Local mail verification flow failed: "+type);}
+ finally{await browser.close();}
+}
 async function run(){
  const {createInviteHandler}=await import("../supabase/functions/lcm-invite/handler.mjs");
  const {createInviteAdapters}=await import("../supabase/functions/lcm-invite/adapter.mjs");
@@ -66,16 +100,18 @@ async function run(){
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    assert.equal(await page.getByRole("button",{name:"Anterior",exact:true}).isDisabled(),true);
    page.once("dialog",d=>d.accept());
+   const mutationRequest=page.waitForRequest(req=>{const dest=new URL(req.url());return dest.origin===new URL(url).origin&&dest.pathname==="/rest/v1/rpc/lcm_set_profile_active"&&req.method()==="POST";});
    await row.getByRole("button",{name:"Desativar acesso",exact:true}).click();
+   const browserAuthorization=(await mutationRequest).headers().authorization;assert.ok(browserAuthorization?.startsWith("Bearer "),"browser administrative session missing");
+   const browserAudit=createClient(url,pub,{...opts,global:{headers:{Authorization:browserAuthorization}}});
    await row.getByRole("button",{name:"Reativar acesso",exact:true}).waitFor({state:"visible",timeout:30000});
    assert.equal(ok(await admin.from("lcm_profiles").select("active").eq("user_id",coordinator.id).single(),"browser deactivation").active,false);
    page.once("dialog",d=>d.accept());
    await row.getByRole("button",{name:"Reativar acesso",exact:true}).click();
    await row.getByRole("button",{name:"Desativar acesso",exact:true}).waitFor({state:"visible",timeout:30000});
    assert.equal(ok(await admin.from("lcm_profiles").select("active").eq("user_id",coordinator.id).single(),"browser reactivation").active,true);
-   const auditRows=ok(await admin.from("lcm_access_audit").select("actor_id,subject_id,previous_active,new_active").eq("subject_id",coordinator.id).eq("action","UPDATE"),"browser audit");
-   assert.ok(auditRows.some(x=>x.actor_id===administrator.id&&x.previous_active&&!x.new_active));
-   assert.ok(auditRows.some(x=>x.actor_id===administrator.id&&!x.previous_active&&x.new_active));
+   const auditRows=ok(await browserAudit.from("lcm_access_audit").select("actor_id,subject_id,previous_active,new_active").eq("subject_id",coordinator.id).eq("action","UPDATE").order("id",{ascending:false}).limit(2),"browser audit");assert.equal(auditRows.length,2);
+   assert.deepEqual(auditRows.map(x=>[x.actor_id,x.previous_active,x.new_active]),[[administrator.id,false,true],[administrator.id,true,false]]);
    if(process.env.LCM_VISUAL_DIR){const fs=require("node:fs");fs.mkdirSync(process.env.LCM_VISUAL_DIR,{recursive:true});await page.screenshot({path:process.env.LCM_VISUAL_DIR+"/admin-"+name+".png",fullPage:true});}
    await page.getByRole("button",{name:"Voltar ao painel acadêmico",exact:true}).click();
    await page.getByRole("button",{name:"Gestão administrativa",exact:true}).click();
@@ -83,5 +119,7 @@ async function run(){
    await page.getByRole("button",{name:"Sair",exact:true}).click();
    await page.getByText("Bem-vindo",{exact:true}).waitFor({state:"visible"});
    pass("real integrated administration MFA and profile management "+name);}finally{await browser.close();}}
+ await completeMailFlow(inviteBody.email,"invite");
+ await completeMailFlow(u.email,"recovery",u.password);
 }
 (async()=>{try{await run();console.log("LOCAL_AUTH_E2E_PASS");}catch(e){console.error("LOCAL_AUTH_E2E_FAIL: "+e.message);process.exitCode=1;}finally{for(const c of clients)await c.auth.signOut({scope:"local"}).catch(()=>{});for(const id of accounts)await admin.auth.admin.deleteUser(id).catch(()=>{});}})();
