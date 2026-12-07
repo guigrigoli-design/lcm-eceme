@@ -18,7 +18,7 @@ function lcmApp() {
         loginPass: '',
         
         // --- DATA BUCKETS ---
-        data: { news: [], researchers: [], theses: [], publications: [], ic: { coords: [], docs: [], students: [] }, coordinators: [], intro: {}, events: [], domains_info: [], access: [], emeriti: [] },
+        data: { news: [], researchers: [], theses: [], publications: [], ic: { coords: [], docs: [], students: [] }, coordinators: [], intro: {}, events: [], domains_info: [], emeriti: [] },
         projects: [], 
 
         // --- FORMULÁRIOS REATIVOS ---
@@ -52,7 +52,7 @@ function lcmApp() {
         // --- MÉTODOS DE CICLO DE VIDA ---
         async init() {
             await this.loadAllModules();
-            this.loadPersistence();
+            // Restricted area suspended; existing browser records are intentionally untouched.
             this.loading = false;
         },
 
@@ -62,7 +62,7 @@ function lcmApp() {
                 ['theses', 'data_theses.json'], ['publications', 'data_publications.json'], 
                 ['ic', 'data_ic.json'], ['coordinators', 'data_coordinators.json'], 
                 ['intro', 'data_intro.json'], ['events', 'data_events.json'], 
-                ['domains_info', 'data_domains.json'], ['access', 'data_access.json'],
+                ['domains_info', 'data_domains.json'],
                 ['emeriti', 'data_emeriti.json']
             ];
             await Promise.all(endpoints.map(async ([key, file]) => {
@@ -70,40 +70,12 @@ function lcmApp() {
                     const r = await fetch(`./${file}?v=${Date.now()}`);
                     this.data[key] = await r.json();
                 } catch(e) { 
-                    if (key === 'access') {
-                        console.error("ALERTA CRÍTICO: O arquivo data_access.json falhou no carregamento.");
-                    }
                     this.data[key] = (key === 'ic') ? { coords: [], docs: [], students: [] } : (key === 'intro' ? {} : []);
                 }
             }));
         },
 
         // --- PERSISTÊNCIA HÍBRIDA ---
-        loadPersistence() {
-            const saved = localStorage.getItem('lcm_academic_hub');
-            this.projects = saved ? JSON.parse(saved) : [];
-        },
-
-        savePersistence() { localStorage.setItem('lcm_academic_hub', JSON.stringify(this.projects)); },
-
-        // --- MÉTODOS AUXILIARES CREDIT ---
-        toggleRole(role) {
-            if (this.manifestForm.selectedRoles.includes(role)) {
-                this.manifestForm.selectedRoles = this.manifestForm.selectedRoles.filter(r => r !== role);
-            } else {
-                this.manifestForm.selectedRoles.push(role);
-            }
-        },
-
-        toggleNeedsCredit(role) {
-            if (this.newProj.needsCredit.includes(role)) {
-                this.newProj.needsCredit = this.newProj.needsCredit.filter(r => r !== role);
-            } else {
-                this.newProj.needsCredit.push(role);
-            }
-        },
-
-        // --- TRADUÇÃO REATIVA ---
         setLang(l) { 
             this.lang = l; 
             const current = this.view;
@@ -111,90 +83,9 @@ function lcmApp() {
             setTimeout(() => { this.view = current; }, 50);
         },
 
-        // --- MOTOR DE AUTENTICAÇÃO BLINDADO ---
-        handleLogin() {
-            const inputEmail = (this.loginEmail || '').trim().toLowerCase();
-            const inputPass = (this.loginPass || '').trim();
-
-            if (!inputEmail || !inputPass) {
-                return alert("Por favor, preencha todos os campos de credenciais.");
-            }
-
-            const dbAccess = this.data.access || [];
-            const user = dbAccess.find(x => {
-                const dbEmail = (x.email || '').trim().toLowerCase();
-                const dbPass = String(x.pass || '').trim();
-                return dbEmail === inputEmail && dbPass === inputPass;
-            });
-
-            if (user) { 
-                this.isLoggedIn = true; 
-                this.currentUser = (user.email || inputEmail).trim().toLowerCase(); 
-                this.view = 'researcher_area'; 
-                this.loginEmail = '';
-                this.loginPass = '';
-            } else { 
-                if (dbAccess.length === 0) {
-                    alert("Erro de Infraestrutura: O banco de dados de usuários está vazio ou corrompido no servidor (data_access.json).");
-                } else {
-                    alert("Acesso Negado: Usuário ou senha incorretos.");
-                }
-            }
-        },
-
-        logout() { this.isLoggedIn = false; this.view = 'home'; this.currentUser = null; },
-
-        // --- GESTÃO DE PESQUISA ---
-        confirmPublish() {
-            if (!this.newProj.title) return alert("Insira o título.");
-            const project = { 
-                ...this.newProj, 
-                id: Date.now(), 
-                author: this.currentUser, 
-                manifests: [], 
-                status: this.researcherSubView,
-                needsCredit: [...(this.newProj.needsCredit || [])]
-            };
-            this.projects.unshift(project);
-            this.savePersistence();
-            this.showProjectForm = false;
-            this.newProj = { title: '', domainId: 1, description: '', needsCredit: [] };
-        },
-
-        deleteProject(id) {
-            if (confirm("Excluir publicação?")) {
-                this.projects = this.projects.filter(x => x.id !== id);
-                this.savePersistence();
-            }
-        },
-
-        migrateToOngoing(id) {
-            const p = this.projects.find(x => x.id === id);
-            if (p) { p.status = 'andamento'; this.savePersistence(); alert("Migrado!"); }
-        },
-
-        submitManifest() {
-            const proj = this.projects.find(p => p.id === this.selectedProject);
-            if (proj && this.manifestForm.selectedRoles.length > 0) {
-                proj.manifests.push({ 
-                    id: Date.now(), 
-                    author: this.currentUser, 
-                    roles: [...this.manifestForm.selectedRoles], 
-                    text: this.manifestForm.text, 
-                    date: new Date().toLocaleDateString('pt-BR') 
-                });
-                this.savePersistence();
-                this.showInterestModal = false;
-                this.manifestForm = { text: '', selectedRoles: [] };
-            } else {
-                alert("Selecione ao menos uma área de contribuição do CRediT.");
-            }
-        },
-
-        deleteManifest(projectId, manifestId) {
-            const proj = this.projects.find(p => p.id === projectId);
-            if (proj) { proj.manifests = proj.manifests.filter(m => m.id !== manifestId); this.savePersistence(); }
-        },
+        // Emergency suspension: no client-side password verification or storage access.
+        handleLogin() { this.isLoggedIn=false; this.currentUser=null; this.loginEmail=''; this.loginPass=''; this.view='researcher_login'; },
+        logout() { this.isLoggedIn=false; this.currentUser=null; this.loginEmail=''; this.loginPass=''; this.view='home'; },
 
         // --- ROTEADOR E REATIVIDADE ---
         renderCurrentView() {
@@ -210,13 +101,13 @@ function lcmApp() {
                 'publications': () => renderPublications(this), 
                 'events': () => renderEvents(this), 
                 'contact': () => renderContact(this),
-                'researcher_login': () => renderResearcherLogin(this), 
-                'researcher_area': () => renderResearcherArea(this)
+                'researcher_login': () => renderRestrictedMaintenance(this), 
+                'researcher_area': () => renderRestrictedMaintenance(this)
             };
             return router[this.view] ? router[this.view]() : '';
         },
         navigateTo(v) {
-            this.view = v;
+            this.view = v === 'researcher_area' ? 'researcher_login' : v;
             this.mobileMenuOpen = false;
             if (typeof window !== 'undefined') window.scrollTo(0, 0);
         },
@@ -274,4 +165,13 @@ function renderDocumentListFull(docs, lang) {
                 }).join('')}
             </div>
         </div>`).join('')}</div>`;
+}
+
+function renderRestrictedMaintenance(app) {
+ const copy={
+  pt:["Área do Pesquisador","Acesso temporariamente suspenso","Estamos atualizando a segurança do acesso. As áreas públicas continuam disponíveis. Não informe senhas antigas. Aguarde as orientações institucionais.","Voltar ao início"],
+  en:["Researcher Area","Access temporarily suspended","We are updating access security. Public sections remain available. Do not enter old passwords. Follow institutional guidance.","Back to home"],
+  es:["Área del Investigador","Acceso temporalmente suspendido","Estamos actualizando la seguridad del acceso. Las secciones públicas siguen disponibles. No introduzca contraseñas antiguas. Siga las orientaciones institucionales.","Volver al inicio"]
+ }[app.lang]||["Área do Pesquisador","Acesso temporariamente suspenso","A área pública permanece disponível.","Voltar ao início"];
+ return `<section class="container mx-auto px-4 py-12 max-w-3xl"><div class="bg-white rounded-lg shadow border-t-4 border-[#c5a059] p-6 sm:p-10"><h2 class="text-xl font-bold text-[#1e3a2c] mb-4">${copy[0]}</h2><h3 class="font-bold text-lg mb-3" role="status">${copy[1]}</h3><p class="mb-6">${copy[2]}</p><button type="button" @click="navigateTo('home')" class="min-h-[44px] px-4 py-2 rounded bg-[#1e3a2c] text-white">${copy[3]}</button></div></section>`;
 }

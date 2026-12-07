@@ -1,7 +1,6 @@
 const {test,expect}=require("@playwright/test");
-const synthetic=[{email:"test@example.invalid",pass:"test-only"}];
 test.beforeEach(async({page})=>{
- await page.route("**/data_access.json*",r=>r.fulfill({json:synthetic}));
+ await page.route("**/data_access.json*",r=>r.abort());
  await page.goto("/");
  await expect(page.locator("main h2").first()).toBeVisible({timeout:30000});
 });
@@ -25,7 +24,7 @@ test("public navigation and no horizontal overflow",async({page})=>{
  }
  expect(errs).toEqual([]);
 });
-test("three languages and researcher login",async({page})=>{
+test("three languages and maintenance notice",async({page})=>{
  for(const [lang,label] of [["en","Domains"],["es","Dominios"],["pt","Domínios"]]){
   await page.locator('nav button').filter({has:page.locator('img[src*="'+({en:"us",es:"es",pt:"br"}[lang])+'.png"]')}).click();
   await expect(page.locator("main > div").first()).not.toBeEmpty();
@@ -33,11 +32,9 @@ test("three languages and researcher login",async({page})=>{
   await expect(page.locator("main > div").first()).not.toBeEmpty();
  }
  await nav(page,"Área do Pesquisador");
- await page.getByPlaceholder("E-mail").fill(synthetic[0].email);
- await page.getByPlaceholder("Senha").fill(synthetic[0].pass);
- await page.getByRole("button",{name:"Entrar",exact:true}).click();
- await expect(page.getByText("Painel Acadêmico LCM")).toBeVisible();
- await page.getByRole("button",{name:"Sair",exact:true}).click();
+ await expect(page.getByText("Acesso temporariamente suspenso",{exact:true})).toBeVisible();
+ await expect(page.locator('input[type="password"]')).toHaveCount(0);
+ await page.getByRole("button",{name:"Voltar ao início"}).click();
  await expect(page.getByText("Bem-vindo",{exact:true})).toBeVisible();
 });
 test("homepage layout and visible image",async({page})=>{
@@ -57,21 +54,14 @@ test("responsive menu and keyboard dismissal",async({page})=>{
   await expect(toggle).toHaveAttribute("aria-expanded","false");
  }else await expect(menu).toBeVisible();
 });
-test("CNP tabs and researcher project modal on all viewports",async({page})=>{
+test("CNP tabs and suspended researcher area on all viewports",async({page})=>{
  await nav(page,"Capacitação de Novos Pesquisadores");
  await page.getByRole("button",{name:"Documentação",exact:true}).click();
  await expect(page.locator("main a").first()).toBeVisible();
  await nav(page,"Área do Pesquisador");
- await page.getByPlaceholder("E-mail").fill(synthetic[0].email);
- await page.getByPlaceholder("Senha").fill(synthetic[0].pass);
- await page.getByRole("button",{name:"Entrar",exact:true}).click();
- await expect(page.getByText("Painel Acadêmico LCM")).toBeVisible();
- await page.getByRole("button",{name:"Publicar Pesquisa",exact:true}).click();
- const modal=page.locator('[x-show="showProjectForm"]');
- await expect(modal).toBeVisible();
- await expect(modal.getByRole("button",{name:"Cancelar",exact:true})).toBeVisible();
- expect(await modal.evaluate(el=>{const r=el.firstElementChild.getBoundingClientRect();return r.width<=innerWidth+1&&r.height<=innerHeight+1;})).toBe(true);
- await modal.getByRole("button",{name:"Cancelar",exact:true}).click();
- await expect(modal).toBeHidden();
+ await expect(page.getByText("Acesso temporariamente suspenso",{exact:true})).toBeVisible();
+ await expect(page.locator('input[type="password"]')).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
 });
+
+test("legacy credential endpoint and scripts not present",async({page,request})=>{for(const p of ["/data_access.json","/js/main.js","/js/views.js","/js/researcher_area.js","/researcher_area.js","/js/modules/view_researcher_area.js"]){const r=await request.head(p);expect(r.status(),p).toBe(404);}await nav(page,"Área do Pesquisador");await expect(page.getByText("Acesso temporariamente suspenso",{exact:true})).toBeVisible();});
