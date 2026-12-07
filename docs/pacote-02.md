@@ -19,3 +19,6 @@ auth-dev.html é uma página experimental, não vinculada ao menu existente. O S
 
 ## 02-B — Integração real local (CI)
 Workflow auth-integration.yml inicia Auth/PostgREST/PostgreSQL/Mailpit via CLI local, cria identidades sintéticas e testa autorização, RLS, MFA TOTP, revogação, e-mails de convite/recuperação capturados localmente e login/logout em Chromium desktop e WebKit mobile. Não usa projeto hospedado nem envia e-mails externos. SDK 2.120.0; lockfile/bundle do frontend pendentes antes da produção. Configuração hospedada e fluxos completos de link de convite/recuperação permanecem pendentes.
+
+## Diagnóstico de integração 02-B
+Primeira execução local (47744318346): cadastro público e senha incorreta bloqueados, conta válida não chegou ao estado autorizado. Adicionados diagnósticos restritos a etapa/código de erro (sem e-mail, senha, token ou segredo) e separada a sessão do teste de senha inválida para identificar a causa. Não se declara correção nem homologação antes do novo resultado.

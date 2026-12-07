@@ -1,25 +1,25 @@
 /* LCM Auth prototype — no project data, no browser persistence. */
 (function(root){
 "use strict";
-function createAuthController(client,notify=()=>{}){
+function createAuthController(client,notify=()=>{},diagnostic=()=>{}){
  let state={phase:"login",profile:null,error:"",message:"",factorId:null,secret:""};
  let epoch=0;
  const emit=(patch)=>{state={...state,...patch};notify({...state});return {...state};};
  const clear=()=>({profile:null,factorId:null,secret:"",error:"",message:""});
- const unwrap=r=>{if(r.error)throw Error("Auth operation rejected");return r.data;};
+ const unwrap=(r,stage="auth")=>{if(r.error){const code=String(r.error.code||r.error.status||"rejected");diagnostic({stage,code:/^[a-zA-Z0-9_-]{1,80}$/.test(code)?code:"rejected"});throw Error("Auth operation rejected");}return r.data;};
  async function resolve(){
   const token=++epoch;
   emit({...clear(),phase:"busy"});
   try{
-   const {user}=unwrap(await client.auth.getUser());
-   if(!user)throw Error("No verified identity");
-   const rows=unwrap(await client.rpc("lcm_access_context"));
+   const {user}=unwrap(await client.auth.getUser(),"getUser");
+   if(!user){diagnostic({stage:"getUser",code:"no_user"});throw Error("No verified identity");}
+   const rows=unwrap(await client.rpc("lcm_access_context"),"accessContext");
    if(token!==epoch)return;
    const p=Array.isArray(rows)&&rows.length===1?rows[0]:null;
    if(!p||p.user_id!==user.id||!["researcher","coordinator","administrator"].includes(p.role)){
-    await client.auth.signOut({scope:"local"});if(token===epoch)emit({...clear(),phase:"login",error:"Acesso não autorizado."});return;
+    diagnostic({stage:"profile",code:p?"invalid_identity_or_role":"missing_profile"});await client.auth.signOut({scope:"local"});if(token===epoch)emit({...clear(),phase:"login",error:"Acesso não autorizado."});return;
    }
-   const aal=unwrap(await client.auth.mfa.getAuthenticatorAssuranceLevel());
+   const aal=unwrap(await client.auth.mfa.getAuthenticatorAssuranceLevel(),"assuranceLevel");
    if(token!==epoch)return;
    if(p.mfa_required|| (aal.nextLevel==="aal2"&&aal.currentLevel!=="aal2")){
     const factors=unwrap(await client.auth.mfa.listFactors()).totp||[];
@@ -27,13 +27,13 @@ function createAuthController(client,notify=()=>{}){
     const verified=factors.find(f=>f.status==="verified");
     return emit({...clear(),phase:verified?"challenge":"enroll",factorId:verified?.id||null});
    }
-   if(p.access_granted!==true||(p.role==="administrator"&&aal.currentLevel!=="aal2"))throw Error("Access denied");
+   if(p.access_granted!==true||(p.role==="administrator"&&aal.currentLevel!=="aal2")){diagnostic({stage:"authorization",code:"denied"});throw Error("Access denied");}
    return emit({...clear(),phase:"authorized",profile:{id:p.user_id,name:p.display_name,role:p.role,domain:p.domain_id}});
   }catch{if(token===epoch)emit({...clear(),phase:"login",error:"Não foi possível validar o acesso. Tente novamente."});}
  }
  async function login(email,password){
   const token=++epoch;emit({...clear(),phase:"busy"});
-  try{unwrap(await client.auth.signInWithPassword({email:email.trim().toLowerCase(),password}));if(token===epoch)await resolve();}
+  try{unwrap(await client.auth.signInWithPassword({email:email.trim().toLowerCase(),password}),"signInWithPassword");if(token===epoch)await resolve();}
   catch{if(token===epoch)emit({...clear(),phase:"login",error:"Não foi possível autenticar. Verifique os dados ou tente novamente."});}
  }
  async function logout(){
