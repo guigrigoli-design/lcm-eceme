@@ -19,9 +19,18 @@ export function createInviteAdapters({createClient,url,publicKey,serviceKey,orig
    onInvited(data.user.id);
    return data.user;
   },
-  createProfile:async profile=>{
-   const {error}=await privileged.from("lcm_profiles").insert(profile);
+  reserve:async actor=>{
+   const {data,error}=await privileged.rpc("lcm_reserve_invite",{p_actor:actor});
+   if(error)throw Error("Reservation rejected");
+   return data;
+  },
+  createProfile:async(profile,actor,attempt)=>{
+   const {error}=await privileged.rpc("lcm_complete_invite",{p_attempt:attempt,p_actor:actor,p_subject:profile.user_id,p_name:profile.display_name,p_role:profile.role,p_domain:profile.domain_id});
    if(error)throw Error("Profile insert rejected");
+  },
+  markFailed:async(attempt,actor,subject,status)=>{
+   const {error}=await privileged.rpc("lcm_fail_invite",{p_attempt:attempt,p_actor:actor,p_subject:subject,p_status:status});
+   if(error)throw Error("Audit update rejected");
   }
  };
 }
