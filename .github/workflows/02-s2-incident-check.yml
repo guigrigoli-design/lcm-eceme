@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
-      - name: Query parent authorities, former and future servers and origin HTTPS
+      - name: Repeat parent authority and public resolver checks after registrar propagation
         run: |
           python3 - <<'PY'
           import subprocess,json,re
