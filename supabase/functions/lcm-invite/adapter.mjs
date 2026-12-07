@@ -11,6 +11,9 @@ export function createInviteAdapters({createClient,url,publicKey,serviceKey,orig
    if(error)throw Error("Authorization unavailable");
    const p=Array.isArray(data)&&data.length===1?data[0]:null;
    if(!p||p.user_id!==u.user.id||p.role!=="administrator"||p.access_granted!==true||p.mfa_required!==false)return null;
+   const {data:live,error:sessionError}=await client.rpc("lcm_admin_session_valid");
+   if(sessionError)throw Error("Session verification unavailable");
+   if(live!==true)return null;
    return {id:u.user.id,role:p.role,accessGranted:true,aal:"aal2"};
   },
   invite:async email=>{
