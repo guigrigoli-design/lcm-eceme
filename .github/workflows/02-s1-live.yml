@@ -1,0 +1,42 @@
+name: LCM 02-S1 production read-only verification
+on:
+  push:
+    branches: [review/02-s1-live]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify public deployment and DNS without retrieving removed files
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import urllib.request,urllib.error,hashlib,json,time,subprocess
+          expected={"index.html":"9e8ceef65c8ff98d47849b950a5ae40b404e0860","js/app_core.js":"2bd3dd9a9110faf81741105fdde65b105bf1b801"}
+          hosts=["https://cienciasmilitares.org","https://www.cienciasmilitares.org","https://guigrigoli-design.github.io/lcm-eceme"]
+          removed=["data_access.json","js/main.js","js/views.js","js/researcher_area.js","researcher_area.js","js/modules/view_researcher_area.js"]
+          def request(url,method):
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url,method=method,headers={"User-Agent":"LCM-Verification","Cache-Control":"no-cache"}),timeout=10) as r:return r.status,r.url,r.read() if method=="GET" else b""
+              except urllib.error.HTTPError as e:return e.code,e.url,b""
+          def blob(data):return hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest()
+          ok=True
+          for host in hosts:
+              for name,sha in expected.items():
+                  path="/" if name=="index.html" else "/"+name
+                  status,final,data=request(host+path,"GET")
+                  match=status==200 and blob(data)==sha
+                  print("LIVE_PUBLIC "+json.dumps({"host":host,"path":path,"status":status,"matches":match,"final":final}),flush=True)
+                  ok &= match
+              for name in removed:
+                  status,final,_=request(host+"/"+name,"HEAD")
+                  print("LIVE_REMOVED "+json.dumps({"host":host,"path":name,"status":status}),flush=True)
+                  ok &= status==404
+          ns=subprocess.check_output(["dig","+short","NS","cienciasmilitares.org"],text=True).splitlines()
+          print("LIVE_NS "+json.dumps(ns),flush=True)
+          ok &= set(ns)=={"dns3.hostgator.com.br.","dns4.hostgator.com.br."}
+          print("LIVE_02_S1_PASS" if ok else "LIVE_02_S1_NOT_VERIFIED",flush=True)
+          if not ok:raise SystemExit(1)
+          PY
