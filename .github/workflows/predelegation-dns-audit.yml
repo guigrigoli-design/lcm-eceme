@@ -1,0 +1,38 @@
+name: LCM predelegation authoritative DNS comparison
+on:
+  push:
+    branches: [review/dns-cutover]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - name: Compare exact records directly against both DNS providers
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import subprocess,json
+          domain="cienciasmilitares.org"
+          expected={("cienciasmilitares.org","A"):{"185.199.108.153","185.199.109.153","185.199.110.153","185.199.111.153"},("www.cienciasmilitares.org","CNAME"):{"guigrigoli-design.github.io."}}
+          servers=["dns3.hostgator.com.br","dns4.hostgator.com.br","erin.ns.cloudflare.com","kip.ns.cloudflare.com"]
+          for server in servers:
+              for host,typ in [(domain,"SOA"),(domain,"NS"),(domain,"A"),(domain,"AAAA"),(domain,"MX"),(domain,"TXT"),(domain,"CAA"),("www."+domain,"CNAME"),("_dmarc."+domain,"TXT"),("brevo1._domainkey."+domain,"CNAME"),("brevo2._domainkey."+domain,"CNAME")]:
+                  cmd=["dig","@"+server,host,typ,"+norecurse","+time=5","+tries=1","+noall","+comments","+answer"]
+                  r=subprocess.run(cmd,capture_output=True,text=True,timeout=12)
+                  lines=r.stdout.splitlines()
+                  import re
+                  status=next((m.group(1) for l in lines if (m:=re.search(r"status: ([A-Z]+)",l))),"NO_RESPONSE")
+                  aa=any(re.search(r"flags:.*\baa\b",l) for l in lines)
+                  records=[]
+                  for l in lines:
+                      if not l or l.startswith(";"):continue
+                      parts=l.split(None,4)
+                      if len(parts)==5:records.append({"name":parts[0],"ttl":parts[1],"type":parts[3],"value":parts[4]})
+                  values={x["value"] for x in records if x["type"]==typ and x["name"].rstrip(".")==host}
+                  print("ZONE_RESULT "+json.dumps({"server":server,"host":host,"type":typ,"status":status,"authoritative":aa,"records":records,"match":values==expected[(host,typ)] if (host,typ) in expected and status=="NOERROR" and aa else None}))
+          for server in ["a0.org.afilias-nst.info","1.1.1.1","8.8.8.8"]:
+              r=subprocess.run(["dig","@"+server,domain,"NS","+time=5","+tries=1","+noall","+comments","+answer","+authority"],capture_output=True,text=True,timeout=12)
+              print("DELEGATION_RESULT "+json.dumps({"server":server,"result":r.stdout}))
+          PY
