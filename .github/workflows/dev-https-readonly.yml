@@ -1,0 +1,44 @@
+name: LCM DEV HTTPS read-only verification
+on:
+  push:
+    branches: [review/dev-https]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify public DEV assets without printing response content
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.error, hashlib, pathlib, json
+          origin = "https://lcm-eceme-dev.guigrigoli.workers.dev"
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          opener = urllib.request.build_opener(NoRedirect())
+          def get(path, method="GET"):
+              try:
+                  with opener.open(urllib.request.Request(origin+path,method=method,headers={"User-Agent":"LCM-DEV-Verification"}),timeout=15) as r:
+                      return r.status, r.headers, r.read(2000000) if method=="GET" else b""
+              except urllib.error.HTTPError as r:
+                  return r.code, r.headers, b""
+              except Exception as e:
+                  print("NETWORK_ERROR", path, type(e).__name__)
+                  return 0, {}, b""
+          ok=True
+          for path,local,marker in [("/",None,b"Laborat"),("/auth-dev.html",None,b"Esqueci minha senha"),("/js/lcm-auth.js","js/lcm-auth.js",None),("/js/auth-dev-config.js","js/auth-dev-config.js",None),("/js/app_core.js","js/app_core.js",None)]:
+              status,h,b=get(path)
+              match=(hashlib.sha256(b).digest()==hashlib.sha256(pathlib.Path(local).read_bytes()).digest()) if local else marker in b
+              result={"path":path,"status":status,"content_type":h.get("Content-Type",""),"expected_content":match,"noindex":"noindex" in h.get("X-Robots-Tag","").lower(),"nosniff":h.get("X-Content-Type-Options","").lower()=="nosniff","no_referrer":h.get("Referrer-Policy","").lower()=="no-referrer","frame_deny":h.get("X-Frame-Options","").upper()=="DENY","no_store":"no-store" in h.get("Cache-Control","").lower()}
+              print("LCM_HTTPS_RESULT",json.dumps(result))
+              ok=ok and status==200 and match and all(result[k] for k in ["noindex","nosniff","no_referrer","frame_deny","no_store"])
+          for path in ["/data_access.json","/js/main.js","/researcher_area.js","/CNAME"]:
+              status,h,_=get(path,"HEAD")
+              print("LCM_LEGACY_RESULT",json.dumps({"path":path,"status":status,"content_type":h.get("Content-Type","")}))
+              ok=ok and status in (403,404,410)
+          print("LCM_HTTPS_PASS" if ok else "LCM_HTTPS_REVIEW_REQUIRED")
+          raise SystemExit(0 if ok else 1)
+          PY
