@@ -1,0 +1,39 @@
+name: LCM read-only DNS and hosting inventory
+on:
+  push:
+    branches: [review/dns-cutover]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - name: Public DNS records, TLS and HTTP only
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import urllib.request,urllib.error,json,ssl,socket
+          domain="cienciasmilitares.org"
+          for host,types in [(domain,["NS","SOA","A","AAAA","CNAME","MX","TXT","CAA","DS","DNSKEY"]),("www."+domain,["A","AAAA","CNAME","TXT","CAA"]),("_dmarc."+domain,["TXT"]),("brevo1._domainkey."+domain,["CNAME","TXT"]),("brevo2._domainkey."+domain,["CNAME","TXT"]),("mail."+domain,["A","AAAA","CNAME"]),("autodiscover."+domain,["CNAME","A"])]:
+              for typ in types:
+                  try:
+                      u="https://dns.google/resolve?name="+host+"&type="+typ
+                      with urllib.request.urlopen(u,timeout=8) as r:d=json.load(r)
+                      rows=[{"type":a["type"],"ttl":a["TTL"],"data":a["data"]} for a in d.get("Answer",[])]
+                      print("LCM_DNS "+json.dumps({"host":host,"type":typ,"status":d["Status"],"authenticated":d.get("AD"),"answers":rows}))
+                  except Exception as e:print("LCM_DNS_ERROR "+host+" "+typ+" "+type(e).__name__)
+          for host in [domain,"www."+domain,"guigrigoli-design.github.io","falling-pond-b10c.guigrigoli.workers.dev"]:
+              try:
+                  url="https://"+host+("/lcm-eceme/" if host.endswith("github.io") else "/")
+                  with urllib.request.urlopen(urllib.request.Request(url,method="HEAD"),timeout=12) as r:
+                      print("LCM_HTTP "+json.dumps({"host":host,"status":r.status,"final":r.url,"server":r.headers.get("Server"),"csp":bool(r.headers.get("Content-Security-Policy")),"robots":r.headers.get("X-Robots-Tag")}))
+              except urllib.error.HTTPError as e:print("LCM_HTTP "+json.dumps({"host":host,"status":e.code}))
+              except Exception as e:print("LCM_HTTP_ERROR "+host+" "+type(e).__name__)
+              try:
+                  with socket.create_connection((host,443),timeout=8) as conn:
+                      with ssl.create_default_context().wrap_socket(conn,server_hostname=host) as tls:
+                          c=tls.getpeercert()
+                          print("LCM_TLS "+json.dumps({"host":host,"expires":c.get("notAfter"),"valid":True}))
+              except Exception as e:print("LCM_TLS_ERROR "+host+" "+type(e).__name__)
+          PY
