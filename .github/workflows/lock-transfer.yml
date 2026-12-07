@@ -1,0 +1,33 @@
+name: LCM audited lockfile transfer
+on:
+  push:
+    branches: [review/dependency-lock]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  transfer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dependency-review
+          run-id: 47767040718
+          github-token: ${{ github.token }}
+          path: audited
+      - name: Verify and export public npm metadata only
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import pathlib,hashlib,base64,json
+          p=pathlib.Path("audited/package-lock.json")
+          b=p.read_bytes()
+          assert hashlib.sha256(b).hexdigest()=="01b78af239fae9f6b41825852468181181a6f25719b9e50de133ac9204361ec9"
+          d=json.loads(b)
+          assert d["name"]=="lcm-quality"
+          assert d["lockfileVersion"]==3
+          s=base64.b64encode(b).decode()
+          for i in range(0,len(s),2000):print("LCM_LOCK_CHUNK",i//2000,s[i:i+2000])
+          print("LCM_LOCK_VERIFIED",len(b))
+          PY
