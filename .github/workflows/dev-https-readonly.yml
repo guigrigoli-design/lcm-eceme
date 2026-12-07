@@ -29,12 +29,18 @@ jobs:
                   print("NETWORK_ERROR", path, type(e).__name__)
                   return 0, {}, b""
           ok=True
-          for path,local,marker in [("/",None,b"Laborat"),("/auth-dev.html",None,b"Esqueci minha senha"),("/js/lcm-auth.js","js/lcm-auth.js",None),("/js/auth-dev-config.js","js/auth-dev-config.js",None),("/js/app_core.js","js/app_core.js",None)]:
+          for path,local,marker in [("/",None,b"Laborat"),("/auth-dev",None,b"Esqueci minha senha"),("/js/lcm-auth.js","js/lcm-auth.js",None),("/js/auth-dev-config.js","js/auth-dev-config.js",None),("/js/app_core.js","js/app_core.js",None)]:
               status,h,b=get(path)
               match=(hashlib.sha256(b).digest()==hashlib.sha256(pathlib.Path(local).read_bytes()).digest()) if local else marker in b
               result={"path":path,"status":status,"content_type":h.get("Content-Type",""),"expected_content":match,"noindex":"noindex" in h.get("X-Robots-Tag","").lower(),"nosniff":h.get("X-Content-Type-Options","").lower()=="nosniff","no_referrer":h.get("Referrer-Policy","").lower()=="no-referrer","frame_deny":h.get("X-Frame-Options","").upper()=="DENY","no_store":"no-store" in h.get("Cache-Control","").lower()}
               print("LCM_HTTPS_RESULT",json.dumps(result))
               ok=ok and status==200 and match and all(result[k] for k in ["noindex","nosniff","no_referrer","frame_deny","no_store"])
+          from urllib.parse import urljoin, urlsplit
+          status,h,_=get("/auth-dev.html?lcm_probe=1")
+          dest=urlsplit(urljoin(origin,h.get("Location","")))
+          target_ok=dest.scheme=="https" and dest.netloc==urlsplit(origin).netloc and dest.path=="/auth-dev" and dest.query=="lcm_probe=1"
+          print("LCM_REDIRECT_RESULT",json.dumps({"status":status,"same_origin_expected_path_and_query":target_ok}))
+          ok=ok and status in (301,302,307,308) and target_ok
           for path in ["/data_access.json","/js/main.js","/researcher_area.js","/CNAME"]:
               status,h,_=get(path,"HEAD")
               print("LCM_LEGACY_RESULT",json.dumps({"path":path,"status":status,"content_type":h.get("Content-Type","")}))
