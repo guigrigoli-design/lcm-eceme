@@ -1,0 +1,31 @@
+name: LCM 02-S2 HTML proxy transformation audit
+on:
+  push:
+    branches: [review/02-s2-delegation]
+    paths: ['.github/workflows/02-s2-html-check.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Compare public HTML through proxy and direct origin
+        run: |
+          python3 - <<'PY'
+          import subprocess,hashlib,difflib,re,json
+          host="cienciasmilitares.org"
+          def get(direct):
+              args=["curl","-fsS","--max-time","15","-A","LCM-Verification","-H","Accept-Encoding: identity"]
+              if direct:args+=["--resolve",host+":443:185.199.108.153"]
+              return subprocess.check_output(args+["https://"+host+"/"])
+          origin=get(True); proxy=get(False)
+          a=origin.decode("utf-8");b=proxy.decode("utf-8")
+          print("HTML_CHECK "+json.dumps({"origin_bytes":len(origin),"proxy_bytes":len(proxy),"origin_sha256":hashlib.sha256(origin).hexdigest(),"proxy_sha256":hashlib.sha256(proxy).hexdigest(),"origin_maintenance":bool(re.search("researcher_login",a)),"proxy_maintenance":bool(re.search("researcher_login",b))}))
+          markers=["/cdn-cgi/","email-decode.min.js","__cf_email__","data-cfemail","rocket-loader.min.js","data-cf-settings","cloudflare-static","cf-beacon","challenge-platform"]
+          print("HTML_MARKERS "+json.dumps({m:{"origin":a.count(m),"proxy":b.count(m)} for m in markers}))
+          for tag,i,j,k,l in difflib.SequenceMatcher(None,a.splitlines(),b.splitlines(),autojunk=False).get_opcodes():
+              if tag!="equal":
+                  old="\n".join(a.splitlines()[i:j]);new="\n".join(b.splitlines()[k:l])
+                  print("HTML_DIFF "+json.dumps({"type":tag,"origin_lines":[i+1,j],"proxy_lines":[k+1,l],"origin_chars":len(old),"proxy_chars":len(new),"markers":[m for m in markers if m in new]}))
+          PY
