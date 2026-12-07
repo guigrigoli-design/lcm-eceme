@@ -56,7 +56,10 @@ async function run(){
  const token=async client=>ok(await client.auth.getSession(),"session").session.access_token;
  const signup=await fresh().auth.signUp({email:"blocked-"+suffix+"@example.invalid",password:pw()});assert.equal(signup.error?.code,"signup_disabled","Public signup must be blocked specifically by signup policy, not a disabled provider");pass("public signup disabled");
  const researcher=await make("researcher"),coordinator=await make("coordinator"),administrator=await make("administrator"),disabled=await make("researcher",false),unapproved=await make("researcher",true,false);
+ {
  const retry=await make("researcher");const first=ctrl();await first.a.login(retry.email,retry.password);assert.equal(first.a.state.phase,"authorized");await first.a.startMfa();assert.equal(first.a.state.phase,"challenge");const oldId=first.a.state.factorId;await first.a.logout();const second=ctrl();await second.a.login(retry.email,retry.password);await second.a.startMfa();assert.equal(second.a.state.phase,"challenge");assert.notEqual(second.a.state.factorId,oldId);const remaining=ok(await second.client.auth.mfa.listFactors(),"restart factors");assert.equal(remaining.all.some(f=>f.id===oldId),false);await second.a.verify(totp(second.a.state.secret));assert.equal(second.a.state.phase,"authorized");await second.a.logout();pass("abandoned MFA enrollment safely restarted");
+ }
+
  const bad=ctrl();const invalid=await bad.client.auth.signInWithPassword({email:researcher.email,password:"wrong"});assert.equal(invalid.error?.code,"invalid_credentials","Wrong password must be rejected specifically as invalid credentials");await bad.a.login(researcher.email,"wrong");assert.equal(bad.a.state.phase,"login");pass("invalid password denied");
  const r=ctrl();
  await r.a.login(researcher.email,researcher.password);assert.equal(r.a.state.phase,"authorized","Valid login failed; see AUTH_DIAGNOSTIC stages");assert.equal(r.a.state.profile.role,"researcher");pass("real identity/profile; metadata cannot elevate role");
