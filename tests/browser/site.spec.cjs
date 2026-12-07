@@ -10,7 +10,7 @@ async function nav(page,key){
  if(await toggle.isVisible() && await toggle.getAttribute("aria-expanded")==="false"){
   await toggle.click();
  }
- const button=page.locator("#lcm-navigation").getByRole("button",{name:key,exact:true});
+ const button=page.locator("#lcm-navigation").getByRole("button",{name:key,exact:true,includeHidden:true});
  await expect(button).toBeVisible();
  await button.click();
  await expect(button).toHaveAttribute("aria-current","page");
