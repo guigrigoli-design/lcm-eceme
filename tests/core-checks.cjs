@@ -10,6 +10,7 @@ const endpoints = [...read("js/app_core.js").matchAll(/\['([^']+)',\s*'(data_[^'
 const data = () => Object.fromEntries(endpoints.filter(([k])=>k!=="access").map(([k,p])=>[k,JSON.parse(read(p))]));
 function app(store={},alerts=[]){
  const ctx=vm.createContext({URL,localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=v},alert:x=>alerts.push(x),confirm:()=>true,setTimeout:fn=>fn()});
+ vm.runInContext("globalThis.window=globalThis;window.scrollTo=()=>{};",ctx);
  for(const s of scripts)vm.runInContext(read(s),ctx,{filename:s});
  return vm.runInContext("lcmApp()",ctx);
 }

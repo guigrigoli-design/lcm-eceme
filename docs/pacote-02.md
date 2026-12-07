@@ -49,3 +49,6 @@ Base 9d7db549: 174/174 verificações aprovadas. Escape contextual de textos pú
 
 ## 02-E — Integração inicial do login no portal DEV
 Index carrega SDK Supabase 2.120.0, configuração DEV e controlador comum. Removido login legado e arquivo data_access.json da árvore desta revisão (histórico/backups não alterados; credenciais antigas devem ser revogadas). Login, MFA e logout no portal; recuperação redireciona para auth-dev.html, ainda sem homologação do link. Administração continua no protótipo dedicado e requer nova autenticação; integração administrativa plena pendente. Persistência local v2 separada por UUID, dados legados preservados sem atribuição/importação automática; não representa armazenamento seguro ou multiusuário. Testes adaptados e integração real do portal desktop/mobile adicionada. Sem publicação ou alterações de Auth remoto. SDK CDN fixado, bundle/SRI e lockfile pendentes.
+
+## Diagnóstico de integração do portal
+9fb7f3be: navegador 45/45 e SQL 29/29 aprovados; núcleo 63/77 por erro comum `window is not defined` no sandbox VM ao executar auth-dev-config.js. Correção: simular window como globalThis no teste, sem modificar controle real nem suprimir casos. Integração real ainda em andamento na consulta inicial.
