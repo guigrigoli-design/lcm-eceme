@@ -77,3 +77,16 @@ test("CNP tabs and researcher project modal on all viewports",async({page})=>{
  await expect(modal).toBeHidden();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
 });
+
+test("enforced CSP blocks inline script and protects both entry pages",async({page})=>{
+ for(const path of ["/","/auth-dev.html"]){
+  const r=await page.goto(path);
+  const csp=r.headers()["content-security-policy"];
+  expect(csp).toContain("frame-ancestors 'none'");
+  expect(csp).toContain("object-src 'none'");
+  expect(csp).not.toContain("script-src 'self' 'unsafe-inline'");
+  if(path!=="/")expect(csp).not.toContain("'unsafe-eval'");
+  await page.evaluate(()=>{window.__lcmInlineProbe=0;const s=document.createElement("script");s.textContent="window.__lcmInlineProbe=1";document.head.append(s);});
+  expect(await page.evaluate(()=>window.__lcmInlineProbe)).toBe(0);
+ }
+});

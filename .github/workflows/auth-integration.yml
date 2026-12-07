@@ -34,7 +34,7 @@ jobs:
           set -a
           source "$RUNNER_TEMP/lcm-local.env"
           set +a
-          python3 -m http.server 4173 --bind 127.0.0.1 > "$RUNNER_TEMP/lcm-http.log" 2>&1 &
+          LCM_LOCAL_AUTH_TEST=1 python3 tools/serve-csp-test.py > "$RUNNER_TEMP/lcm-http.log" 2>&1 &
           LCM_VISUAL_DIR="$RUNNER_TEMP/lcm-visual" node tests/auth-local-e2e.cjs
       - uses: actions/upload-artifact@v4
         if: success()
