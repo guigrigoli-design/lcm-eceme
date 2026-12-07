@@ -22,7 +22,8 @@ jobs:
       - run: supabase --version
       - run: supabase start --help && supabase status --help
       - run: supabase start > "$RUNNER_TEMP/lcm-start.log" 2>&1
-      - run: npm install --no-save --ignore-scripts --no-audit --no-fund @supabase/supabase-js@2.120.0
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build:vendor
       - run: npx playwright install --with-deps chromium webkit
       - name: Exercise real local Auth, MFA, mail and browser
         shell: bash

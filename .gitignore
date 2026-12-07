@@ -7,3 +7,5 @@ test-results/
 !.env.example
 supabase/.temp/
 supabase/.branches/
+vendor/
+lcm-preview/

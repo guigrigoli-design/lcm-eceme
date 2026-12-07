@@ -11,7 +11,7 @@ const data = () => Object.fromEntries(endpoints.filter(([k])=>k!=="access").map(
 function app(store={},alerts=[]){
  const ctx=vm.createContext({URL,localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=v},alert:x=>alerts.push(x),confirm:()=>true,setTimeout:fn=>fn()});
  vm.runInContext("globalThis.window=globalThis;window.scrollTo=()=>{};",ctx);
- for(const s of scripts)vm.runInContext(read(s),ctx,{filename:s});
+ for(const s of scripts.filter(s=>!s.startsWith("vendor/")))vm.runInContext(read(s),ctx,{filename:s});
  return vm.runInContext("lcmApp()",ctx);
 }
 for(const p of [...walk("js"),"researcher_area.js"].filter(p=>p.endsWith(".js")))test("syntax "+p,()=>new vm.Script(read(p),{filename:p}));
@@ -71,3 +71,5 @@ test("integrated administration hidden for ordinary researcher and escaped for a
 
 test("auxiliary authentication explains separate login and no stale invitation notice",()=>{const html=read("auth-dev.html");assert.ok(html.includes("encerre esta sessão auxiliar"));assert.ok(html.includes("Voltar ao portal"));assert.ok(!html.includes("ainda não está integrado"));assert.ok(!html.includes("serviço ainda não ativado"));});
 test("administrative domain choices retain identifiers and full institutional label",()=>{const a=app();a.loading=false;a.applyPortalAuth({phase:"authorized",profile:{id:"admin",name:"Admin",role:"administrator"}});a.view="admin_area";const html=a.renderCurrentView();assert.ok(html.includes('aria-describedby="admin-domain-help"'));assert.ok(html.includes("Ciência, Tecnologia e Inovação"));assert.ok(html.includes('value="1"'));assert.ok(html.includes('value="2"'));assert.ok(html.includes('value="3"'));assert.ok(!html.includes("ainda depende de ativação"));});
+
+test("portal executable dependencies are local and integrity manifest matches",()=>{const crypto=require("node:crypto");for(const html of ["index.html","auth-dev.html"]){assert.ok(!/<script[^>]*src=["']https?:/i.test(read(html)));assert.ok(!/<link[^>]*href=["']https?:/i.test(read(html)));}const m=JSON.parse(read("vendor/manifest.json"));for(const [f,digest] of Object.entries(m.sha256))assert.equal(crypto.createHash("sha256").update(fs.readFileSync("vendor/"+f)).digest("hex"),digest,f);assert.ok(m.sha256["supabase.js"]);assert.ok(m.sha256["alpine.min.js"]);assert.ok(m.sha256["tailwind.min.css"]);assert.ok(m.sha256["fontawesome/css/all.min.css"]);});

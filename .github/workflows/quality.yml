@@ -15,6 +15,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build:vendor
       - run: npm test
       - name: Prepare isolated preview (no deploy)
         if: github.ref == 'refs/heads/dev/02-seguranca'
@@ -32,6 +34,7 @@ jobs:
                   out=dest/p
                   out.parent.mkdir(parents=True,exist_ok=True)
                   shutil.copy2(p,out)
+          shutil.copytree('vendor',dest/'vendor',dirs_exist_ok=True)
           assert not (dest/"data_access.json").exists()
           (dest/"LEIA-ME.txt").write_text("LCM - homologacao DEV, nao publicar.\nExtraia o ZIP. Abra o terminal na pasta extraida e execute: python -m http.server 4173 --bind 127.0.0.1\nAcesse http://127.0.0.1:4173 no navegador.\nUtiliza o Supabase DEV e requer conexao com a internet. Nao inserir dados reais de pesquisa.\nA configuracao do Auth hospedado, SMTP e MFA ainda requer verificacao.\n",encoding="utf-8")
           PY
@@ -49,7 +52,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build:vendor
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:browser
       - uses: actions/upload-artifact@v4
