@@ -1,0 +1,22 @@
+name: LCM security database checks
+on:
+  push:
+    branches: ['dev/02-seguranca']
+  pull_request:
+    branches: [main]
+    paths: ['supabase/**', '.github/workflows/security.yml']
+permissions:
+  contents: read
+jobs:
+  authorization:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: supabase db start
+      - run: supabase test db
+      - run: supabase stop --no-backup
+        if: always()

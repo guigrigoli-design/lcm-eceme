@@ -1,7 +1,8 @@
 # AGENTS.md — Protocolo permanente de desenvolvimento LCM/ECEME
-Versão 1.0 — 2026-12-06
+Versão 1.1 — 2026-12-06
 
 ## Princípios obrigatórios
+- Antes de iniciar cada pacote, apresentar objetivos, escopo, impactos, riscos, custos e critérios de aceitação ao responsável. Obter aprovação expressa do escopo; mudanças materiais de escopo exigem nova deliberação. Aprovação de escopo não autoriza publicação em produção.
 - Preservar funcionalidades, dados e identidade visual institucional. Evolução incremental; evitar reescritas desnecessárias.
 - Consultar o HEAD atual e os arquivos relevantes antes de cada intervenção. Não assumir que uma versão anterior permanece vigente.
 - Antes de cada pacote de alterações, registrar o SHA do commit base e criar uma branch backup/<data>-<identificador> a partir dele. Não alterar nem excluir as referências de resguardo sem autorização. Backups Git preservam código e arquivos versionados, não dados de serviços externos ou localStorage. Evitar duplicar ou divulgar segredos; quando credenciais forem expostas, rotacioná-las e tratar seu histórico e backups de maneira segura.
