@@ -1,0 +1,36 @@
+name: LCM hosted Auth read-only settings check
+on:
+  push:
+    branches: ['review/auth-settings']
+permissions:
+  contents: read
+jobs:
+  settings:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Read publicly exposed Auth configuration only
+        shell: bash
+        run: |
+          node <<'JS'
+          const vm=require('node:vm'),fs=require('node:fs');
+          const context={window:{}};
+          vm.runInNewContext(fs.readFileSync('js/auth-dev-config.js','utf8'),context);
+          const {url,publishableKey}=context.window.LCM_DEV_AUTH;
+          if(url!=='https://myfgimscxvczmkhxunij.supabase.co'||!publishableKey.startsWith('sb_publishable_'))throw Error('Unexpected DEV configuration');
+          (async()=>{
+            const r=await fetch(url+'/auth/v1/settings',{headers:{apikey:publishableKey},redirect:'error',signal:AbortSignal.timeout(15000)});
+            console.log('AUTH_SETTINGS_HTTP '+r.status);
+            if(!r.ok)throw Error('Public settings unavailable');
+            const d=await r.json();
+            const out={};
+            for(const k of ['disable_signup','mailer_autoconfirm','anonymous_users','mfa_enabled','mfa_totp_enroll_enabled','mfa_totp_verify_enabled','mfa_phone_enroll_enabled','mfa_phone_verify_enabled'])out[k]=typeof d[k]==='boolean'?d[k]:null;
+            out.email_provider=typeof d.external?.email==='boolean'?d.external.email:null;
+            out.anonymous_provider=typeof d.external?.anonymous_users==='boolean'?d.external.anonymous_users:null;
+            console.log('AUTH_SETTINGS_RESULT '+JSON.stringify(out));
+          })().catch(()=>{console.error('Public Auth settings read failed');process.exitCode=1});
+          JS
