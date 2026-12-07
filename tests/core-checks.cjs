@@ -22,5 +22,31 @@ test("all public views in three languages",()=>{const a=app();a.data=data();a.lo
 test("language switching",()=>{const a=app();a.view="domains";a.setLang("en");assert.equal(a.lang,"en");assert.equal(a.view,"domains");});
 test("synthetic login, invalid password and logout",()=>{const a=app();a.data.access=[{email:"test@example.invalid",pass:"test-only"}];a.loginEmail="test@example.invalid";a.loginPass="wrong";a.handleLogin();assert.equal(a.isLoggedIn,false);a.loginEmail=" TEST@example.invalid ";a.loginPass="test-only";a.handleLogin();assert.equal(a.isLoggedIn,true);assert.equal(a.currentUser,"test@example.invalid");a.logout();assert.equal(a.isLoggedIn,false);assert.equal(a.currentUser,null);assert.equal(a.view,"home");});
 test("anonymous panel not rendered",()=>{const a=app();a.loading=false;a.view="researcher_area";assert.equal(a.renderCurrentView(),"");});
-test("project, CRediT, manifest, migration, reload and delete",()=>{const s={},a=app(s);a.currentUser="owner@example.invalid";a.isLoggedIn=true;a.researcherSubView="futuro";a.newProj.title="Synthetic project";a.toggleNeedsCredit("Metodologia");a.confirmPublish();assert.equal(a.projects.length,1);const p=a.projects[0];assert.ok(p.needsCredit.includes("Metodologia"));a.currentUser="collaborator@example.invalid";a.selectedProject=p.id;a.toggleRole("Metodologia");a.toggleRole("Software");a.manifestForm.text="Synthetic contribution";a.submitManifest();assert.equal(p.manifests.length,1);assert.equal(p.manifests[0].roles.length,2);a.currentUser="owner@example.invalid";a.migrateToOngoing(p.id);assert.equal(p.status,"andamento");const b=app(s);b.loadPersistence();assert.equal(b.projects.length,1);assert.equal(b.projects[0].manifests.length,1);b.currentUser="collaborator@example.invalid";b.deleteManifest(p.id,p.manifests[0].id);assert.equal(b.projects[0].manifests.length,0);b.currentUser="owner@example.invalid";b.deleteProject(p.id);assert.equal(b.projects.length,0);});
+test("project, CRediT, manifest, migration, reload and delete",()=>{const s={},a=app(s);a.currentUser="owner@example.invalid";a.isLoggedIn=true;a.researcherSubView="futuro";a.newProj.title="Synthetic project";a.toggleNeedsCredit("Metodologia");a.confirmPublish();assert.equal(a.projects.length,1);const p=a.projects[0];assert.ok(p.needsCredit.includes("Metodologia"));a.currentUser="collaborator@example.invalid";a.selectedProject=p.id;a.toggleRole("Metodologia");a.toggleRole("Software");a.manifestForm.text="Synthetic contribution";a.submitManifest();assert.equal(p.manifests.length,1);assert.equal(p.manifests[0].roles.length,2);a.currentUser="owner@example.invalid";a.migrateToOngoing(p.id);assert.equal(p.status,"andamento");const b=app(s);b.loadPersistence();assert.equal(b.projects.length,1);assert.equal(b.projects[0].manifests.length,1);b.isLoggedIn=true;b.currentUser="collaborator@example.invalid";b.deleteManifest(p.id,p.manifests[0].id);assert.equal(b.projects[0].manifests.length,0);b.currentUser="owner@example.invalid";b.deleteProject(p.id);assert.equal(b.projects.length,0);});
 test("14 unique CRediT roles",()=>assert.equal(new Set(app().creditOptions).size,14));
+
+test("academic XSS payload is displayed as text, not executable markup",()=>{
+ const a=app();a.isLoggedIn=true;a.currentUser="owner@example.invalid";a.loading=false;a.view="researcher_area";
+ const payload='<img src=x onerror="alert(1)"><script>alert(2)</script>';
+ a.newProj.title=payload;a.newProj.description=payload;a.confirmPublish();
+ a.selectedProject=a.projects[0].id;a.toggleRole("Software");a.manifestForm.text=payload;a.submitManifest();
+ const html=a.renderCurrentView();assert.ok(html.includes("&lt;img"));assert.ok(!html.includes("<script>alert(2)</script>"));assert.ok(!html.includes('<img src=x onerror='));
+});
+test("local academic methods require session and ownership",()=>{
+ const a=app();a.newProj.title="Denied";a.confirmPublish();assert.equal(a.projects.length,0);
+ a.isLoggedIn=true;a.currentUser="owner@example.invalid";a.researcherSubView="futuro";a.newProj.title="Owned";a.confirmPublish();const p=a.projects[0];
+ a.currentUser="other@example.invalid";a.deleteProject(p.id);a.migrateToOngoing(p.id);assert.equal(a.projects.length,1);assert.equal(p.status,"futuro");
+ a.selectedProject=p.id;a.toggleRole("Software");a.submitManifest();assert.equal(p.manifests.length,1);
+ a.currentUser="owner@example.invalid";a.deleteManifest(p.id,p.manifests[0].id);assert.equal(p.manifests.length,1);
+ a.logout();a.deleteProject(p.id);assert.equal(a.projects.length,1);
+});
+test("invalid domains, role lists and oversized text rejected",()=>{
+ const a=app();a.isLoggedIn=true;a.currentUser="synthetic@example.invalid";a.newProj.title="Valid";a.newProj.domainId="4";a.confirmPublish();assert.equal(a.projects.length,0);
+ a.newProj.domainId=1;a.newProj.needsCredit=["invalid"];a.confirmPublish();assert.equal(a.projects.length,0);
+ a.newProj.needsCredit=[];a.newProj.title="x".repeat(301);a.confirmPublish();assert.equal(a.projects.length,0);
+ a.toggleRole("invalid");assert.equal(a.manifestForm.selectedRoles.length,0);
+});
+test("corrupt local storage fails closed and expression-injection IDs are excluded",()=>{
+ const a=app({lcm_academic_hub:"not json"});a.loadPersistence();assert.equal(a.projects.length,0);
+ const b=app({lcm_academic_hub:JSON.stringify([{id:"1);alert(1);//",title:"Bad",author:"test",description:"",domainId:1,status:"andamento",needsCredit:[],manifests:[]}])});b.loadPersistence();assert.equal(b.projects.length,0);
+});

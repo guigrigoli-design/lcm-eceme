@@ -2,6 +2,44 @@
  * APP CORE - Versão 75.0
  * Orquestrador Central com Canal de Pesquisadores Eméritos e Proteção de Dados.
  */
+// Untrusted academic input: plain text, strict numeric identifiers and approved CRediT roles.
+function lcmEscapeText(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function lcmText(value, max) {
+    return typeof value === 'string' && value.length <= max ? value.trim() : null;
+}
+function lcmValidId(value) { return typeof value === 'number' && Number.isSafeInteger(value) && value > 0; }
+function lcmValidDomain(value) { return [1,2,3,'1','2','3'].includes(value); }
+function lcmRoles(value, allowed) {
+    if (!Array.isArray(value) || value.some(x => !allowed.includes(x))) return null;
+    return [...new Set(value)];
+}
+function lcmAcademicRecords(value, allowed) {
+    if (!Array.isArray(value)) return [];
+    const seen = new Set(), result = [];
+    for (const p of value) {
+        if (!p || !lcmValidId(p.id) || seen.has(p.id) || !lcmValidDomain(p.domainId) || !['andamento','futuro'].includes(p.status)) continue;
+        const title=lcmText(p.title,300), description=lcmText(p.description??'',12000), author=lcmText(p.author,254), roles=lcmRoles(p.needsCredit??[],allowed);
+        if (!title || description===null || !author || !roles) continue;
+        seen.add(p.id);
+        const manifests=[], ids=new Set();
+        for (const m of Array.isArray(p.manifests)?p.manifests:[]) {
+            if (!m || !lcmValidId(m.id) || ids.has(m.id)) continue;
+            const author=lcmText(m.author,254), text=lcmText(m.text??'',6000), date=lcmText(m.date??'',40), roles=lcmRoles(m.roles,allowed);
+            if (!author || text===null || date===null || !roles?.length) continue;
+            ids.add(m.id); manifests.push({id:m.id,author,text,date,roles});
+        }
+        result.push({id:p.id,title,description,author,domainId:Number(p.domainId),status:p.status,needsCredit:roles,manifests});
+    }
+    return result;
+}
+function lcmNextId(records) {
+    let id=Date.now();
+    while(records.some(r=>r.id===id)) id++;
+    return id;
+}
+
 function lcmApp() {
     return {
         // --- ESTADO INICIAL ---
@@ -80,14 +118,17 @@ function lcmApp() {
 
         // --- PERSISTÊNCIA HÍBRIDA ---
         loadPersistence() {
-            const saved = localStorage.getItem('lcm_academic_hub');
-            this.projects = saved ? JSON.parse(saved) : [];
+            try {
+                const saved = localStorage.getItem('lcm_academic_hub');
+                this.projects = lcmAcademicRecords(saved ? JSON.parse(saved) : [], this.creditOptions);
+            } catch { this.projects = []; }
         },
 
         savePersistence() { localStorage.setItem('lcm_academic_hub', JSON.stringify(this.projects)); },
 
         // --- MÉTODOS AUXILIARES CREDIT ---
         toggleRole(role) {
+            if (!this.creditOptions.includes(role)) return;
             if (this.manifestForm.selectedRoles.includes(role)) {
                 this.manifestForm.selectedRoles = this.manifestForm.selectedRoles.filter(r => r !== role);
             } else {
@@ -96,6 +137,7 @@ function lcmApp() {
         },
 
         toggleNeedsCredit(role) {
+            if (!this.creditOptions.includes(role)) return;
             if (this.newProj.needsCredit.includes(role)) {
                 this.newProj.needsCredit = this.newProj.needsCredit.filter(r => r !== role);
             } else {
@@ -146,54 +188,51 @@ function lcmApp() {
 
         // --- GESTÃO DE PESQUISA ---
         confirmPublish() {
-            if (!this.newProj.title) return alert("Insira o título.");
-            const project = { 
-                ...this.newProj, 
-                id: Date.now(), 
-                author: this.currentUser, 
-                manifests: [], 
-                status: this.researcherSubView,
-                needsCredit: [...(this.newProj.needsCredit || [])]
+            if (!this.isLoggedIn || !this.currentUser) return;
+            const title=lcmText(this.newProj.title,300), description=lcmText(this.newProj.description,12000), roles=lcmRoles(this.newProj.needsCredit,this.creditOptions);
+            if (!title || description===null || !roles || !lcmValidDomain(this.newProj.domainId) || !['andamento','futuro'].includes(this.researcherSubView)) return alert("Verifique os dados da pesquisa.");
+            const project = {
+                title, description, domainId:Number(this.newProj.domainId),
+                id:lcmNextId(this.projects), author:this.currentUser,
+                manifests:[], status:this.researcherSubView, needsCredit:roles
             };
             this.projects.unshift(project);
             this.savePersistence();
             this.showProjectForm = false;
             this.newProj = { title: '', domainId: 1, description: '', needsCredit: [] };
         },
-
         deleteProject(id) {
+            if (!this.isLoggedIn || !this.currentUser || !lcmValidId(id)) return;
+            const p=this.projects.find(x=>x.id===id);
+            if (!p || p.author!==this.currentUser) return;
             if (confirm("Excluir publicação?")) {
-                this.projects = this.projects.filter(x => x.id !== id);
+                this.projects=this.projects.filter(x=>x.id!==id);
                 this.savePersistence();
             }
         },
-
         migrateToOngoing(id) {
-            const p = this.projects.find(x => x.id === id);
-            if (p) { p.status = 'andamento'; this.savePersistence(); alert("Migrado!"); }
+            if (!this.isLoggedIn || !this.currentUser || !lcmValidId(id)) return;
+            const p=this.projects.find(x=>x.id===id);
+            if (p && p.author===this.currentUser && p.status==='futuro') {p.status='andamento';this.savePersistence();alert("Migrado!");}
         },
-
         submitManifest() {
-            const proj = this.projects.find(p => p.id === this.selectedProject);
-            if (proj && this.manifestForm.selectedRoles.length > 0) {
-                proj.manifests.push({ 
-                    id: Date.now(), 
-                    author: this.currentUser, 
-                    roles: [...this.manifestForm.selectedRoles], 
-                    text: this.manifestForm.text, 
-                    date: new Date().toLocaleDateString('pt-BR') 
-                });
-                this.savePersistence();
-                this.showInterestModal = false;
-                this.manifestForm = { text: '', selectedRoles: [] };
-            } else {
-                alert("Selecione ao menos uma área de contribuição do CRediT.");
-            }
+            if (!this.isLoggedIn || !this.currentUser || !lcmValidId(this.selectedProject)) return;
+            const proj=this.projects.find(p=>p.id===this.selectedProject);
+            const roles=lcmRoles(this.manifestForm.selectedRoles,this.creditOptions), text=lcmText(this.manifestForm.text,6000);
+            if (!proj || !roles?.length || text===null) return alert("Verifique a manifestação e selecione ao menos uma área CRediT.");
+            proj.manifests.push({id:lcmNextId(proj.manifests),author:this.currentUser,roles,text,date:new Date().toLocaleDateString('pt-BR')});
+            this.savePersistence();
+            this.showInterestModal=false;
+            this.manifestForm={text:'',selectedRoles:[]};
         },
-
-        deleteManifest(projectId, manifestId) {
-            const proj = this.projects.find(p => p.id === projectId);
-            if (proj) { proj.manifests = proj.manifests.filter(m => m.id !== manifestId); this.savePersistence(); }
+        deleteManifest(projectId,manifestId) {
+            if (!this.isLoggedIn || !this.currentUser || !lcmValidId(projectId) || !lcmValidId(manifestId)) return;
+            const proj=this.projects.find(p=>p.id===projectId);
+            if (!proj) return;
+            const m=proj.manifests.find(m=>m.id===manifestId);
+            if (!m || m.author!==this.currentUser) return;
+            proj.manifests=proj.manifests.filter(m=>m.id!==manifestId);
+            this.savePersistence();
         },
 
         // --- ROTEADOR E REATIVIDADE ---

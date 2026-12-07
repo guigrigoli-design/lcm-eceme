@@ -4,12 +4,12 @@
  */
 function renderResearcherArea(app) {
     if (!app.isLoggedIn) return '';
-    const projects = app.projects.filter(p => p.status === app.researcherSubView);
+    const projects = lcmAcademicRecords(app.projects, app.creditOptions).filter(p => p.status === app.researcherSubView);
 
     return `
         <div class="container mx-auto px-4 py-12">
             <div class="flex flex-wrap gap-3 justify-between items-center mb-10 border-b pb-6">
-                <div><h2 class="text-2xl font-bold text-[#1e3a2c] uppercase">Painel Acadêmico LCM</h2><p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Sessão Ativa: ${app.currentUser}</p></div>
+                <div><h2 class="text-2xl font-bold text-[#1e3a2c] uppercase">Painel Acadêmico LCM</h2><p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Sessão Ativa: ${lcmEscapeText(app.currentUser)}</p></div>
                 <button @click="logout()" class="bg-red-700 text-white px-5 py-2 rounded text-[10px] font-bold uppercase shadow-md hover:bg-red-900 transition">Sair</button>
             </div>
             
@@ -27,7 +27,7 @@ function renderResearcherArea(app) {
                 ${projects.map(p => `
                     <div class="p-4 sm:p-8 min-w-0 break-words rounded-lg shadow-xl bg-white border-l-8 ${p.domainId == 1 ? 'border-blue-800' : (p.domainId == 2 ? 'border-green-800' : 'border-orange-800')}">
                         <div class="flex flex-wrap gap-3 justify-between mb-4">
-                            <h4 class="text-xl font-bold uppercase text-[#1e3a2c]">${p.title}</h4>
+                            <h4 class="text-xl font-bold uppercase text-[#1e3a2c]">${lcmEscapeText(p.title)}</h4>
                             <div class="flex flex-wrap gap-3">
                                 ${p.author === app.currentUser ? `
                                     <button @click="deleteProject(${p.id})" class="text-red-700 hover:scale-110 transition"><i class="fa-solid fa-trash-can"></i></button>
@@ -36,7 +36,7 @@ function renderResearcherArea(app) {
                                 <span class="bg-[#1e3a2c] text-white px-3 py-1 rounded-full text-[9px] font-bold uppercase">Domínio ${p.domainId}</span>
                             </div>
                         </div>
-                        <p class="text-gray-700 italic border-t pt-4 mb-6 text-base">${p.description}</p>
+                        <p class="text-gray-700 italic border-t pt-4 mb-6 text-base">${lcmEscapeText(p.description)}</p>
                         
                         <div class="bg-gray-50 p-3 sm:p-6 rounded-lg border space-y-4 min-w-0">
                             <h5 class="text-[11px] font-bold uppercase mb-2 text-[#c5a059] flex items-center">
@@ -46,19 +46,19 @@ function renderResearcherArea(app) {
                                 ${p.manifests && p.manifests.length > 0 ? p.manifests.map(m => `
                                     <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-sm relative">
                                         <div class="flex flex-wrap gap-2 justify-between items-center border-b pb-2 mb-2">
-                                            <span class="font-bold text-[#1e3a2c] text-xs uppercase"><i class="fa-solid fa-user-check mr-1"></i> Colaborador: ${m.author}</span>
-                                            <span class="text-[10px] text-gray-400 font-bold"><i class="fa-solid fa-calendar-alt mr-1"></i> ${m.date}</span>
+                                            <span class="font-bold text-[#1e3a2c] text-xs uppercase"><i class="fa-solid fa-user-check mr-1"></i> Colaborador: ${lcmEscapeText(m.author)}</span>
+                                            <span class="text-[10px] text-gray-400 font-bold"><i class="fa-solid fa-calendar-alt mr-1"></i> ${lcmEscapeText(m.date)}</span>
                                         </div>
                                         <div class="mb-3">
                                             <span class="text-[9px] uppercase font-bold text-gray-400 tracking-wider block mb-1">Áreas de Atuação (Taxonomia CRediT):</span>
                                             <div class="flex flex-wrap gap-1.5">
-                                                ${(m.roles || []).map(role => `<span class="bg-[#c5a059]/10 text-[#1e3a2c] text-[9px] px-2.5 py-0.5 rounded font-bold uppercase border border-[#c5a059]/20 shadow-xs">${role}</span>`).join('')}
+                                                ${(m.roles || []).map(role => `<span class="bg-[#c5a059]/10 text-[#1e3a2c] text-[9px] px-2.5 py-0.5 rounded font-bold uppercase border border-[#c5a059]/20 shadow-xs">${lcmEscapeText(role)}</span>`).join('')}
                                             </div>
                                         </div>
-                                        <p class="text-gray-600 text-[11px] italic bg-slate-50 p-2.5 rounded border border-gray-100 leading-relaxed">"${m.text}"</p>
+                                        <p class="text-gray-600 text-[11px] italic bg-slate-50 p-2.5 rounded border border-gray-100 leading-relaxed">"${lcmEscapeText(m.text)}"</p>
                                         
                                         <div class="mt-2 pt-2 border-t border-dashed flex flex-wrap gap-2 justify-between items-center text-[9px] text-gray-400 font-bold uppercase tracking-tight">
-                                            <span>Nome do Colaborador: ${m.author}</span>
+                                            <span>Nome do Colaborador: ${lcmEscapeText(m.author)}</span>
                                             ${m.author === app.currentUser ? `
                                                 <button @click="deleteManifest(${p.id}, ${m.id})" class="text-red-600 hover:text-red-800 font-bold transition flex items-center space-x-1 border border-red-200 px-2 py-0.5 rounded bg-red-50 shadow-xs">
                                                     <i class="fa-solid fa-circle-minus"></i> <span>Retirar Manifestação</span>
@@ -89,16 +89,16 @@ function renderResearcherArea(app) {
                             ${app.creditOptions.map(role => `
                                 <label class="flex items-center space-x-3 p-2 rounded hover:bg-white cursor-pointer text-xs font-bold text-gray-700 transition border border-transparent hover:border-gray-200">
                                     <input type="checkbox" 
-                                           @change="toggleRole('${role}')"
-                                           :checked="manifestForm.selectedRoles.includes('${role}')"
+                                           @change="toggleRole('${lcmEscapeText(role)}')"
+                                           :checked="manifestForm.selectedRoles.includes('${lcmEscapeText(role)}')"
                                            class="rounded text-[#1e3a2c] focus:ring-[#1e3a2c] h-4 w-4 border-gray-300">
-                                    <span>${role}</span>
+                                    <span>${lcmEscapeText(role)}</span>
                                 </label>
                             `).join('')}
                         </div>
                     </div>
 
-                    <textarea x-model="manifestForm.text" class="w-full border-2 p-4 rounded-lg text-sm h-28 mb-6 outline-none focus:border-eb-gold shadow-2xs" placeholder="Descreva pormenorizadamente sua intenção de cooperação acadêmica..."></textarea>
+                    <textarea x-model="manifestForm.text" maxlength="6000" class="w-full border-2 p-4 rounded-lg text-sm h-28 mb-6 outline-none focus:border-eb-gold shadow-2xs" placeholder="Descreva pormenorizadamente sua intenção de cooperação acadêmica..."></textarea>
                     
                     <button @click="submitManifest()" class="w-full bg-[#c5a059] text-[#1e3a2c] font-bold py-4 rounded uppercase text-xs shadow-xl hover:bg-yellow-600 transition tracking-widest">
                         Enviar Manifestação de Interesse
@@ -110,21 +110,21 @@ function renderResearcherArea(app) {
                 <div class="bg-white p-4 sm:p-10 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
                     <h3 class="text-xl font-bold uppercase mb-6 text-[#1e3a2c] border-b pb-4">Nova Publicação Acadêmica</h3>
                     <div class="space-y-4">
-                        <input type="text" x-model="newProj.title" placeholder="Título da Pesquisa Científica" class="w-full border-2 p-3 rounded text-sm outline-none focus:border-eb-gold">
+                        <input type="text" x-model="newProj.title" maxlength="300" placeholder="Título da Pesquisa Científica" class="w-full border-2 p-3 rounded text-sm outline-none focus:border-eb-gold">
                         <select x-model="newProj.domainId" class="w-full border-2 p-3 rounded text-sm bg-white outline-none">
                             <option value="1">Domínio 1 - Ciência, Tecnologia e Inovação</option>
                             <option value="2">Domínio 2 - Preparo e Emprego</option>
                             <option value="3">Domínio 3 - Ambiente Estratégico</option>
                         </select>
-                        <textarea x-model="newProj.description" placeholder="Resumo Executivo / Metodologia Inicial" class="w-full border-2 p-3 rounded text-sm h-32 outline-none focus:border-eb-gold"></textarea>
+                        <textarea x-model="newProj.description" maxlength="12000" placeholder="Resumo Executivo / Metodologia Inicial" class="w-full border-2 p-3 rounded text-sm h-32 outline-none focus:border-eb-gold"></textarea>
                         
                         <div class="bg-gray-50 p-4 rounded-lg border mb-4">
                             <p class="text-[10px] font-bold uppercase text-gray-500 mb-2">Competências Necessárias para o Projeto:</p>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-32 overflow-y-auto">
                                 ${app.creditOptions.map(role => `
                                     <label class="flex items-center space-x-2 text-[10px] font-bold cursor-pointer hover:text-[#c5a059]">
-                                        <input type="checkbox" @change="toggleNeedsCredit('${role}')" :checked="newProj.needsCredit.includes('${role}')" class="rounded text-[#1e3a2c]"> 
-                                        <span>${role}</span>
+                                        <input type="checkbox" @change="toggleNeedsCredit('${lcmEscapeText(role)}')" :checked="newProj.needsCredit.includes('${lcmEscapeText(role)}')" class="rounded text-[#1e3a2c]"> 
+                                        <span>${lcmEscapeText(role)}</span>
                                     </label>
                                 `).join('')}
                             </div>
