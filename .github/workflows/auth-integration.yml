@@ -1,0 +1,39 @@
+name: LCM real local Auth integration
+on:
+  push:
+    branches: ['dev/02-seguranca']
+  pull_request:
+    branches: [main]
+    paths: ['auth-dev.html','auth-dev.css','js/lcm-auth.js','js/auth-dev*.js','supabase/**','tests/auth-local-e2e.cjs','.github/workflows/auth-integration.yml']
+permissions:
+  contents: read
+jobs:
+  local-auth:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: supabase start --help && supabase status --help
+      - run: supabase start > "$RUNNER_TEMP/lcm-start.log" 2>&1
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund @supabase/supabase-js@2.120.0
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Exercise real local Auth, MFA, mail and browser
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          supabase status -o env > "$RUNNER_TEMP/lcm-local.env"
+          set -a
+          source "$RUNNER_TEMP/lcm-local.env"
+          set +a
+          python3 -m http.server 4173 --bind 127.0.0.1 > "$RUNNER_TEMP/lcm-http.log" 2>&1 &
+          node tests/auth-local-e2e.cjs
+      - name: Stop isolated stack
+        if: always()
+        run: supabase stop --no-backup
