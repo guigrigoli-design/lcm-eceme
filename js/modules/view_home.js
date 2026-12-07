@@ -8,6 +8,6 @@ function renderHome(app) {
         </div>
         <div class="container mx-auto px-6 py-20 text-center">
             <h2 class="text-xl font-bold text-[#1e3a2c] uppercase border-b-2 border-[#c5a059] inline-block mb-8">Bem-vindo</h2>
-            <div class="text-gray-700 italic text-lg leading-relaxed max-w-4xl mx-auto">${intro}</div>
+            <div class="text-gray-700 italic text-lg leading-relaxed max-w-4xl mx-auto" style="overflow-wrap: anywhere;">${intro}</div>
         </div>`;
 }
