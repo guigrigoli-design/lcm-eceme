@@ -1,4 +1,4 @@
-name: LCM 02-S3 official Worker pre-cutover verification
+name: LCM 02-S3 custom domain live verification
 on:
   push:
     branches: [review/02-s3-official]
@@ -23,7 +23,7 @@ jobs:
           python3 - <<'PY'
           import urllib.request,urllib.error,hashlib,pathlib,json,re,concurrent.futures,ssl,socket
           from urllib.parse import urlsplit,urljoin,quote
-          origin="https://lcm-eceme-prod.guigrigoli.workers.dev"
+          origin="https://cienciasmilitares.org"
           root=pathlib.Path("expected")
           class NoRedirect(urllib.request.HTTPRedirectHandler):
               def redirect_request(self,*args,**kwargs):return None
@@ -66,7 +66,7 @@ jobs:
           print("SUMMARY "+json.dumps({"assets":len(results),"matched":sum(r["match"] for r in results),"passed":bool(ok)}))
           raise SystemExit(0 if ok else 1)
           PY
-      - name: Verify contingency remains online
+      - name: Verify public domain and legacy exclusion
         if: always()
         run: |
           python3 - <<'PY'
