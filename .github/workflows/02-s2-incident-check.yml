@@ -1,0 +1,31 @@
+name: LCM 02-S2 independent delegation incident check
+on:
+  push:
+    branches: [review/02-s2-delegation]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Query parent authorities, former and future servers and origin HTTPS
+        run: |
+          python3 - <<'PY'
+          import subprocess,json,re
+          domain="cienciasmilitares.org"
+          def dig(server,typ,host=domain):
+              r=subprocess.run(["dig","@"+server,host,typ,"+norecurse","+time=3","+tries=1","+noall","+comments","+answer","+authority"],capture_output=True,text=True,timeout=8)
+              print("CHECK "+json.dumps({"server":server,"type":typ,"host":host,"answer":r.stdout}),flush=True)
+          for s in ["a0.org.afilias-nst.info","b0.org.afilias-nst.org","c0.org.afilias-nst.info","a2.org.afilias-nst.info"]:
+              dig(s,"NS")
+          for s in ["dns3.hostgator.com.br","dns4.hostgator.com.br","erin.ns.cloudflare.com","kip.ns.cloudflare.com"]:
+              dig(s,"SOA")
+              dig(s,"A")
+          for s in ["1.1.1.1","8.8.8.8","9.9.9.9"]:
+              r=subprocess.run(["dig","@"+s,domain,"A","+time=3","+tries=1","+noall","+comments","+answer"],capture_output=True,text=True,timeout=8)
+              print("RECURSIVE "+json.dumps({"server":s,"answer":r.stdout}),flush=True)
+          for path in ["/","/data_access.json"]:
+              r=subprocess.run(["curl","--silent","--show-error","--head","--resolve",domain+":443:185.199.108.153","--max-time","10","--output","/dev/null","--write-out","%{http_code} %{ssl_verify_result}","https://"+domain+path],capture_output=True,text=True,timeout=15)
+              print("ORIGIN "+json.dumps({"path":path,"status_tls":r.stdout,"exit":r.returncode}),flush=True)
+          PY
