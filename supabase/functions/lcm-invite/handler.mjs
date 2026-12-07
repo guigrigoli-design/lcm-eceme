@@ -25,8 +25,19 @@ export function createInviteHandler({origin,authorize,invite,createProfile,reser
   let attempt;try{attempt=await reserve(actor.id);}catch{return respond(503,"authorization_unavailable");}
   if(!attempt)return respond(429,"invite_rate_limited");
   const fail=async(subject,status)=>{try{await markFailed(attempt,actor.id,subject,status);}catch{/* reservation stays visible for reconciliation */}};
+  // Recheck after the database reservation and before the external Auth side effect.
+  const stillAuthorized=async()=>{
+   const current=await authorize(bearer.slice(7));
+   return current?.id===actor.id&&current.role==="administrator"&&current.aal==="aal2"&&current.accessGranted===true;
+  };
+  try{if(!await stillAuthorized()){await fail(null,"failed");return respond(403,"administrator_mfa_required");}}
+  catch{await fail(null,"failed");return respond(503,"authorization_unavailable");}
   let invited;try{invited=await invite(email);}catch{await fail(null,"failed");return respond(502,"invite_not_completed");}
   if(!invited?.id){await fail(null,"failed");return respond(502,"invite_not_completed");}
+  // Email delivery cannot be rolled back. If authorization is lost during delivery,
+  // retain the identity without an approved profile and flag the attempt for reconciliation.
+  try{if(!await stillAuthorized()){await fail(invited.id,"reconciliation");return respond(503,"invitation_requires_reconciliation");}}
+  catch{await fail(invited.id,"reconciliation");return respond(503,"invitation_requires_reconciliation");}
   // Insert only. Never upsert, grant administrator, or delete existing users on failure.
   // If profile insertion fails, invited identity has no approved profile and access remains denied.
   try{await createProfile({user_id:invited.id,display_name:displayName,role,domain_id:domainId,active:true},actor.id,attempt);}
