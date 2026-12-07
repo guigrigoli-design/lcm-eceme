@@ -51,7 +51,7 @@
             <template x-for="(label, key) in menuLabels[lang]" :key="key">
                 <button type="button" @click="navigateTo(key)" class="text-left lg:text-center min-h-[44px] lg:min-h-0 px-3 lg:px-2 py-2 lg:py-1 transition hover:text-[#c5a059]" :class="view === key ? 'tab-active' : ''" :aria-current="view === key ? 'page' : null" x-text="label"></button>
             </template>
-            <button type="button" @click="navigateTo(isLoggedIn ? 'researcher_area' : 'researcher_login')" class="bg-[#c5a059] text-[#1e3a2c] min-h-[44px] lg:min-h-0 px-3 py-2 lg:py-1 rounded lg:ml-2 font-bold" :aria-current="view === 'researcher_area' || view === 'researcher_login' ? 'page' : null" x-text="uiLabels[lang]?.researcherArea || '...'"></button>
+            <button type="button" @click="navigateTo('researcher_login')" class="bg-[#c5a059] text-[#1e3a2c] min-h-[44px] lg:min-h-0 px-3 py-2 lg:py-1 rounded lg:ml-2 font-bold" :aria-current="view === 'researcher_area' || view === 'researcher_login' ? 'page' : null" x-text="uiLabels[lang]?.researcherArea || '...'"></button>
         </div>
     </nav>
 
@@ -75,9 +75,7 @@
     <script src="js/modules/view_theses.js"></script>
     <script src="js/modules/view_publications.js"></script>
     <script src="js/modules/view_events.js"></script>
-    <script src="js/modules/view_contact.js"></script>
-    <script src="js/modules/view_researcher_area.js"></script>
-    <script src="js/modules/view_emeriti.js"></script>
+    <script src="js/modules/view_contact.js"></script>    <script src="js/modules/view_emeriti.js"></script>
     <script src="js/app_core.js"></script>
 </body>
 </html>
