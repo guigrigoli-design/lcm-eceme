@@ -1,0 +1,32 @@
+name: LCM 02-S2 DNS delegation read-only audit
+on:
+  push:
+    branches: [review/02-s2-delegation]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Verify public delegation and continuity
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import subprocess,urllib.request,urllib.error,json,hashlib
+          d="cienciasmilitares.org"
+          for ns in ["a0.org.afilias-nst.info","1.1.1.1","8.8.8.8"]:
+              for typ in (["NS","DS"] if ns.startswith("a0.") else ["NS","A"]):
+                  r=subprocess.run(["dig","@"+ns,d,typ,"+time=5","+tries=1","+noall","+comments","+answer","+authority"],capture_output=True,text=True,timeout=12)
+                  print("S2_DNS "+json.dumps({"server":ns,"type":typ,"result":r.stdout}),flush=True)
+          for ns in ["erin.ns.cloudflare.com","kip.ns.cloudflare.com"]:
+              for host,typ in [(d,"A"),("www."+d,"CNAME")]:
+                  r=subprocess.run(["dig","@"+ns,host,typ,"+norecurse","+time=5","+tries=1","+noall","+comments","+answer"],capture_output=True,text=True,timeout=12)
+                  print("S2_ZONE "+json.dumps({"server":ns,"type":typ,"result":r.stdout}),flush=True)
+          for host in [d,"www."+d]:
+              for path in ["/","/data_access.json"]:
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request("https://"+host+path,method="HEAD",headers={"User-Agent":"LCM-Verification"}),timeout=10) as r:
+                          print("S2_HTTP "+json.dumps({"host":host,"path":path,"status":r.status,"server":r.headers.get("Server"),"final":r.url}),flush=True)
+                  except urllib.error.HTTPError as e:print("S2_HTTP "+json.dumps({"host":host,"path":path,"status":e.code}),flush=True)
+          PY
