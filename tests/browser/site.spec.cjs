@@ -38,6 +38,7 @@ test("three languages and researcher login",async({page})=>{
  await page.getByPlaceholder("Senha").fill(synthetic[0].pass);
  await page.getByRole("button",{name:"Entrar",exact:true}).click();
  await expect(page.getByText("Painel Acadêmico LCM")).toBeVisible();
+ await expect(page.getByRole("button",{name:"Gestão administrativa",exact:true})).toHaveCount(0);
  await page.getByRole("button",{name:"Sair",exact:true}).click();
  await expect(page.getByText("Bem-vindo",{exact:true})).toBeVisible();
 });

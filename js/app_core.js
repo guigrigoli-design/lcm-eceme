@@ -72,7 +72,7 @@ function lcmIntroMarkup(value) {
 }
 
 function lcmApp() {
-    let authClient=null, authController=null, initialized=false, signingOut=false;
+    let authClient=null, authController=null, initialized=false, signingOut=false, adminEpoch=0;
     return {
         // --- ESTADO INICIAL ---
         view: 'home', 
@@ -85,6 +85,8 @@ function lcmApp() {
         currentRole: null,
         authState: {phase:'login',error:'',message:'',secret:''},
         mfaCode: '',
+        adminProfiles: [], adminPage: 0, adminMore: false, adminBusy: false, adminStatus: '',
+        inviteBusy: false, inviteStatus: '', inviteForm: {displayName:'',email:'',role:'researcher',domainId:1},
         activeSlide: 0, 
         cnpSubView: 'coords', 
         researcherSubView: 'andamento',
@@ -215,9 +217,10 @@ function lcmApp() {
                 if(this.view==='researcher_login')this.view='researcher_area';
             } else {
                 this.isLoggedIn=false;this.currentUser=null;this.currentUserName='';this.currentRole=null;this.projects=[];
+                adminEpoch++;this.adminProfiles=[];this.adminPage=0;this.adminMore=false;this.adminBusy=false;this.adminStatus='';this.inviteBusy=false;this.inviteStatus='';this.inviteForm={displayName:'',email:'',role:'researcher',domainId:1};
                 this.showProjectForm=false;this.showInterestModal=false;this.selectedProject=null;
                 this.newProj={title:'',domainId:1,description:'',needsCredit:[]};this.manifestForm={text:'',selectedRoles:[]};
-                if(this.view==='researcher_area')this.view='researcher_login';
+                if(['researcher_area','admin_area'].includes(this.view))this.view='researcher_login';
             }
         },
         async handleLogin() {
@@ -241,6 +244,65 @@ function lcmApp() {
             this.applyPortalAuth({phase:'login'});
             this.view='home';
             try{if(authController)await authController.logout();}finally{signingOut=false;}
+        },
+
+        // --- GESTÃO ADMINISTRATIVA: sessão comum, autorização independente no servidor ---
+        isPortalAdmin() {
+            return this.isLoggedIn && this.currentRole==='administrator';
+        },
+        async openAdmin() {
+            if(!this.isPortalAdmin()||!authClient)return;
+            this.navigateTo('admin_area');
+            await this.loadAdminProfiles(0);
+        },
+        async loadAdminProfiles(page=0) {
+            if(!this.isPortalAdmin()||!authClient||!Number.isSafeInteger(page)||page<0||page>10000)return;
+            const epoch=++adminEpoch;
+            this.adminBusy=true;this.adminProfiles=[];this.adminMore=false;this.adminStatus='Consultando perfis...';
+            try {
+                const {data:live,error:sessionError}=await authClient.rpc('lcm_admin_session_valid');
+                if(epoch!==adminEpoch||!this.isPortalAdmin())return;
+                if(sessionError||live!==true)throw Error('authorization');
+                const {data,error}=await authClient.from('lcm_profiles').select('user_id,display_name,role,domain_id,active').in('role',['researcher','coordinator']).order('display_name').order('user_id').range(page*25,page*25+25);
+                if(epoch!==adminEpoch||!this.isPortalAdmin())return;
+                if(error||!Array.isArray(data))throw Error('query');
+                this.adminProfiles=data.slice(0,25);this.adminPage=page;this.adminMore=data.length>25;
+                this.adminStatus=this.adminProfiles.length?'Perfis consultados.':'Nenhum perfil nesta página.';
+            }catch{if(epoch===adminEpoch)this.adminStatus='Não foi possível consultar os perfis. Verifique sua sessão.';}
+            finally{if(epoch===adminEpoch)this.adminBusy=false;}
+        },
+        async changeAdminProfile(index) {
+            if(!this.isPortalAdmin()||!authClient||this.adminBusy||!Number.isSafeInteger(index))return;
+            const p=this.adminProfiles[index];
+            if(!p||!['researcher','coordinator'].includes(p.role)||p.user_id===this.currentUser||typeof p.active!=='boolean')return;
+            if(!confirm((p.active?'Desativar':'Reativar')+' o acesso de '+p.display_name+'?'))return;
+            const epoch=adminEpoch;this.adminBusy=true;this.adminStatus='Validando alteração...';
+            try {
+                const {data,error}=await authClient.rpc('lcm_set_profile_active',{p_subject:p.user_id,p_active:!p.active});
+                if(epoch!==adminEpoch||!this.isPortalAdmin())return;
+                if(error||data!==true)throw Error('mutation');
+                await this.loadAdminProfiles(this.adminPage);
+            }catch{if(epoch===adminEpoch)this.adminStatus='Alteração não confirmada. Atualize a lista.';}
+            finally{if(epoch===adminEpoch)this.adminBusy=false;}
+        },
+        async sendPortalInvite() {
+            if(!this.isPortalAdmin()||!authClient||this.inviteBusy)return;
+            const f=this.inviteForm,displayName=lcmText(f.displayName,160),email=lcmText(f.email,254);
+            if(!displayName||!email||!/^\S+@\S+\.\S+$/.test(email)||!['researcher','coordinator'].includes(f.role)||!lcmValidDomain(f.domainId)){this.inviteStatus='Verifique os dados do convite.';return;}
+            // Independently verify the session, then let the Edge Function enforce AAL2 and rate limit.
+            const identity=this.currentUser;this.inviteBusy=true;this.inviteStatus='Validando convite...';
+            const stillCurrent=()=>this.isPortalAdmin()&&this.currentUser===identity;
+            try {
+                const {data:live,error:sessionError}=await authClient.rpc('lcm_admin_session_valid');
+                if(!stillCurrent())return;
+                if(sessionError||live!==true)throw Error('authorization');
+                const {data,error}=await authClient.functions.invoke('lcm-invite',{body:{displayName,email,role:f.role,domainId:Number(f.domainId)}});
+                if(!stillCurrent())return;
+                if(error||data?.code!=='invitation_created')throw Error('invite');
+                this.inviteForm={displayName:'',email:'',role:'researcher',domainId:1};this.inviteStatus='Convite registrado.';
+                await this.loadAdminProfiles(0);
+            }catch{if(stillCurrent())this.inviteStatus='Convite não confirmado. Verifique a disponibilidade do serviço e a situação antes de reenviar.';}
+            finally{if(stillCurrent())this.inviteBusy=false;}
         },
 
         // --- GESTÃO DE PESQUISA ---
@@ -307,7 +369,8 @@ function lcmApp() {
                 'events': () => renderEvents(this), 
                 'contact': () => renderContact(this),
                 'researcher_login': () => renderResearcherLogin(this), 
-                'researcher_area': () => renderResearcherArea(this)
+                'researcher_area': () => renderResearcherArea(this),
+                'admin_area': () => renderPortalAdmin(this)
             };
             return router[this.view] ? router[this.view]() : '';
         },

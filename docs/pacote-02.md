@@ -52,3 +52,6 @@ Index carrega SDK Supabase 2.120.0, configuração DEV e controlador comum. Remo
 
 ## Diagnóstico de integração do portal
 9fb7f3be: navegador 45/45 e SQL 29/29 aprovados; núcleo 63/77 por erro comum `window is not defined` no sandbox VM ao executar auth-dev-config.js. Correção: simular window como globalThis no teste, sem modificar controle real nem suprimir casos. Integração real ainda em andamento na consulta inicial.
+
+## 02-E — Administração integrada ao portal
+Mesmo cliente e sessão Supabase para área acadêmica e nova rota admin_area; formulário de convite e gestão de situação cadastral, 25 registros por página, ordenação estável, RPC validada, sem segundo login. Usuário comum não renderiza administração; nomes e dados são escapados; logout limpa estado. Serviço Edge remoto ainda não ativado, SMTP e teste real da interface admin pendentes. Incluído teste unitário de visibilidade/escape e reforço de navegador para pesquisador. Nenhuma publicação.
