@@ -44,7 +44,18 @@ function createAuthController(client,notify=()=>{},diagnostic=()=>{}){
  }
  async function startMfa(){
   const token=++epoch;emit({...clear(),phase:"busy"});
-  try{const f=unwrap(await client.auth.mfa.enroll({factorType:"totp",friendlyName:"LCM"}));if(token===epoch)emit({phase:"challenge",factorId:f.id,secret:f.totp.secret});}
+  try{
+   const factors=unwrap(await client.auth.mfa.listFactors(),"listFactors");
+   if(token!==epoch)return;
+   const pending=(factors.all||[]).filter(f=>f.factor_type==="totp"&&f.status==="unverified"&&f.friendly_name==="LCM"&&typeof f.id==="string");
+   for(const f of pending){
+    if(token!==epoch)return;
+    unwrap(await client.auth.mfa.unenroll({factorId:f.id}),"unenrollPendingMfa");
+   }
+   if(token!==epoch)return;
+   const f=unwrap(await client.auth.mfa.enroll({factorType:"totp",friendlyName:"LCM"}),"enrollMfa");
+   if(token===epoch)emit({phase:"challenge",factorId:f.id,secret:f.totp.secret});
+  }
   catch{if(token===epoch)emit({...clear(),phase:"enroll",error:"Não foi possível iniciar o MFA."});}
  }
  async function verify(code){
