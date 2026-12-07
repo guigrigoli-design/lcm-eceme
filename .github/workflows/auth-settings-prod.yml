@@ -1,0 +1,30 @@
+name: LCM PROD Auth public configuration check
+on:
+  push:
+    branches: [review/auth-settings-prod]
+permissions:
+  contents: read
+jobs:
+  settings:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check public settings without credentials or mutations
+        shell: bash
+        run: |
+          node <<'JS'
+          (async()=>{
+           const r=await fetch('https://fskzxgkvblyltxkkjmqs.supabase.co/auth/v1/settings',{headers:{apikey:'sb_publishable_KtPKranDKaJNzkGIDPP8_g_G-V3bjPU'},redirect:'error',signal:AbortSignal.timeout(15000)});
+           if(!r.ok)throw Error('Settings unavailable: '+r.status);
+           const d=await r.json();
+           const out={};
+           for(const k of ['disable_signup','mailer_autoconfirm','anonymous_users','mfa_enabled','mfa_totp_enroll_enabled','mfa_totp_verify_enabled','mfa_phone_enroll_enabled','mfa_phone_verify_enabled'])out[k]=typeof d[k]==='boolean'?d[k]:null;
+           out.email_provider=typeof d.external?.email==='boolean'?d.external.email:null;
+           out.anonymous_provider=typeof d.external?.anonymous_users==='boolean'?d.external.anonymous_users:null;
+           console.log('PROD_AUTH_SETTINGS '+JSON.stringify(out));
+           if(out.disable_signup!==true||out.mailer_autoconfirm!==false||out.email_provider!==true||!(out.anonymous_users===false||out.anonymous_provider===false))process.exitCode=1;
+          })().catch(()=>{console.error('Public Auth check failed');process.exitCode=1});
+          JS
