@@ -1,0 +1,26 @@
+name: LCM visual evidence
+on:
+  push:
+    branches: ['review/01-visual']
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium webkit
+      - run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/lcm-http.log 2>&1 &
+          node tests/visual-evidence.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-evidence
+          path: visual-evidence/
+          retention-days: 14
