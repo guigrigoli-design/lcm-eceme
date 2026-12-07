@@ -1,0 +1,61 @@
+name: LCM PROD candidate static artifact (no deployment)
+on:
+  push:
+    branches: [review/prod-candidate]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: lcm-preview-dev
+          run-id: 47769193230
+          github-token: ${{ github.token }}
+          path: candidate
+      - name: Adapt approved artifact to isolated PROD candidate
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,json
+          root=Path("candidate")
+          dev="myfgimscxvczmkhxunij"
+          prod="fskzxgkvblyltxkkjmqs"
+          def update(path,old,new):
+              f=root/path
+              t=f.read_text()
+              assert old in t,path
+              f.write_text(t.replace(old,new),encoding="utf-8")
+          config={"url":"https://"+prod+".supabase.co","publishableKey":"sb_publishable_KtPKranDKaJNzkGIDPP8_g_G-V3bjPU","environment":"production-candidate"}
+          assert config["publishableKey"].startswith("sb_publishable_")
+          (root/"js/auth-dev-config.js").write_text("window.LCM_DEV_AUTH=Object.freeze("+json.dumps(config,separators=(",",":"))+");\n",encoding="utf-8")
+          update("_headers",dev,prod)
+          update("auth-dev.html","ECEME — Ambiente de desenvolvimento","ECEME — Homologação do ambiente PROD")
+          update("auth-dev.html","Teste isolado. Utilize somente contas fictícias autorizadas. Não informe dados institucionais ou senhas de outros serviços.","Ambiente candidato, não oficial. Acesso somente ao administrador autorizado para homologação. Não informe dados acadêmicos reais nem senhas de outros serviços.")
+          update("auth-dev.html","Emissão experimental. Envie convites somente a destinatários autorizados para homologação.","Convites ainda não habilitados neste ambiente. Não envie convites até a autorização.")
+          update("js/modules/view_researcher_area.js","Ambiente experimental. Envie convites somente a destinatários autorizados para homologação.","Ambiente candidato PROD. Convites ainda não habilitados. Não insira dados acadêmicos reais.")
+          index=root/"index.html"
+          t=index.read_text()
+          assert "<main " in t and "<body " in t
+          t=t.replace("<head>","<head>\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\">\n    <meta name=\"referrer\" content=\"no-referrer\">",1)
+          t=t.replace("<main ",'<div role="status" class="bg-[#c5a059] text-[#1e3a2c] text-center text-xs font-bold p-2">HOMOLOGAÇÃO PROD — ACESSO RESTRITO AO ADMINISTRADOR — NÃO É O SITE OFICIAL</div>\n    <main ',1)
+          index.write_text(t,encoding="utf-8")
+          manifest=json.loads((root/"vendor/manifest.json").read_text())
+          for path,digest in manifest["sha256"].items():assert hashlib.sha256((root/"vendor"/path).read_bytes()).hexdigest()==digest,path
+          for path in ["data_access.json","CNAME","js/main.js","js/views.js","js/researcher_area.js","researcher_area.js","package-lock.json","supabase/config.toml"]:assert not (root/path).exists(),path
+          for path in ["index.html","auth-dev.html","js/auth-dev-config.js","_headers"]:
+              assert dev not in (root/path).read_text(),path
+          assert "noindex" in (root/"_headers").read_text()
+          assert "https://"+prod+".supabase.co" in (root/"_headers").read_text()
+          (root/"LEIA-ME.txt").write_text("LCM - candidato PROD, nao publicar no dominio oficial.\nCriar Worker separado, sem dominio personalizado.\nUsar somente o administrador autorizado. Convites desativados.\nApos confirmar o endereco HTTPS real, configurar Site URL e redirects exatos no Supabase PROD.\nNao usar dados academicos reais. Nao substituir DEV.\n",encoding="utf-8")
+          print("LCM_CANDIDATE_PASS vendor="+str(len(manifest["sha256"]))+" files="+str(sum(p.is_file() for p in root.rglob("*"))))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LCM-PROD-CANDIDATE
+          path: candidate/
+          retention-days: 7
