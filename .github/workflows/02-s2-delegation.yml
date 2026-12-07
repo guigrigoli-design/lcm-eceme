@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
-      - name: Verify public delegation and continuity
+      - name: Verify public delegation after registrar update and continuity
         shell: bash
         run: |
           python3 - <<'PY'
