@@ -1,0 +1,43 @@
+name: LCM authenticated UI preview (local only)
+on:
+  push:
+    branches: ['dev/02-auth-interface']
+  pull_request:
+    branches: [main]
+    paths: ['auth-dev.*','js/lcm-auth.js','js/auth-dev-page.js','scripts/build-auth-preview.cjs','scripts/serve-auth-preview.py','tests/auth-preview-local.cjs','tests/auth-dev.test.cjs','.github/workflows/auth-interface.yml','package-lock.json']
+permissions:
+  contents: read
+jobs:
+  auth-ui:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run test:auth-preview
+      - uses: supabase/setup-cli@v3
+        with:
+          version: '3.5.0'
+      - run: supabase start > "$RUNNER_TEMP/lcm-start.log" 2>&1
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Build isolated preview and exercise local Auth
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          supabase status -o env > "$RUNNER_TEMP/lcm-local.env"
+          set -a
+          source "$RUNNER_TEMP/lcm-local.env"
+          set +a
+          export LCM_PREVIEW_MODE=local-test
+          export LCM_PREVIEW_URL="${API_URL:-${SUPABASE_URL:-}}"
+          export LCM_PREVIEW_PUBLIC_KEY="${PUBLISHABLE_KEY:-${ANON_KEY:-}}"
+          npm run build:auth-preview
+          LCM_LOCAL_AUTH_TEST=1 python3 scripts/serve-auth-preview.py > "$RUNNER_TEMP/lcm-preview-http.log" 2>&1 &
+          for i in $(seq 1 20); do if curl -fsS http://127.0.0.1:4173/auth-dev.html >/dev/null; then break; fi; sleep 1; done
+          node tests/auth-preview-local.cjs
+      - if: always()
+        run: if command -v supabase >/dev/null 2>&1; then supabase stop --no-backup; fi
