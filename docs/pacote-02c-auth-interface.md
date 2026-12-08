@@ -9,3 +9,6 @@ Escopo de autenticação: login, MFA TOTP, perfil autorizado, logout, recuperaç
 PR #9: revisão 02de222e com 41/41 testes handler/adaptador, 43/43 SQL e dois cenários de concorrência aprovados em pelo menos um job (147164042071); não foi incorporada a esta branch independente. Migração v2 e Edge hospedada ainda não alteradas. Merge da PR #7 na main confirmado e build Cloudflare bem-sucedido, sem promoção de versão.
 
 Nenhuma mudança remota ou custo adicional.
+
+## Revisão de correção de Auth UI
+Primeira CI abf43f51b8640f36ca3ed96fc65078db30996bdf, job 147165979279: 13/13 testes unitários, build preview OK, login/isolamento/logout de pesquisador Chromium OK; falha posterior por timeout, sem diagnóstico granular no runner. Hipótese identificada no código: o callback SIGNED_OUT durante signOut interno incrementa epoch, descartando mensagem de acesso negado. Controlador diferencia encerramento interno do evento externo e preserva estado/erro; três novos testes unitários simulam callback. Teste E2E agora informa apenas etapa/engine, sem dados, credenciais ou tokens. Nova execução deve confirmar ou refutar a hipótese; não declarar autenticação homologada. Produção e convites permanecem inalterados.

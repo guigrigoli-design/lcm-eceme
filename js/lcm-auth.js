@@ -3,7 +3,12 @@
 "use strict";
 function createAuthController(client,notify=()=>{},diagnostic=()=>{}){
  let state={phase:"login",profile:null,error:"",message:"",factorId:null,secret:""};
- let epoch=0;
+ let epoch=0,expectedSignOutEpoch=null;
+ async function signOutLocally(token){
+  expectedSignOutEpoch=token;
+  try{return await client.auth.signOut({scope:"local"});}
+  finally{if(expectedSignOutEpoch===token)expectedSignOutEpoch=null;}
+ }
  const emit=(patch)=>{state={...state,...patch};notify({...state});return {...state};};
  const clear=()=>({profile:null,factorId:null,secret:"",error:"",message:""});
  const unwrap=(r,stage="auth")=>{if(r.error){const code=String(r.error.code||r.error.status||"rejected");diagnostic({stage,code:/^[a-zA-Z0-9_-]{1,80}$/.test(code)?code:"rejected"});throw Error("Auth operation rejected");}return r.data;};
@@ -17,7 +22,7 @@ function createAuthController(client,notify=()=>{},diagnostic=()=>{}){
    if(token!==epoch)return;
    const p=Array.isArray(rows)&&rows.length===1?rows[0]:null;
    if(!p||p.user_id!==user.id||!["researcher","coordinator","administrator"].includes(p.role)){
-    diagnostic({stage:"profile",code:p?"invalid_identity_or_role":"missing_profile"});await client.auth.signOut({scope:"local"});if(token===epoch)emit({...clear(),phase:"login",error:"Acesso não autorizado."});return;
+    diagnostic({stage:"profile",code:p?"invalid_identity_or_role":"missing_profile"});await signOutLocally(token);if(token===epoch)emit({...clear(),phase:"login",error:"Acesso não autorizado."});return;
    }
    const aal=unwrap(await client.auth.mfa.getAuthenticatorAssuranceLevel(),"assuranceLevel");
    if(token!==epoch)return;
@@ -38,7 +43,7 @@ function createAuthController(client,notify=()=>{},diagnostic=()=>{}){
  }
  async function logout(){
   const token=++epoch;emit({...clear(),phase:"busy"});
-  try{unwrap(await client.auth.signOut({scope:"local"}));}
+  try{unwrap(await signOutLocally(token));}
   catch{if(token===epoch)emit({...clear(),phase:"login",error:"Sessão local encerrada na interface; revogação remota não confirmada. Feche a página."});return;}
   if(token===epoch)emit({...clear(),phase:"login"});
  }
@@ -77,7 +82,12 @@ function createAuthController(client,notify=()=>{},diagnostic=()=>{}){
   try{unwrap(await client.auth.updateUser({password}));if(token===epoch)await logout();}
   catch{if(token===epoch)emit({...clear(),phase:"password",error:"Não foi possível definir a senha."});}
  }
- function signedOut(){++epoch;emit({...clear(),phase:"login"});}
+ function signedOut(){
+  // Auth emits SIGNED_OUT synchronously during signOut. Do not invalidate our own
+  // pending operation or erase its user-facing denial/remote-failure message.
+  if(expectedSignOutEpoch===epoch)return;
+  ++epoch;emit({...clear(),phase:"login"});
+ }
  return {get state(){return {...state};},login,resolve,logout,startMfa,verify,recover,passwordSetup,setPassword,signedOut};
 }
 root.createLcmAuthController=createAuthController;

@@ -16,16 +16,20 @@ async function main(){
   const browser=await engine.launch();
   try{
    const page=await browser.newPage({viewport});
+   let stage="initial response";
+   page.on("pageerror",()=>console.log("UI_DIAGNOSTIC unhandled_page_error"));
+   try{
    const response=await page.goto("http://127.0.0.1:4173/auth-dev.html");
    assert.ok(response.headers()["content-security-policy"].includes("script-src 'self'"));
-   await login(page,researcher);await visible(page,"authorized");assert.equal(await page.locator("#admin-profiles").isVisible(),false);assert.equal(await page.locator("#admin-invite").isVisible(),false);assert.equal(await page.evaluate(()=>localStorage.length),0);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await page.locator("#logout").click();await visible(page,"login");
+   stage="researcher";await login(page,researcher);await visible(page,"authorized");assert.equal(await page.locator("#admin-profiles").isVisible(),false);assert.equal(await page.locator("#admin-invite").isVisible(),false);assert.equal(await page.evaluate(()=>localStorage.length),0);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await page.locator("#logout").click();await visible(page,"login");
    console.log("PASS "+name+" researcher login, role isolation, no browser persistence, logout and width");
-   for(const [label,account] of [["inactive",disabled],["unapproved",unapproved]]){await login(page,account);await page.locator("#status").filter({hasText:"Acesso não autorizado"}).waitFor({timeout:30000});assert.equal(await page.locator("#authorized").isVisible(),false);console.log("PASS "+name+" "+label+" denied");}
+   for(const [label,account] of [["inactive",disabled],["unapproved",unapproved]]){stage=label;await login(page,account);await page.locator("#status").filter({hasText:"Acesso não autorizado"}).waitFor({timeout:30000});assert.equal(await page.locator("#authorized").isVisible(),false);console.log("PASS "+name+" "+label+" denied");}
    if(name==="chromium-desktop"){
-    await login(page,administrator);await visible(page,"enroll");await page.locator("#start-mfa").click();await visible(page,"challenge");const secret=(await page.locator("#secret").textContent()).split(": ").at(-1);
+    stage="administrator TOTP";await login(page,administrator);await visible(page,"enroll");await page.locator("#start-mfa").click();await visible(page,"challenge");const secret=(await page.locator("#secret").textContent()).split(": ").at(-1);
     await page.locator("#code").fill(totp(secret));await page.locator("#challenge button").click();await visible(page,"authorized");await visible(page,"admin-profiles");assert.equal(await page.locator("#admin-invite").isVisible(),false);await page.locator("#profiles-refresh").click();await page.locator("#profiles-list li").first().waitFor({timeout:30000});await page.locator("#logout").click();await visible(page,"login");console.log("PASS "+name+" administrator real TOTP, profiles and logout; invites disabled");
    }
    await page.close();
+   }catch{console.error("UI_DIAGNOSTIC "+name+" stage="+stage);throw Error("Browser stage failed");}
   }catch{throw Error("Browser authentication check failed: "+name);}
   finally{await browser.close();}
  }
