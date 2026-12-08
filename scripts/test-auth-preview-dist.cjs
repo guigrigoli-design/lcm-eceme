@@ -13,5 +13,6 @@ const config=read(preview,"js/auth-dev-config.js").toString("utf8");
 assert.ok(config.includes("https://myfgimscxvczmkhxunij.supabase.co")&&config.includes('"environment":"development"')&&config.includes('"publishableKey":"sb_publishable_'));
 assert.ok(!config.includes("fskzxgkvblyltxkkjmqs")&&!config.includes("sb_secret_"));
 const headers=read(preview,"_headers").toString();assert.ok(headers.includes("noindex")&&headers.includes("no-store")&&headers.includes("script-src 'self'")&&headers.includes("https://myfgimscxvczmkhxunij.supabase.co"));
-assert.ok(read(preview,"js/auth-dev-page.js").toString().includes('show("admin-invite",false)'));
+assert.ok(config.includes('"invitesEnabled":'+(process.env.LCM_PREVIEW_INVITES==="true"?"true":"false")));
+assert.ok(read(preview,"js/auth-dev-page.js").toString().includes('isAdmin&&window.LCM_DEV_AUTH?.invitesEnabled===true'));
 console.log("PASS isolated DEV preview: "+manifest.length+" public assets + "+extras.length+" allowlisted preview assets");

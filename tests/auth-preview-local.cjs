@@ -56,7 +56,7 @@ async function main(){
    for(const [label,account] of [["inactive",disabled],["unapproved",unapproved]]){stage=label;await login(page,account);await page.locator("#status").filter({hasText:"Acesso não autorizado"}).waitFor({timeout:30000});assert.equal(await page.locator("#authorized").isVisible(),false);console.log("PASS "+name+" "+label+" denied");}
    if(name==="chromium-desktop"){
     stage="administrator TOTP";await login(page,administrator);await visible(page,"enroll");await page.locator("#start-mfa").click();await visible(page,"challenge");const secret=(await page.locator("#secret").textContent()).split(": ").at(-1);
-    await page.locator("#code").fill(totp(secret));await page.locator("#challenge button").click();await visible(page,"authorized");await visible(page,"admin-profiles");assert.equal(await page.locator("#admin-invite").isVisible(),false);await page.locator("#profiles-refresh").click();await page.locator("#profiles-list li").first().waitFor({timeout:30000});
+    await page.locator("#code").fill(totp(secret));await page.locator("#challenge button").click();await visible(page,"authorized");await visible(page,"admin-profiles");await visible(page,"admin-invite");await page.locator("#profiles-refresh").click();await page.locator("#profiles-list li").first().waitFor({timeout:30000});
     stage="profile mutation and stale session";
     const stale=fresh();ok(await stale.auth.signInWithPassword({email:coordinator.email,password:coordinator.password}),"coordinator login");
     const row=page.locator("#profiles-list li").filter({hasText:"Synthetic coordinator"});await row.waitFor({state:"visible"});
@@ -69,25 +69,36 @@ async function main(){
     assert.equal(ok(await stale.rpc("lcm_access_context"),"reactivated stale coordinator").length,0);
     const cNew=fresh();ok(await cNew.auth.signInWithPassword({email:coordinator.email,password:coordinator.password}),"new coordinator login");assert.equal(ok(await cNew.rpc("lcm_access_context"),"new coordinator context").length,1);await cNew.auth.signOut();
     console.log("PASS profile disable/reactivate through UI, stale session denied and new login allowed");
-    stage="real server invitation";
-    const adminSession=fresh();ok(await adminSession.auth.signInWithPassword({email:administrator.email,password:administrator.password}),"admin login");
-    const factors=ok(await adminSession.auth.mfa.listFactors(),"admin factor list");const factor=factors.totp.find(f=>f.status==="verified");assert.ok(factor);
-    ok(await adminSession.auth.mfa.challengeAndVerify({factorId:factor.id,code:totp(secret)}),"admin challenge");
-    const {session}=ok(await adminSession.auth.getSession(),"admin session");
+    stage="browser invitation through real local handler";
     const {createInviteHandler}=await import("../supabase/functions/lcm-invite/handler.mjs");
     const {createInviteAdapters}=await import("../supabase/functions/lcm-invite/adapter.mjs");
-    const handler=createInviteHandler({origin,...createInviteAdapters({createClient,url,publicKey:pub,serviceKey:service,origin})});
     const invitedEmail="invite-"+randomUUID()+"@example.invalid";
-    const res=await handler(new Request(origin+"/invite",{method:"POST",headers:{origin,authorization:"Bearer "+session.access_token,"content-type":"application/json"},body:JSON.stringify({email:invitedEmail,displayName:"Synthetic invited",role:"researcher",domainId:1})}));
-    assert.equal(res.status,201,"Local invitation through transactional adapter v2");
-    assert.equal((await res.json()).code,"invitation_created");
-    const {data:rows}=await admin.from("lcm_invite_attempts").select("status,actor_session_id").eq("actor_id",administrator.id).eq("status","completed");
-    assert.ok(rows?.some(r=>r.actor_session_id),"Invitation bound to verified session");
-    await adminSession.auth.signOut();await page.locator("#logout").click();await visible(page,"login");
+    const handler=createInviteHandler({origin,allowedRecipient:invitedEmail,...createInviteAdapters({createClient,url,publicKey:pub,serviceKey:service,origin})});
+    // Route only the local Edge endpoint through the real Node handler; Auth/SQL/mail remain real.
+    let posts=0;
+    await page.route(url+"/functions/v1/lcm-invite",async route=>{
+     const req=route.request();const method=req.method(),headers=await req.allHeaders();
+     if(method==="POST")posts++;
+     const response=await handler(new Request(req.url(),{method,headers,...(method==="POST"?{body:req.postData()}: {})}));
+     await route.fulfill({status:response.status,headers:Object.fromEntries(response.headers),body:await response.text()});
+    });
+    await page.locator("#invite-name").fill("Synthetic invited");
+    await page.locator("#invite-email").fill("not-approved@example.invalid");
+    await page.locator("#invite-submit").click();
+    await page.locator("#invite-status").filter({hasText:"Destinatário não autorizado"}).waitFor();
+    await page.locator("#invite-email").fill(invitedEmail);
+    await page.locator("#invite-submit").click();
+    await page.locator("#invite-status").filter({hasText:"Convite enviado e perfil cadastrado"}).waitFor({timeout:30000});
+    assert.equal(posts,2);
+    const rows=ok(await admin.from("lcm_invite_attempts").select("status,actor_session_id").eq("actor_id",administrator.id).eq("status","completed"),"invitation audit");
+    assert.equal(rows.length,1);assert.ok(rows[0].actor_session_id,"Invitation bound to verified session");
+    await page.locator("#profiles-list li").filter({hasText:"Synthetic invited"}).waitFor();
+    console.log("PASS real browser invitation form, recipient restriction, audit session and refreshed list");
+    await page.locator("#logout").click();await visible(page,"login");
     stage="invite mail link";await completeMail(page,invitedEmail,"invite");
     stage="recovery mail link";
     const recovery=await make("researcher");await page.locator("#email").fill(recovery.email);await page.locator("#recover").click();await page.locator("#status").filter({hasText:"Se o endereço estiver autorizado"}).waitFor({timeout:30000});await completeMail(page,recovery.email,"recovery",recovery.password);
-    console.log("PASS "+name+" administrator real TOTP, profiles and logout; UI invites disabled");
+    console.log("PASS "+name+" administrator real TOTP, profiles and logout; controlled UI invites");
    }
    await page.close();
    }catch{console.error("UI_DIAGNOSTIC "+name+" stage="+stage);throw Error("Browser stage failed");}

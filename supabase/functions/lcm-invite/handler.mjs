@@ -1,10 +1,10 @@
 // Invitation endpoint: independent of the UI, deny by default.
-export function createInviteHandler({origin,authorize,invite,createProfile,reserve,markFailed}) {
+export function createInviteHandler({origin,authorize,invite,createProfile,reserve,markFailed,allowedRecipient=null}) {
  if(!origin||typeof authorize!=="function"||typeof invite!=="function"||typeof createProfile!=="function"||typeof reserve!=="function"||typeof markFailed!=="function")throw Error("Missing trusted configuration");
  return async function handle(req){
   const cors={"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info","Vary":"Origin","Cache-Control":"no-store","Content-Type":"application/json"};
   const respond=(status,code)=>new Response(JSON.stringify({code}),{status,headers:cors});
-  if(req.headers.get("origin")&&req.headers.get("origin")!==origin)return new Response(null,{status:403});
+  if(req.headers.get("origin")!==origin)return new Response(null,{status:403});
   if(req.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
   if(req.method!=="POST")return respond(405,"method_not_allowed");
   const bearer=req.headers.get("authorization")||"";
@@ -47,6 +47,7 @@ export function createInviteHandler({origin,authorize,invite,createProfile,reser
   const email=typeof input.email==="string"?input.email.trim().toLowerCase():"",displayName=typeof input.displayName==="string"?input.displayName.trim():"";
   const role=input.role,domainId=input.domainId;
   if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!displayName||displayName.length>160||!["researcher","coordinator"].includes(role)||![1,2,3].includes(domainId))return respond(400,"invalid_fields");
+  if(allowedRecipient!==null&&email!==allowedRecipient)return respond(403,"invite_recipient_not_allowed");
   // Recheck before side effects. No browser-supplied actor, redirect, active flag or privilege.
   try{
    const current=await authorize(bearer.slice(7));
