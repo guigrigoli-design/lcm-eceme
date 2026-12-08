@@ -7,3 +7,6 @@ Base a1e5d618b290afd7f17442205b3daa987da31d01; backup/2026-12-08-pre-03a; dev/03
 
 ## Compatibilidade e regressão inicial
 CI da revisão 9714d7e: 40/42 testes núcleo; falha de esquema em pesquisadores e teste dependente de carregamento. Inventário identificou três registros Lattes com identificadores numéricos de 15, 1 e 13 dígitos. Mantido o domínio exato e caminho exclusivamente numérico de 1–16 dígitos para leitura histórica, sem alterar registros; a validade cadastral desses três links não foi comprovada e requer curadoria. Novo cadastro deverá exigir 16 dígitos. Acrescentado teste de compatibilidade e teste real em navegador com resposta JSON maliciosa interceptada, verificando ausência de execução e preservação dos 43 pesquisadores. Nova CI necessária.
+
+## Gate de distribuição autenticada
+Revisão c6108c44: duas execuções de 43/43 testes núcleo e 40/40 dist, 79 ativos e dry-run público aprovado. Ajustado filtro permanente de CI do candidato autenticado para incluir código público, dados, imagens, scripts e lockfile. O teste usa chave sintética e não publica nem consulta o banco hospedado. Novo check necessário antes do merge. Não alterar pipeline de produção ou política de convites.
