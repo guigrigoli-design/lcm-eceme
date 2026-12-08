@@ -1,10 +1,10 @@
-name: LCM transactional invite candidate (local only)
+name: LCM transactional invite checks (local only)
 on:
   push:
     branches: ['dev/02-invite-transaction']
   pull_request:
-    branches: ['dev/02-backend-reconciliacao']
-    paths: ['supabase/candidates/**','supabase/functions/lcm-invite/**','tests/admin-invite*.mjs','.github/workflows/invite-transaction-candidate.yml']
+    branches: [main]
+    paths: ['supabase/migrations/**','supabase/tests/**','supabase/candidates/**','supabase/functions/lcm-invite/**','tests/admin-invite*.mjs','.github/workflows/invite-transaction-candidate.yml']
 permissions:
   contents: read
 jobs:
@@ -26,19 +26,8 @@ jobs:
         with:
           version: '3.5.0'
       - run: supabase --version
-      - name: Generate temporary migration and tests
-        shell: bash
-        run: |
-          set -euo pipefail
-          supabase migration new --help
-          supabase migration new invite_session_binding
-          migration="$(find supabase/migrations -maxdepth 1 -name '*_invite_session_binding.sql' -print)"
-          test -n "$migration"
-          test -f "$migration"
-          cp supabase/candidates/invite-session-binding.sql "$migration"
-          cp supabase/candidates/invite-session-binding.test.sql supabase/tests/invite_session_binding.test.sql
-          echo "Generated local candidate: $migration"
       - run: supabase db start
+      - run: supabase migration list --local
       - run: supabase test db
       - name: Exercise two local PostgreSQL connections
         env:
