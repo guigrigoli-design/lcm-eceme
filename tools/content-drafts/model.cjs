@@ -2,8 +2,9 @@
  "use strict";
  if(typeof module!=="undefined"&&module.exports)module.exports=factory(require("../../js/content-safety.js"));
  else globalThis.LCMDrafts=factory(LCMContent);
-})(function({validate,localImage,link}){
+})(function(safety){
 "use strict";
+const {validate,localImage,link}=safety;
 // Isolated draft model. No persistence, authentication, network or public asset.
 const paths=Object.freeze({news:"data_news.json",events:"data_events.json"});
 const copy=x=>JSON.parse(JSON.stringify(x));
