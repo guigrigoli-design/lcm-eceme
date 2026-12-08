@@ -1,16 +1,16 @@
-name: LCM isolated content draft model
+name: LCM isolated content draft editor
 on:
   push:
     branches: ['dev/03b-draft-model']
   pull_request:
     branches: ['dev/03a-content-safety', main]
-    paths: ['tools/content-drafts/**','tests/content-drafts.test.cjs','js/content-safety.js','data_news.json','data_events.json','scripts/public-assets.json','.github/workflows/content-drafts.yml']
+    paths: ['tools/content-drafts/**','tests/content-drafts*.test.cjs','js/content-safety.js','data_news.json','data_events.json','scripts/public-assets.json','.github/workflows/content-drafts.yml']
 permissions:
   contents: read
 jobs:
   content-drafts:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,3 +19,6 @@ jobs:
       - run: node --test tests/content-drafts.test.cjs
       - run: npm run build
       - run: npm run test:dist
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node --test tests/content-drafts-browser.test.cjs

@@ -68,13 +68,17 @@ test("legacy credential endpoint and scripts not present",async({page,request})=
 
 test("public data injection is not executed in browser",async({page})=>{
  const sentinel="window.__lcmContentInjected=1";
+ const rows=JSON.parse(JSON.stringify(require("../../data_news.json")));
+ rows[0].title.pt='<img src=x onerror="'+sentinel+'">';
+ let intercepted=0;
  await page.route("**/data_news.json*",async route=>{
-  const response=await route.fetch();const rows=await response.json();
-  rows[0].title.pt='<img src=x onerror="'+sentinel+'">';
-  await route.fulfill({response,json:rows});
+  intercepted++;
+  await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(rows)});
  });
- await page.reload();
+ await page.reload({waitUntil:"domcontentloaded"});
  await expect(page.getByText("Bem-vindo",{exact:true})).toBeVisible({timeout:30000});
+ expect(intercepted).toBeGreaterThan(0);
+ await expect(page.locator("main h2").filter({hasText:rows[1].title.pt})).toHaveCount(0);
  expect(await page.evaluate(()=>window.__lcmContentInjected)).toBeUndefined();
  await expect(page.locator('main img[onerror*="__lcmContentInjected"]')).toHaveCount(0);
  await nav(page,"Integrantes");

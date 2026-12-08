@@ -1,6 +1,10 @@
+(function(factory){
+ "use strict";
+ if(typeof module!=="undefined"&&module.exports)module.exports=factory(require("../../js/content-safety.js"));
+ else globalThis.LCMDrafts=factory(LCMContent);
+})(function({validate,localImage,link}){
 "use strict";
 // Isolated draft model. No persistence, authentication, network or public asset.
-const {validate,localImage,link}=require("../../js/content-safety.js");
 const paths=Object.freeze({news:"data_news.json",events:"data_events.json"});
 const copy=x=>JSON.parse(JSON.stringify(x));
 const own=(x,k)=>Object.prototype.hasOwnProperty.call(x,k);
@@ -42,4 +46,5 @@ function createDraft({bucket,baseSha,rows,assets}){
  }
  return Object.freeze({list:()=>copy(current),update,append,reset:()=>{current=copy(original);},exportChange});
 }
-module.exports={createDraft};
+return Object.freeze({createDraft});
+});
