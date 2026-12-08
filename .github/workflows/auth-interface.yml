@@ -1,7 +1,7 @@
 name: LCM authenticated UI preview (local only)
 on:
   push:
-    branches: ['dev/02-auth-interface']
+    branches: ['dev/02-auth-interface','dev/02-hosted-invites']
   pull_request:
     branches: [main]
     paths: ['auth-dev.*','js/lcm-auth.js','js/auth-dev-page.js','scripts/build-auth-preview.cjs','scripts/serve-auth-preview.py','tests/auth-preview-local.cjs','tests/auth-dev.test.cjs','.github/workflows/auth-interface.yml','package-lock.json','supabase/migrations/**','supabase/functions/lcm-invite/**']
@@ -33,6 +33,7 @@ jobs:
           source "$RUNNER_TEMP/lcm-local.env"
           set +a
           export LCM_PREVIEW_MODE=local-test
+          export LCM_PREVIEW_INVITES=true
           export LCM_PREVIEW_URL="${API_URL:-${SUPABASE_URL:-}}"
           export LCM_PREVIEW_PUBLIC_KEY="${PUBLISHABLE_KEY:-${ANON_KEY:-}}"
           npm run build:auth-preview
