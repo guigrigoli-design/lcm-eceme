@@ -30,31 +30,21 @@ function renderEmeriti(app) {
                 ${list.map(e => {
                     const biographicalText = e.bio?.[lang] || e.bio?.['pt'] || "";
                     
-                    // ALGORITMO DE HIGIENIZAÇÃO: Força a busca do arquivo na raiz do repositório
-                    let cleanPhoto = (e.photo || '').trim();
-                    if (!cleanPhoto.startsWith('http') && cleanPhoto.length > 0) {
-                        // Extrai apenas o nome do arquivo final (ex: "img/researchers/foto.jpg" vira "foto.jpg")
-                        cleanPhoto = cleanPhoto.split('/').pop();
-                        // Vincula o ponteiro de raiz correto do GitHub Pages
-                        cleanPhoto = './' + cleanPhoto;
-                    } else if (cleanPhoto.length === 0) {
-                        cleanPhoto = 'https://via.placeholder.com/150?text=LCM';
-                    }
-
+                    const cleanPhoto = LCMContent.image(e.photo);
                     return `
                     <div class="bg-white rounded-lg shadow-md border border-gray-100 p-8 flex flex-col md:flex-row items-center md:items-start gap-8 hover:shadow-lg transition-all">
                         <div class="flex flex-col items-center flex-shrink-0 w-44">
                             <div class="circle-container shadow-md border-2 border-[#1e3a2c]">
-                                <img src="${cleanPhoto}" 
+                                <img src="${LCMContent.escape(cleanPhoto)}" 
                                      class="circle-img" 
-                                     alt="${e.name}"
+                                     alt="${LCMContent.escape(e.name)}"
                                      loading="lazy"
                                      onerror="this.onerror=null; this.src='https://via.placeholder.com/150?text=Ausente';">
                             </div>
                             <h3 class="font-bold text-center text-[14px] text-[#1e3a2c] mt-4 leading-tight tracking-tight h-10 flex items-center justify-center">
-                                ${e.name}
+                                ${LCMContent.escape(e.name)}
                             </h3>
-                            <a href="${e.lattes}" 
+                            <a ${LCMContent.lattes(e.lattes) ? `href="${LCMContent.escape(LCMContent.lattes(e.lattes))}"` : 'aria-disabled="true"'} 
                                target="_blank" 
                                rel="noopener noreferrer" 
                                class="text-[9px] font-bold border-2 border-[#1e3a2c] hover:border-[#c5a059] hover:text-[#c5a059] px-4 py-1.5 rounded-full mt-4 transition-all uppercase tracking-wider">
@@ -68,7 +58,7 @@ function renderEmeriti(app) {
                                     Pesquisador Emérito
                                 </div>
                                 <p class="text-gray-600 text-sm leading-relaxed text-justify whitespace-pre-line">
-                                    ${biographicalText}
+                                    ${LCMContent.escape(biographicalText)}
                                 </p>
                             </div>
                         </div>

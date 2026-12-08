@@ -4,7 +4,7 @@ on:
     branches: ['dev/02-release-candidate']
   pull_request:
     branches: [main]
-    paths: ['auth-dev.*','js/auth-dev-page.js','js/auth-i18n.js','scripts/build-auth-preview.cjs','scripts/test-auth-preview-dist.cjs','wrangler.auth-release.jsonc','.github/workflows/auth-release-candidate.yml']
+    paths: ['auth-dev.*','index.html','js/**','data_*.json','*.png','scripts/**','tests/core-checks.cjs','package.json','package-lock.json','wrangler.auth-release.jsonc','.github/workflows/auth-release-candidate.yml']
 permissions:
   contents: read
 jobs:

@@ -39,6 +39,7 @@
   "jairo.png",
   "josias.png",
   "js/app_core.js",
+  "js/content-safety.js",
   "js/modules/view_cnp.js",
   "js/modules/view_contact.js",
   "js/modules/view_domains.js",
