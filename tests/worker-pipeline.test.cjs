@@ -1,0 +1,13 @@
+const {test}=require("node:test"),assert=require("node:assert/strict");
+const {selectProfile,verifyAuthSettings}=require("../scripts/worker-pipeline.cjs");
+const key="sb_publishable_abcdefghijklmnopqrstuvwxyz0123456789";
+const env={LCM_WORKER_PROFILE:"authenticated",LCM_RELEASE_BUILD:"explicit-candidate-only",LCM_PROD_PUBLISHABLE_KEY:key};
+test("public remains default and uses original config",()=>{assert.equal(selectProfile({}).config,"wrangler.jsonc");});
+test("unknown profile fails closed",()=>assert.throws(()=>selectProfile({LCM_WORKER_PROFILE:"dev"})));
+test("authenticated mode requires explicit release opt-in and valid key format",()=>{assert.throws(()=>selectProfile({...env,LCM_RELEASE_BUILD:""}));for(const k of [undefined,"sb_secret_abcdef","sb_publishable_SYNTHETIC_TEST_ONLY","sb_publishable_short"])assert.throws(()=>selectProfile({...env,LCM_PROD_PUBLISHABLE_KEY:k}));});
+test("authenticated mode pins PROD origin, institutional presentation and disabled invitations",()=>{const p=selectProfile({...env,LCM_PREVIEW_URL:"https://myfgimscxvczmkhxunij.supabase.co",LCM_PREVIEW_INVITES:"true"});assert.equal(p.config,"wrangler.auth-release.jsonc");assert.equal(p.env.LCM_PREVIEW_URL,"https://fskzxgkvblyltxkkjmqs.supabase.co");assert.equal(p.env.LCM_PREVIEW_INVITES,"false");assert.equal(p.env.LCM_PREVIEW_PUBLIC_KEY,key);assert.equal(p.env.LCM_PREVIEW_PRESENTATION,"institutional");});
+const good={disable_signup:true,mailer_autoconfirm:false,external:{email:true,anonymous_users:false}};
+const response=(d)=>async(url,opts)=>{assert.equal(url,"https://fskzxgkvblyltxkkjmqs.supabase.co/auth/v1/settings");assert.equal(opts.headers.apikey,key);assert.equal(opts.redirect,"error");return {ok:true,json:async()=>d};};
+test("public settings check accepts only restricted policy",async()=>{await verifyAuthSettings(key,response(good));});
+test("public settings check rejects unsafe, missing or contradictory policy",async()=>{for(const d of [{...good,disable_signup:false},{...good,mailer_autoconfirm:true},{...good,external:{email:false,anonymous_users:false}},{...good,external:{email:true,anonymous_users:true}},{...good,external:{email:true}},{...good,anonymous_users:true}])await assert.rejects(verifyAuthSettings(key,response(d)));});
+test("network and HTTP failure abort",async()=>{await assert.rejects(verifyAuthSettings(key,async()=>{throw Error("offline")}));await assert.rejects(verifyAuthSettings(key,async()=>({ok:false,status:401})));});

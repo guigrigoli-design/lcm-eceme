@@ -4,3 +4,5 @@ test-results/
 dist/
 .wrangler/
 dist-auth-preview/
+
+dist-auth-release/
