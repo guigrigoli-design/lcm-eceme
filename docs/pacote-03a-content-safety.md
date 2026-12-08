@@ -10,3 +10,6 @@ CI da revisão 9714d7e: 40/42 testes núcleo; falha de esquema em pesquisadores 
 
 ## Gate de distribuição autenticada
 Revisão c6108c44: duas execuções de 43/43 testes núcleo e 40/40 dist, 79 ativos e dry-run público aprovado. Ajustado filtro permanente de CI do candidato autenticado para incluir código público, dados, imagens, scripts e lockfile. O teste usa chave sintética e não publica nem consulta o banco hospedado. Novo check necessário antes do merge. Não alterar pipeline de produção ou política de convites.
+
+## Estabilidade do teste em Firefox
+A revisão 01fdd1c5 aprovou build autenticado (79 + 9 ativos), mas uma execução browser apresentou 62/63: route.fetch foi encerrado durante a interceptação em Firefox. Substituída a busca intermediária por fixture JSON local da mesma revisão, resposta HTTP sintética e confirmação da interceptação/rejeição do bucket. Nenhuma mudança em código distribuído ou dados; nova CI necessária. PR #16 permanece dependente da 03A e deverá incorporar essa revisão de testes antes de integração.
