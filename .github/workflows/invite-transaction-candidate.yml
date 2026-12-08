@@ -1,0 +1,37 @@
+name: LCM transactional invite checks (local only)
+on:
+  push:
+    branches: ['dev/02-invite-transaction']
+  pull_request:
+    branches: [main]
+    paths: ['supabase/migrations/**','supabase/tests/**','supabase/candidates/**','supabase/functions/lcm-invite/**','tests/admin-invite*.mjs','.github/workflows/invite-transaction-candidate.yml']
+permissions:
+  contents: read
+jobs:
+  candidate-adapter:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/admin-invite.test.mjs tests/admin-invite-adapter.test.mjs
+  candidate-sql:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v3
+        with:
+          version: '3.5.0'
+      - run: supabase --version
+      - run: supabase db start
+      - run: supabase migration list --local
+      - run: supabase test db
+      - name: Exercise two local PostgreSQL connections
+        env:
+          LCM_LOCAL_CONCURRENCY_TEST: '1'
+        run: python3 supabase/candidates/invite-concurrency.test.py
+      - if: always()
+        run: if command -v supabase >/dev/null 2>&1; then supabase stop --no-backup; fi
