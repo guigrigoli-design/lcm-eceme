@@ -13,7 +13,7 @@ const LCMContent=(()=>{
    const u=new URL(s);
    if(u.username||u.password)return "";
    if(u.protocol!=="https:"&&!(kind==="lattes"&&u.protocol==="http:"&&u.hostname==="lattes.cnpq.br"&&!u.port))return "";
-   if(kind==="lattes"&&(u.hostname!=="lattes.cnpq.br"||u.port||!/^\/[0-9]{16}$/.test(u.pathname)))return "";
+   if(kind==="lattes"&&(u.hostname!=="lattes.cnpq.br"||u.port||!/^\/[0-9]{1,16}$/.test(u.pathname)))return "";
    if(kind==="image"&&(u.hostname!=="images.unsplash.com"||u.port))return "";
    return u.href;
   }catch{return "";}
