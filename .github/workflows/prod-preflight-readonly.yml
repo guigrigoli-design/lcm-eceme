@@ -1,0 +1,23 @@
+name: LCM PROD preflight (read-only, no upload)
+on:
+  push:
+    branches: ['dev/02-prod-preflight']
+permissions:
+  contents: read
+jobs:
+  prod-preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      LCM_WORKER_PROFILE: authenticated
+      LCM_RELEASE_BUILD: explicit-candidate-only
+      LCM_PROD_PUBLISHABLE_KEY: 'sb_publishable_KtPKranDKaJNzkGIDPP8_g_G-V3bjPU'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check public Auth policy and build actual candidate without upload
+        run: npm run worker:build
+      - name: Validate actual candidate without publishing
+        run: npm run worker:dry-run
