@@ -328,6 +328,10 @@ const catalog={
     "en": "Use at least 12 characters.",
     "es": "Utilice al menos 12 caracteres."
   },
+  "Verificar acesso": {
+    "en": "Verify access",
+    "es": "Verificar acceso"
+  },
   "Não foi possível definir a senha.": {
     "en": "Could not set the password.",
     "es": "No se pudo establecer la contraseña."

@@ -134,6 +134,7 @@ async function loadProfiles(){
  finally{if(epoch===profilesEpoch)$("profiles-refresh").disabled=false;}
 }
 $("profiles-refresh").onclick=loadProfiles;
+$("revalidate").onclick=()=>{if(controller.state.phase==="authorized")controller.resolve();};
 $("logout").onclick=()=>controller.logout();
 render(controller.state);
 })();
