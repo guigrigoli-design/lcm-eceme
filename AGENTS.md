@@ -1,5 +1,5 @@
 # AGENTS.md — Protocolo permanente de desenvolvimento LCM/ECEME
-Versão 1.0 — 2026-12-06
+Versão 1.1 — 2026-12-07
 
 ## Princípios obrigatórios
 - Preservar funcionalidades, dados e identidade visual institucional. Evolução incremental; evitar reescritas desnecessárias.
@@ -9,11 +9,13 @@ Versão 1.0 — 2026-12-06
 - Não executar force push nem reescrever o histórico para rollback ordinário. Preferir revert por PR, preservando o histórico; avaliar migrações e dados separadamente.
 - Se testes necessários não puderem ser executados, registrar o bloqueio e manter a alteração fora de produção.
 
-## Referência de arquitetura (auditoria de 2026-12-06)
-- SPA estática: index.html + Alpine.js 3.13.3, Tailwind via CDN, Font Awesome 6.4.2, js/app_core.js e 11 módulos js/modules/view_*.js. Idiomas pt/en/es; cores #1e3a2c e #c5a059.
-- Núcleo: lcmApp(), loadAllModules(), renderCurrentView(), estado global e persistência. Fontes públicas em JSON. Arquivos antigos js/main.js, js/views.js, js/researcher_area.js e researcher_area.js não são importados pelo index atual. Verificar antes de remover.
-- Área do pesquisador: protótipo local, não colaboração multiusuário real. Autenticação no cliente com dados públicos não é segurança real; não adicionar credenciais ou dados sensíveis. Planejar substituição e rotação das credenciais existentes. Não publicar segredos no repositório. Preservar o restante do portal ao corrigir a área autenticada.
-- Domínio configurado: cienciasmilitares.org. Confirmar configuração de publicação antes de qualquer deploy.
+## Referência de arquitetura (atualização de 2026-12-07)
+- SPA estática: index.html + Alpine.js 3.13.3, Tailwind via CDN, Font Awesome 6.4.2, js/app_core.js e 10 módulos js/modules/view_*.js. Idiomas pt/en/es; cores #1e3a2c e #c5a059.
+- Núcleo: lcmApp(), loadAllModules(), renderCurrentView(), estado global e fontes públicas em JSON. A árvore main atual não contém os scripts legados nem data_access.json. Não restaurar esses arquivos nem autenticação local.
+- Área do pesquisador: temporariamente suspensa na produção. O Pacote 02 (PR #3) é referência de desenvolvimento anterior, não código aprovado na main. Compatibilizar seus controles com a base atual antes de integrar; preservar suspensão até homologação e autorização. Não reintroduzir senhas antigas nem importar automaticamente localStorage. Dados compartilhados de projetos constituem pacote separado. Não publicar segredos no repositório.
+- Domínio oficial: cienciasmilitares.org; hospedagem Cloudflare Workers, Worker lcm-eceme-prod, GitHub Pages desativado. Repositório e branch main são a fonte de verdade. Ver docs/cloudflare-deployment.md e docs/supabase-audit.md.
+- Build publica exclusivamente dist/ a partir do manifesto scripts/public-assets.json; revisar qualquer inclusão de arquivo. Testar código e distribuição, dry-run e navegadores. O upload de versão não autoriza promoção. Preview URLs protegidas pelo Cloudflare Access; previews automáticos de branches desativados.
+- Supabase DEV e PROD independentes. Auditar e testar em DEV com identidades sintéticas antes de qualquer mudança em PROD. Reconciliar migrações locais/remotas e preservar as existentes; nunca executar db push indiscriminadamente. RLS e grants explícitos; administrador com MFA AAL2; nenhuma chave de serviço no cliente. Verificar settings Auth/SMTP e política de convites antes do corte.
 - Backup inicial: backup/2026-12-06-baseline, commit 60da326336dbd6a6fb5147e781967803a1fe2b8e (versão original, não certificada como livre de defeitos).
 
 ## Testes e critérios de aceitação
@@ -29,7 +31,7 @@ Versão 1.0 — 2026-12-06
 ## Ordem sugerida (revisável)
 - Infraestrutura de testes e documentação de qualidade.
 - Responsividade e menu mobile, correções visuais isoladas e regressão.
-- Segurança/autenticação, permissões e tratamento seguro de HTML. Tratar a exposição atual de credenciais como prioridade imediata; não depender de mudanças cosméticas para resolver segurança.
+- Segurança/autenticação, permissões e tratamento seguro de HTML. Tratar a exposição histórica de credenciais e sua revogação como prioridade; não depender de mudanças cosméticas para resolver segurança.
 - Persistência compartilhada somente após decisão sobre backend e governança dos dados.
 - Robustez, desempenho, i18n, acessibilidade, busca e indicadores.
 
