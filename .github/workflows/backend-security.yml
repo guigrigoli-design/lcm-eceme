@@ -1,0 +1,32 @@
+name: LCM isolated backend checks
+on:
+  push:
+    branches: ['dev/02-backend-reconciliacao']
+  pull_request:
+    branches: [main]
+    paths: ['supabase/**', 'tests/admin-invite.test.mjs', '.github/workflows/backend-security.yml']
+permissions:
+  contents: read
+jobs:
+  invite-handler:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/admin-invite.test.mjs
+  authorization:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v3
+        with:
+          version: '3.5.0'
+      - run: supabase --version
+      - run: supabase db start
+      - run: supabase test db
+      - if: always()
+        run: if command -v supabase >/dev/null 2>&1; then supabase stop --no-backup; fi
