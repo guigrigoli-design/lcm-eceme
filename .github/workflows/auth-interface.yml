@@ -4,7 +4,7 @@ on:
     branches: ['dev/02-auth-interface']
   pull_request:
     branches: [main]
-    paths: ['auth-dev.*','js/lcm-auth.js','js/auth-dev-page.js','scripts/build-auth-preview.cjs','scripts/serve-auth-preview.py','tests/auth-preview-local.cjs','tests/auth-dev.test.cjs','.github/workflows/auth-interface.yml','package-lock.json']
+    paths: ['auth-dev.*','js/lcm-auth.js','js/auth-dev-page.js','scripts/build-auth-preview.cjs','scripts/serve-auth-preview.py','tests/auth-preview-local.cjs','tests/auth-dev.test.cjs','.github/workflows/auth-interface.yml','package-lock.json','supabase/migrations/**','supabase/functions/lcm-invite/**']
 permissions:
   contents: read
 jobs:

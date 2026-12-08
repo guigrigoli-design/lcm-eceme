@@ -2,11 +2,11 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {createInviteHandler} from "../supabase/functions/lcm-invite/handler.mjs";
 const origin="http://127.0.0.1:4173",valid={email:"Researcher@example.invalid",displayName:"Synthetic researcher",role:"researcher",domainId:1};
-const authorized={id:"admin",role:"administrator",aal:"aal2",accessGranted:true};
+const authorized={id:"admin",sessionId:"synthetic-session",role:"administrator",aal:"aal2",accessGranted:true};
 function fixture({actor=authorized,failInvite=false,failProfile=false,reauthorize,revokedAt=2,throwAt=0,limited=false}={}){
- const calls=[],failures=[];let n=0;
- const h=createInviteHandler({origin,authorize:async()=>{n++;if(n===throwAt)throw Error('auth unavailable');return n===revokedAt&&reauthorize!==undefined?reauthorize:actor;},invite:async email=>{calls.push(["invite",email]);if(failInvite)throw Error("smtp");return {id:"new-user"};},reserve:async()=>limited?null:"attempt-1",markFailed:async(...args)=>{failures.push(args);},createProfile:async(p,by)=>{calls.push(["profile",p,by]);if(failProfile)throw Error("db");}});
- return {calls,failures,raw:req=>h(req),send:(input=valid,{method="POST",token="test",requestOrigin=origin}={})=>h(new Request(origin+"/invite",{method,headers:{origin:requestOrigin,...(token?{authorization:"Bearer "+token}:{}),"content-type":"application/json"},...(method==="POST"?{body:JSON.stringify(input)}:{})}))};
+ const calls=[],failures=[],bindings=[];let n=0;
+ const h=createInviteHandler({origin,authorize:async()=>{n++;if(n===throwAt)throw Error('auth unavailable');return n===revokedAt&&reauthorize!==undefined?reauthorize:actor;},invite:async email=>{calls.push(["invite",email]);if(failInvite)throw Error("smtp");return {id:"new-user"};},reserve:async(actor,session)=>{bindings.push(["reserve",actor,session]);return limited?null:"attempt-1";},markFailed:async(...args)=>{failures.push(args);},createProfile:async(p,by,attempt,session)=>{bindings.push(["complete",by,attempt,session]);calls.push(["profile",p,by]);if(failProfile)throw Error("db");}});
+ return {calls,failures,bindings,raw:req=>h(req),send:(input=valid,{method="POST",token="test",requestOrigin=origin}={})=>h(new Request(origin+"/invite",{method,headers:{origin:requestOrigin,...(token?{authorization:"Bearer "+token}:{}),"content-type":"application/json"},...(method==="POST"?{body:JSON.stringify(input)}:{})}))};
 }
 test("administrator AAL2 can invite researcher",async()=>{const f=fixture(),r=await f.send();assert.equal(r.status,201);assert.deepEqual(f.calls,[["invite","researcher@example.invalid"],["profile",{user_id:"new-user",display_name:"Synthetic researcher",role:"researcher",domain_id:1,active:true},"admin"]]);});
 test("admin can invite coordinator with valid domain",async()=>{const f=fixture();assert.equal((await f.send({...valid,role:"coordinator",domainId:2})).status,201);});
@@ -37,3 +37,9 @@ test("byte limit rejects multibyte JSON even below character limit",async()=>{co
 test("invalid UTF-8 rejected without side effects",async()=>{const f=fixture();const r=await f.raw(rawRequest(new Uint8Array([0xc3,0x28])));assert.equal(r.status,400);assert.equal(f.calls.length,0);});
 test("non-JSON media type rejected",async()=>{const f=fixture();assert.equal((await f.raw(rawRequest(JSON.stringify(valid),{"content-type":"text/plain"}))).status,415);assert.equal(f.calls.length,0);});
 test("valid UTF-8 and content-type with charset accepted",async()=>{const f=fixture();const r=await f.raw(rawRequest(JSON.stringify({...valid,displayName:"Pesquisador João"}),{"content-type":"application/json; charset=utf-8"}));assert.equal(r.status,201);assert.equal(f.calls[1][1].display_name,"Pesquisador João");});
+
+test("missing session identifier denied",async()=>{const f=fixture({actor:{...authorized,sessionId:null}});assert.equal((await f.send()).status,403);assert.equal(f.calls.length,0);});
+test("different session on recheck denied before reservation",async()=>{const f=fixture({reauthorize:{...authorized,sessionId:"another-session"}});assert.equal((await f.send()).status,403);assert.equal(f.bindings.length,0);});
+test("same original session bound to reserve and complete",async()=>{const f=fixture();assert.equal((await f.send()).status,201);assert.deepEqual(f.bindings,[["reserve","admin","synthetic-session"],["complete","admin","attempt-1","synthetic-session"]]);});
+test("session change during delivery fails closed",async()=>{const f=fixture({reauthorize:{...authorized,sessionId:"another-session"},revokedAt:4});assert.equal((await f.send()).status,503);assert.deepEqual(f.failures,[["attempt-1","admin","new-user","reconciliation"]]);});
+test("session identifier in request body rejected",async()=>{const f=fixture();assert.equal((await f.send({...valid,sessionId:"another-session"})).status,400);assert.equal(f.bindings.length,0);});

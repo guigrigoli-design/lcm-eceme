@@ -6,12 +6,42 @@ assert.equal(new URL(url).origin,"http://127.0.0.1:54321");assert.ok(pub&&servic
 const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 const ok=(r,label)=>{if(r.error)throw Error(label+": "+(r.error.code||r.error.status||"rejected"));return r.data;};
 const accounts=[];
-async function make(role,active=true,profile=true){const email=role+"-"+randomUUID()+"@example.invalid",password=randomBytes(24).toString("hex")+"aA!1";const {user}=ok(await admin.auth.admin.createUser({email,password,email_confirm:true,user_metadata:{role:"administrator"}}),"create synthetic");accounts.push(user.id);if(profile)ok(await admin.from("lcm_profiles").insert({user_id:user.id,display_name:"Synthetic "+role,role,domain_id:role==="administrator"?null:1,active}),"insert profile");return {email,password};}
+const fresh=()=>createClient(url,pub,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+const origin="http://127.0.0.1:4173",callback=origin+"/auth-dev.html";
+const mail=process.env.MAILPIT_URL||process.env.INBUCKET_URL||"http://127.0.0.1:54324";
+assert.ok(["127.0.0.1","localhost"].includes(new URL(mail).hostname)&&new URL(mail).protocol==="http:","Local mail sink required");
+async function make(role,active=true,profile=true){const email=role+"-"+randomUUID()+"@example.invalid",password=randomBytes(24).toString("hex")+"aA!1";const {user}=ok(await admin.auth.admin.createUser({email,password,email_confirm:true,user_metadata:{role:"administrator"}}),"create synthetic");accounts.push(user.id);if(profile)ok(await admin.from("lcm_profiles").insert({user_id:user.id,display_name:"Synthetic "+role,role,domain_id:role==="administrator"?null:1,active}),"insert profile");return {email,password,id:user.id};}
 function totp(secret){let n=0,b=0;const bytes=[];for(const c of secret.toUpperCase().replace(/=+$/,"")){const v="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".indexOf(c);assert.ok(v>=0);n=(n<<5)|v;b+=5;if(b>=8){b-=8;bytes.push((n>>>b)&255);}}const counter=Buffer.alloc(8);counter.writeBigUInt64BE(BigInt(Math.floor(Date.now()/30000)));const digest=createHmac("sha1",Buffer.from(bytes)).update(counter).digest(),i=digest[digest.length-1]&15;return String((digest.readUInt32BE(i)&0x7fffffff)%1000000).padStart(6,"0");}
 async function login(page,account){await page.goto("http://127.0.0.1:4173/auth-dev.html");await page.locator("#email").fill(account.email);await page.locator("#password").fill(account.password);await page.locator("#login button[type=submit], #login button:not([type])").click();}
 async function visible(page,id){await page.locator("#"+id).waitFor({state:"visible",timeout:30000});}
+async function mailLink(email,type){
+ for(let i=0;i<30;i++){
+  const list=await fetch(mail+"/api/v1/messages");
+  if(list.ok){
+   const msg=(await list.json()).messages?.find(m=>m.To?.some(t=>t.Address===email));
+   if(msg?.ID){
+    const r=await fetch(mail+"/view/"+encodeURIComponent(msg.ID)+".html");assert.ok(r.ok,"Local message unavailable");
+    const links=[...(await r.text()).matchAll(/href\s*=\s*["']([^"']+)["']/gi)].map(m=>m[1].replace(/&amp;|&#38;/g,"&"));
+    const link=links.find(v=>{try{const u=new URL(v);return u.origin===new URL(url).origin&&u.pathname==="/auth/v1/verify"&&u.searchParams.get("type")===type&&u.searchParams.get("redirect_to")===callback;}catch{return false;}});
+    if(link)return link;
+   }
+  }
+  await new Promise(r=>setTimeout(r,500));
+ }
+ throw Error("Expected local "+type+" mail not found");
+}
+async function completeMail(page,email,type,oldPassword){
+ const link=await mailLink(email,type);await page.goto(link);await visible(page,"setup");
+ assert.equal(await page.locator("#authorized").isVisible(),false);
+ assert.equal(await page.evaluate(()=>location.hash.includes("access_token")),false);
+ const password=randomBytes(24).toString("hex")+"aA!1";
+ await page.locator("#new-password").fill(password);await page.locator("#setup button").click();await visible(page,"login");
+ if(oldPassword){const old=await fresh().auth.signInWithPassword({email,password:oldPassword});assert.equal(old.error?.code,"invalid_credentials");}
+ await login(page,{email,password});await visible(page,"authorized");await page.locator("#logout").click();await visible(page,"login");
+ console.log("PASS real local "+type+" mail link, password setup and authorized login");
+}
 async function main(){
- const researcher=await make("researcher"),administrator=await make("administrator"),disabled=await make("researcher",false),unapproved=await make("researcher",true,false);
+ const researcher=await make("researcher"),administrator=await make("administrator"),disabled=await make("researcher",false),unapproved=await make("researcher",true,false),coordinator=await make("coordinator");
  for(const [name,engine,viewport] of [["chromium-desktop",chromium,{width:1280,height:900}],["webkit-mobile",webkit,{width:390,height:844}]]){
   const browser=await engine.launch();
   try{
@@ -26,7 +56,38 @@ async function main(){
    for(const [label,account] of [["inactive",disabled],["unapproved",unapproved]]){stage=label;await login(page,account);await page.locator("#status").filter({hasText:"Acesso não autorizado"}).waitFor({timeout:30000});assert.equal(await page.locator("#authorized").isVisible(),false);console.log("PASS "+name+" "+label+" denied");}
    if(name==="chromium-desktop"){
     stage="administrator TOTP";await login(page,administrator);await visible(page,"enroll");await page.locator("#start-mfa").click();await visible(page,"challenge");const secret=(await page.locator("#secret").textContent()).split(": ").at(-1);
-    await page.locator("#code").fill(totp(secret));await page.locator("#challenge button").click();await visible(page,"authorized");await visible(page,"admin-profiles");assert.equal(await page.locator("#admin-invite").isVisible(),false);await page.locator("#profiles-refresh").click();await page.locator("#profiles-list li").first().waitFor({timeout:30000});await page.locator("#logout").click();await visible(page,"login");console.log("PASS "+name+" administrator real TOTP, profiles and logout; invites disabled");
+    await page.locator("#code").fill(totp(secret));await page.locator("#challenge button").click();await visible(page,"authorized");await visible(page,"admin-profiles");assert.equal(await page.locator("#admin-invite").isVisible(),false);await page.locator("#profiles-refresh").click();await page.locator("#profiles-list li").first().waitFor({timeout:30000});
+    stage="profile mutation and stale session";
+    const stale=fresh();ok(await stale.auth.signInWithPassword({email:coordinator.email,password:coordinator.password}),"coordinator login");
+    const row=page.locator("#profiles-list li").filter({hasText:"Synthetic coordinator"});await row.waitFor({state:"visible"});
+    page.on("dialog",d=>d.accept());
+    await row.getByRole("button",{name:"Desativar acesso",exact:true}).click();
+    await row.getByRole("button",{name:"Reativar acesso",exact:true}).waitFor({timeout:30000});
+    assert.equal(ok(await stale.rpc("lcm_access_context"),"disabled coordinator").length,0);
+    await row.getByRole("button",{name:"Reativar acesso",exact:true}).click();
+    await row.getByRole("button",{name:"Desativar acesso",exact:true}).waitFor({timeout:30000});
+    assert.equal(ok(await stale.rpc("lcm_access_context"),"reactivated stale coordinator").length,0);
+    const cNew=fresh();ok(await cNew.auth.signInWithPassword({email:coordinator.email,password:coordinator.password}),"new coordinator login");assert.equal(ok(await cNew.rpc("lcm_access_context"),"new coordinator context").length,1);await cNew.auth.signOut();
+    console.log("PASS profile disable/reactivate through UI, stale session denied and new login allowed");
+    stage="real server invitation";
+    const adminSession=fresh();ok(await adminSession.auth.signInWithPassword({email:administrator.email,password:administrator.password}),"admin login");
+    const factors=ok(await adminSession.auth.mfa.listFactors(),"admin factor list");const factor=factors.totp.find(f=>f.status==="verified");assert.ok(factor);
+    ok(await adminSession.auth.mfa.challengeAndVerify({factorId:factor.id,code:totp(secret)}),"admin challenge");
+    const {session}=ok(await adminSession.auth.getSession(),"admin session");
+    const {createInviteHandler}=await import("../supabase/functions/lcm-invite/handler.mjs");
+    const {createInviteAdapters}=await import("../supabase/functions/lcm-invite/adapter.mjs");
+    const handler=createInviteHandler({origin,...createInviteAdapters({createClient,url,publicKey:pub,serviceKey:service,origin})});
+    const invitedEmail="invite-"+randomUUID()+"@example.invalid";
+    const res=await handler(new Request(origin+"/invite",{method:"POST",headers:{origin,authorization:"Bearer "+session.access_token,"content-type":"application/json"},body:JSON.stringify({email:invitedEmail,displayName:"Synthetic invited",role:"researcher",domainId:1})}));
+    assert.equal(res.status,201,"Local invitation through transactional adapter v2");
+    assert.equal((await res.json()).code,"invitation_created");
+    const {data:rows}=await admin.from("lcm_invite_attempts").select("status,actor_session_id").eq("actor_id",administrator.id).eq("status","completed");
+    assert.ok(rows?.some(r=>r.actor_session_id),"Invitation bound to verified session");
+    await adminSession.auth.signOut();await page.locator("#logout").click();await visible(page,"login");
+    stage="invite mail link";await completeMail(page,invitedEmail,"invite");
+    stage="recovery mail link";
+    const recovery=await make("researcher");await page.locator("#email").fill(recovery.email);await page.locator("#recover").click();await page.locator("#status").filter({hasText:"Se o endereço estiver autorizado"}).waitFor({timeout:30000});await completeMail(page,recovery.email,"recovery",recovery.password);
+    console.log("PASS "+name+" administrator real TOTP, profiles and logout; UI invites disabled");
    }
    await page.close();
    }catch{console.error("UI_DIAGNOSTIC "+name+" stage="+stage);throw Error("Browser stage failed");}
