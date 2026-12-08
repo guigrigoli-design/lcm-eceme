@@ -16,6 +16,9 @@ jobs:
         with:
           node-version: '22'
       - run: npm test
+      - run: npm run build
+      - run: npm run test:dist
+      - run: npm run deploy:dry-run
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

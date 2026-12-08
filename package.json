@@ -3,7 +3,11 @@
   "private": true,
   "scripts": {
     "test": "node --test tests/core-checks.cjs",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "build": "node scripts/build-static.cjs",
+    "test:dist": "node scripts/test-dist.cjs",
+    "deploy:dry-run": "npx --yes wrangler@4.171.1 deploy --dry-run",
+    "deploy:version": "npx --yes wrangler@4.171.1 versions upload"
   },
   "devDependencies": {
     "@playwright/test": "1.58.2"
