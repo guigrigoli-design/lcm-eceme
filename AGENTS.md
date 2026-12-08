@@ -1,5 +1,5 @@
 # AGENTS.md — Protocolo permanente de desenvolvimento LCM/ECEME
-Versão 1.1 — 2026-12-07
+Versão 1.2 — 2026-12-08
 
 ## Princípios obrigatórios
 - Preservar funcionalidades, dados e identidade visual institucional. Evolução incremental; evitar reescritas desnecessárias.
@@ -9,12 +9,12 @@ Versão 1.1 — 2026-12-07
 - Não executar force push nem reescrever o histórico para rollback ordinário. Preferir revert por PR, preservando o histórico; avaliar migrações e dados separadamente.
 - Se testes necessários não puderem ser executados, registrar o bloqueio e manter a alteração fora de produção.
 
-## Referência de arquitetura (atualização de 2026-12-07)
+## Referência de arquitetura (atualização de 2026-12-08)
 - SPA estática: index.html + Alpine.js 3.13.3, Tailwind via CDN, Font Awesome 6.4.2, js/app_core.js e 10 módulos js/modules/view_*.js. Idiomas pt/en/es; cores #1e3a2c e #c5a059.
 - Núcleo: lcmApp(), loadAllModules(), renderCurrentView(), estado global e fontes públicas em JSON. A árvore main atual não contém os scripts legados nem data_access.json. Não restaurar esses arquivos nem autenticação local.
-- Área do pesquisador: temporariamente suspensa na produção. O Pacote 02 (PR #3) é referência de desenvolvimento anterior, não código aprovado na main. Compatibilizar seus controles com a base atual antes de integrar; preservar suspensão até homologação e autorização. Não reintroduzir senhas antigas nem importar automaticamente localStorage. Dados compartilhados de projetos constituem pacote separado. Não publicar segredos no repositório.
+- Área do Pesquisador: publicada e homologada em 08/12/2026, PR #13, main a1e5d618, Worker 92aa2923. A autenticação usa Supabase PROD, MFA AAL2 obrigatório para administrador e permissões verificadas no servidor. Convites mantidos bloqueados no frontend e na Edge Function. Não reintroduzir senhas antigas nem importar automaticamente localStorage. Dados compartilhados de projetos constituem pacote separado. Ver docs/pacote-02-encerramento.md. Não publicar segredos no repositório.
 - Domínio oficial: cienciasmilitares.org; hospedagem Cloudflare Workers, Worker lcm-eceme-prod, GitHub Pages desativado. Repositório e branch main são a fonte de verdade. Ver docs/cloudflare-deployment.md e docs/supabase-audit.md.
-- Build publica exclusivamente dist/ a partir do manifesto scripts/public-assets.json; revisar qualquer inclusão de arquivo. Testar código e distribuição, dry-run e navegadores. O upload de versão não autoriza promoção. Preview URLs protegidas pelo Cloudflare Access; previews automáticos de branches desativados.
+- Pipeline: `npm run worker:build` e `npm run worker:upload`. Modo public padrão gera dist/ pelo manifesto; perfil authenticated explicitamente configurado em Workers Builds gera dist-auth-release/ com Auth PROD e convites fechados. Revisar inclusões de arquivos, testar código e distribuição, dry-run e navegadores. Upload cria versão sem promoção. Preview URLs protegidas pelo Cloudflare Access; previews automáticos de branches desativados.
 - Supabase DEV e PROD independentes. Auditar e testar em DEV com identidades sintéticas antes de qualquer mudança em PROD. Reconciliar migrações locais/remotas e preservar as existentes; nunca executar db push indiscriminadamente. RLS e grants explícitos; administrador com MFA AAL2; nenhuma chave de serviço no cliente. Verificar settings Auth/SMTP e política de convites antes do corte.
 - Backup inicial: backup/2026-12-06-baseline, commit 60da326336dbd6a6fb5147e781967803a1fe2b8e (versão original, não certificada como livre de defeitos).
 
@@ -37,3 +37,6 @@ Versão 1.1 — 2026-12-07
 
 ## Registro de cada pacote
 SHA base | branch backup | branch dev | escopo | arquivos | testes executados e evidências | resultados | riscos/pendências | PR | aprovação | deploy | rollback.
+
+## Pacote 03 — conteúdo institucional
+Planejamento em docs/pacote-03-plano.md. GitHub permanece fonte canônica do conteúdo público até decisão expressa diferente. Separar perfis Auth dos cadastros públicos. Não promover edição livre de HTML ou URLs sem tratamento seguro dos renderizadores, validação dos dados e testes de autorização. Rascunhos e alterações futuras devem preservar revisão humana e promoção controlada. Não incluir dados de projetos na distribuição.
