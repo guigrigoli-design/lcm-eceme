@@ -1,0 +1,8 @@
+{
+  "name": "lcm-eceme-prod",
+  "compatibility_date": "2026-12-07",
+  "assets": {
+    "directory": "./dist-auth-preview",
+    "not_found_handling": "none"
+  }
+}
