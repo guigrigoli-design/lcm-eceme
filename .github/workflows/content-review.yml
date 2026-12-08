@@ -1,0 +1,21 @@
+name: LCM isolated content review gate
+on:
+  push:
+    branches: ['dev/03c-review-gate']
+  pull_request:
+    branches: [main]
+    paths: ['tools/content-review/**','tests/content-review.test.cjs','js/content-safety.js','data_news.json','data_events.json','scripts/public-assets.json','.github/workflows/content-review.yml']
+permissions:
+  contents: read
+jobs:
+  review-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/content-review.test.cjs
+      - run: npm run build
+      - run: npm run test:dist
