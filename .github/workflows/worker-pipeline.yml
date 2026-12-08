@@ -1,0 +1,27 @@
+name: LCM guarded Worker pipeline (no upload)
+on:
+  push:
+    branches: ['dev/02-release-candidate']
+  pull_request:
+    branches: [main]
+    paths: ['scripts/worker-pipeline.cjs','tests/worker-pipeline.test.cjs','package.json','scripts/build-auth-preview.cjs','scripts/test-auth-preview-dist.cjs','.github/workflows/worker-pipeline.yml']
+permissions:
+  contents: read
+jobs:
+  worker-pipeline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/worker-pipeline.test.cjs
+      - run: npm run worker:build
+      - run: npm run worker:dry-run
+      - name: Refuse synthetic authenticated release
+        shell: bash
+        run: |
+          if LCM_WORKER_PROFILE=authenticated LCM_RELEASE_BUILD=explicit-candidate-only LCM_PROD_PUBLISHABLE_KEY=sb_publishable_SYNTHETIC_TEST_ONLY npm run worker:build; then
+            echo "Unexpected successful release"; exit 1
+          fi

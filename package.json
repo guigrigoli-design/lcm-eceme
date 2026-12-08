@@ -9,7 +9,10 @@
     "deploy:dry-run": "npx --yes wrangler@4.171.1 deploy --dry-run",
     "deploy:version": "npx --yes wrangler@4.171.1 versions upload",
     "build:auth-preview": "node scripts/build-auth-preview.cjs",
-    "test:auth-preview": "node --test tests/auth-dev.test.cjs"
+    "test:auth-preview": "node --test tests/auth-dev.test.cjs",
+    "worker:build": "node scripts/worker-pipeline.cjs build",
+    "worker:dry-run": "node scripts/worker-pipeline.cjs dry-run",
+    "worker:upload": "node scripts/worker-pipeline.cjs upload"
   },
   "devDependencies": {
     "@playwright/test": "1.58.2",
