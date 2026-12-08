@@ -11,7 +11,7 @@ export function createInviteHandler({origin,authorize,invite,createProfile,reser
   if(!/^Bearer [^\s]+$/i.test(bearer))return respond(401,"unauthenticated");
   let actor;
   try{actor=await authorize(bearer.slice(7));}catch{return respond(503,"authorization_unavailable");}
-  if(!actor?.id||actor.role!=="administrator"||actor.accessGranted!==true||actor.aal!=="aal2")return respond(403,"administrator_mfa_required");
+  if(!actor?.id||!actor.sessionId||actor.role!=="administrator"||actor.accessGranted!==true||actor.aal!=="aal2")return respond(403,"administrator_mfa_required");
   // Limit bytes while consuming the stream, not after buffering an unbounded body.
   const maxBytes=4096;
   const contentType=(req.headers.get("content-type")||"").split(";")[0].trim().toLowerCase();
@@ -50,15 +50,15 @@ export function createInviteHandler({origin,authorize,invite,createProfile,reser
   // Recheck before side effects. No browser-supplied actor, redirect, active flag or privilege.
   try{
    const current=await authorize(bearer.slice(7));
-   if(!current||current.id!==actor.id||current.role!=="administrator"||current.aal!=="aal2"||current.accessGranted!==true)return respond(403,"administrator_mfa_required");
+   if(!current||current.id!==actor.id||current.sessionId!==actor.sessionId||current.role!=="administrator"||current.aal!=="aal2"||current.accessGranted!==true)return respond(403,"administrator_mfa_required");
   }catch{return respond(503,"authorization_unavailable");}
-  let attempt;try{attempt=await reserve(actor.id);}catch{return respond(503,"authorization_unavailable");}
+  let attempt;try{attempt=await reserve(actor.id,actor.sessionId);}catch{return respond(503,"authorization_unavailable");}
   if(!attempt)return respond(429,"invite_rate_limited");
   const fail=async(subject,status)=>{try{await markFailed(attempt,actor.id,subject,status);}catch{/* reservation stays visible for reconciliation */}};
   // Recheck after the database reservation and before the external Auth side effect.
   const stillAuthorized=async()=>{
    const current=await authorize(bearer.slice(7));
-   return current?.id===actor.id&&current.role==="administrator"&&current.aal==="aal2"&&current.accessGranted===true;
+   return current?.id===actor.id&&current.sessionId===actor.sessionId&&current.role==="administrator"&&current.aal==="aal2"&&current.accessGranted===true;
   };
   try{if(!await stillAuthorized()){await fail(null,"failed");return respond(403,"administrator_mfa_required");}}
   catch{await fail(null,"failed");return respond(503,"authorization_unavailable");}
@@ -70,7 +70,7 @@ export function createInviteHandler({origin,authorize,invite,createProfile,reser
   catch{await fail(invited.id,"reconciliation");return respond(503,"invitation_requires_reconciliation");}
   // Insert only. Never upsert, grant administrator, or delete existing users on failure.
   // If profile insertion fails, invited identity has no approved profile and access remains denied.
-  try{await createProfile({user_id:invited.id,display_name:displayName,role,domain_id:domainId,active:true},actor.id,attempt);}
+  try{await createProfile({user_id:invited.id,display_name:displayName,role,domain_id:domainId,active:true},actor.id,attempt,actor.sessionId);}
   catch{await fail(invited.id,"reconciliation");return respond(503,"invitation_requires_reconciliation");}
   return respond(201,"invitation_created");
  };
