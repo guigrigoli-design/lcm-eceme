@@ -9,3 +9,5 @@ Primeira execução do protótipo: erro de sintaxe do adaptador por diretiva str
 
 ## Revisão após integração de 03A
 Main 2991a410 inclui PRs #14 e #15 autorizadas; PR #16 reconciliada com main, sem promoção. Teste de interface da revisão 97492bfe passou pelas operações funcionais até a última asserção de largura; ambas execuções falharam por overflow horizontal. Ajustados mínimos intrínsecos de grid/select e quebra de textos, preservando verificação de largura e incluindo diagnóstico de elementos. Nova CI necessária. Não declarar homologação antes de aprovação.
+
+Revisão 006e2d4d: Chromium 1280px aprovado em ambas as execuções; WebKit 390px com largura de documento 411px (nenhuma caixa externa ultrapassou viewport). Ajuste específico de quebra do SHA, controles nativos e botões móveis, diagnóstico de overflow interno ampliado; sem ocultar overflow do documento ou relaxar asserção. Nova CI necessária.

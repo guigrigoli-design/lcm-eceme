@@ -32,7 +32,7 @@ test("local editor browser flow and restricted server",async()=>{
     const eventChange=JSON.parse(await fs.readFile(await eventDownload.path(),"utf8"));assert.equal(eventChange.path,"data_events.json");assert.equal(JSON.parse(eventChange.content)[0].id,events[0].id);
     await L("reset").click();assert.equal(await L("title-pt").inputValue(),events[0].title.pt);assert.equal(await L("export").isDisabled(),true);
     await L("bucket").selectOption("news");assert.equal(await L("export").isDisabled(),false);await L("reset").click();assert.equal(await L("export").isDisabled(),true);
-    const layout=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll("body *")].filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,10).map(e=>e.tagName+"#"+e.id)}));assert.ok(layout.scroll<=layout.width+1,JSON.stringify(layout));assert.deepEqual(errors,[]);
+    const layout=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll("body *")].filter(e=>e.getBoundingClientRect().right>innerWidth+1||e.scrollWidth>e.clientWidth+1).slice(0,20).map(e=>({el:e.tagName+"#"+e.id,client:e.clientWidth,scroll:e.scrollWidth,right:Math.round(e.getBoundingClientRect().right)}))}));assert.ok(layout.scroll<=layout.width+1,JSON.stringify(layout));assert.deepEqual(errors,[]);
     console.log("PASS local editor "+width+"px: safe preview, invalid input, download, stable event ID, reset");
    }finally{await browser.close();}
   }
