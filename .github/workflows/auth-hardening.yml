@@ -1,0 +1,56 @@
+name: LCM invite hardening and public Auth audit
+on:
+  push:
+    branches: ['dev/02-auth-hardening']
+  pull_request:
+    branches: ['dev/02-backend-reconciliacao']
+    paths: ['supabase/functions/lcm-invite/**','tests/admin-invite.test.mjs','.github/workflows/auth-hardening.yml']
+permissions:
+  contents: read
+jobs:
+  invite-handler:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/admin-invite.test.mjs
+  public-auth-settings:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 3c82275a0f9a29b82fe62b9dfc1991b8907afbe9
+          path: readonly-auth-reference
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: GET public settings from both projects (no writes)
+        shell: bash
+        run: |
+          node <<'JS'
+          const fs=require('node:fs');
+          const cases=[
+           ['DEV','myfgimscxvczmkhxunij','readonly-auth-reference/js/auth-dev-config.js'],
+           ['PROD','fskzxgkvblyltxkkjmqs','readonly-auth-reference/.github/workflows/auth-settings-prod.yml']
+          ];
+          (async()=>{
+           for(const [env,ref,path] of cases){
+            const src=fs.readFileSync(path,'utf8');
+            const keys=[...new Set(src.match(/sb_publishable_[A-Za-z0-9_-]+/g)||[])];
+            if(keys.length!==1||!src.includes('https://'+ref+'.supabase.co'))throw Error(env+' reference mismatch');
+            const r=await fetch('https://'+ref+'.supabase.co/auth/v1/settings',{headers:{apikey:keys[0]},redirect:'error',signal:AbortSignal.timeout(15000)});
+            if(!r.ok)throw Error(env+' settings HTTP '+r.status);
+            const d=await r.json(), out={};
+            for(const k of ['disable_signup','mailer_autoconfirm','anonymous_users','mfa_enabled','mfa_totp_enroll_enabled','mfa_totp_verify_enabled','mfa_phone_enroll_enabled','mfa_phone_verify_enabled'])out[k]=typeof d[k]==='boolean'?d[k]:null;
+            out.email_provider=typeof d.external?.email==='boolean'?d.external.email:null;
+            out.anonymous_provider=typeof d.external?.anonymous_users==='boolean'?d.external.anonymous_users:null;
+            console.log(env+'_AUTH_SETTINGS '+JSON.stringify(out));
+            if(out.disable_signup!==true||out.mailer_autoconfirm!==false||out.email_provider!==true||!(out.anonymous_users===false||out.anonymous_provider===false))process.exitCode=1;
+           }
+          })().catch(e=>{console.error('Read-only Auth audit failed: '+e.message);process.exitCode=1});
+          JS
