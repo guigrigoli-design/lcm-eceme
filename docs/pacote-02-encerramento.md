@@ -1,0 +1,19 @@
+# Encerramento do Pacote 02 — autenticação e segurança
+Data: 08/12/2026. Base oficial a1e5d618b290afd7f17442205b3daa987da31d01; PR #13 integrada. A publicação foi autorizada expressamente e executada pelo operador. Esta revisão é documental e não promove versões.
+
+## Resultado
+- Worker ativo conforme confirmação de implantação: 92aa2923-af33-4b84-9a2c-0386ceb4fd5b a 100%. Ponto de retorno 72b4f6e3-3c9d-4aca-8a19-940764b91851 (portal sem autenticação). Não reverter banco ou restaurar autenticação antiga.
+- 15/15 checks da PR #13; build hospedado 34+31+31 testes sem falhas; 87 ativos allowlisted no candidato, política Auth real verificada; nenhum upload automático promove tráfego.
+- DEV: autenticação, MFA, autorização, recuperação, convites e revogação de sessões homologados. PROD: cinco migrações, três tabelas RLS, anon sem acesso direto, authenticated sem escrita direta, RPCs de convite exclusivas do servidor. Edge v6 JWT obrigatório, gate fechado. Único admin ativo e TOTP verificado.
+- Evidência do operador: invalidação das credenciais antigas, ausência de Deploy Hooks, desativação de falling-pond-b10c, HEAD 404, preview protegido por Access (302). URLs PROD restritas ao domínio oficial. SMTP Brevo configurado.
+- Smoke PROD: 7/7 HTTP, raiz e rotas Auth 200, quatro arquivos internos 404; CSP restritiva na página Auth, no-store, DENY, nosniff, no-referrer e noindex. Captura administrativa e consulta a sessão AAL2 confirmam MFA. Operador confirmou listagem de perfis, interface inglês/espanhol, recebimento de e-mail de recuperação, definição de nova senha do pesquisador de teste e recusa de autorização de perfil inativo.
+- Auditoria final em 08/12: 2 usuários, 2 perfis, 1 admin ativo com TOTP, 0 demais perfis ativos, 3 registros de auditoria, 5 migrações, zero reserved/reconciliation. Solicitação de recuperação da conta de teste registrada 23:20:06 UTC; último login e atualização do registro 23:20:20 UTC. Registros corroboram o teste, mas a entrega de e-mail, alteração de senha e recusa na interface são evidências confirmadas pelo operador; não registrar credenciais.
+- Edge PROD v6 hash 2846fbfe6696cd894f479a8d9962f83220d111d4d454c4710590de1e98e1daa3; JWT=true e gate fechado verificados. Main inalterada durante auditoria.
+
+## Riscos residuais e limites
+Proteção automática contra senhas vazadas indisponível na modalidade gratuita adotada. Envio de e-mail externo não é atomicamente reversível, razão adicional para manter convites fechados até decisão separada. Há diferenças de identificadores temporais das migrações local/DEV/PROD, embora equivalência de statements e funções tenha sido verificada; não executar db push indiscriminadamente. Verificação de registros não substitui backup integral. Histórico Git antigo deve continuar tratado como sensível apesar da invalidação confirmada. Aviso de dependência node-domexception registrado para manutenção. Página pública ainda depende de CDNs e renderização HTML interpolada; não confundir CSP Auth com CSP global. Homologação não constitui pentest integral.
+
+## Evidências
+[PR #13](https://github.com/guigrigoli-design/lcm-eceme/pull/13); [auditoria pré-publicação](https://github.com/guigrigoli-design/lcm-eceme/pull/13#issuecomment-7515805328); [verificações externas](https://github.com/guigrigoli-design/lcm-eceme/pull/13#issuecomment-7518966312); [promoção](https://github.com/guigrigoli-design/lcm-eceme/pull/13#issuecomment-7528423171); [smoke](https://github.com/guigrigoli-design/lcm-eceme/pull/13#issuecomment-7528555797). Confirmação final do operador e consulta de banco registradas nos comentários subsequentes.
+
+**Pacote 02 encerrado funcionalmente, com riscos residuais registrados.** Convites, reativação de pesquisadores e projetos compartilhados não autorizados por este encerramento. A revisão documental segue PR separada, sem merge automático.
