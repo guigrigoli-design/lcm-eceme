@@ -12,7 +12,37 @@ export function createInviteHandler({origin,authorize,invite,createProfile,reser
   let actor;
   try{actor=await authorize(bearer.slice(7));}catch{return respond(503,"authorization_unavailable");}
   if(!actor?.id||actor.role!=="administrator"||actor.accessGranted!==true||actor.aal!=="aal2")return respond(403,"administrator_mfa_required");
-  let input;try{const raw=await req.text();if(raw.length>4096)return respond(413,"request_too_large");input=JSON.parse(raw);}catch{return respond(400,"invalid_request");}
+  // Limit bytes while consuming the stream, not after buffering an unbounded body.
+  const maxBytes=4096;
+  const contentType=(req.headers.get("content-type")||"").split(";")[0].trim().toLowerCase();
+  if(contentType!=="application/json")return respond(415,"unsupported_media_type");
+  const length=req.headers.get("content-length");
+  if(length!==null){
+   if(!/^\d+$/.test(length))return respond(400,"invalid_request");
+   if(Number(length)>maxBytes)return respond(413,"request_too_large");
+  }
+  if(!req.body)return respond(400,"invalid_request");
+  let input;
+  const reader=req.body.getReader(),decoder=new TextDecoder("utf-8",{fatal:true});
+  try{
+   let bytes=0,raw="";
+   for(;;){
+    const {done,value}=await reader.read();
+    if(done)break;
+    bytes+=value.byteLength;
+    if(bytes>maxBytes){
+     // Do not wait for the sender to finish transmitting an oversized payload.
+     void reader.cancel().catch(()=>{});
+     return respond(413,"request_too_large");
+    }
+    raw+=decoder.decode(value,{stream:true});
+   }
+   raw+=decoder.decode();
+   input=JSON.parse(raw);
+  }catch{
+   void reader.cancel().catch(()=>{});
+   return respond(400,"invalid_request");
+  }finally{reader.releaseLock();}
   if(!input||typeof input!=="object"||Array.isArray(input)||Object.keys(input).some(k=>!["email","displayName","role","domainId"].includes(k)))return respond(400,"invalid_request");
   const email=typeof input.email==="string"?input.email.trim().toLowerCase():"",displayName=typeof input.displayName==="string"?input.displayName.trim():"";
   const role=input.role,domainId=input.domainId;
