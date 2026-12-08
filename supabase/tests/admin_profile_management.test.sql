@@ -1,0 +1,16 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+set local search_path=public,extensions;
+select plan(7);
+select ok(not has_function_privilege('anon','public.lcm_set_profile_active(uuid,boolean)','EXECUTE'),'anonymous cannot call status mutation');
+select ok(not has_function_privilege('anon','public.lcm_admin_session_valid()','EXECUTE'),'anonymous cannot call session check');
+select ok(not has_table_privilege('authenticated','public.lcm_profiles','UPDATE'),'no direct update privilege');
+select ok(not has_function_privilege('anon','lcm_private.set_profile_active(uuid,boolean)','EXECUTE'),'anonymous cannot call private mutation');
+set local role authenticated;
+set local request.jwt.claims='{"sub":"10000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2","session_id":"10000000-0000-4000-8000-000000000099"}';
+select is(public.lcm_admin_session_valid(),false,'unapproved JWT cannot manage profiles');
+select throws_ok('select public.lcm_set_profile_active(''10000000-0000-4000-8000-000000000001''::uuid,false)','42501','administrator session required','unauthorized mutation rejected');
+select is((select count(*) from public.lcm_profiles),0::bigint,'no profile exposure');
+reset role;
+select * from finish();
+rollback;
