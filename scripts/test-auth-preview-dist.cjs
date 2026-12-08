@@ -1,0 +1,17 @@
+const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict");
+const root=path.resolve(__dirname,".."),dist=path.join(root,"dist"),preview=path.join(root,"dist-auth-preview");
+const manifest=require("./public-assets.json").sort();
+const read=(d,f)=>fs.readFileSync(path.join(d,f));
+const walk=(dir,prefix="")=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>{const p=prefix+e.name;assert.ok(!e.isSymbolicLink(),"Symlink rejected");return e.isDirectory()?walk(path.join(dir,e.name),p+"/"):[p]});
+assert.deepEqual(walk(dist).sort(),manifest,"Production asset allowlist unchanged");
+for(const f of manifest)if(f!=="js/app_core.js")assert.deepEqual(read(preview,f),read(dist,f),"Unexpected changed public asset "+f);
+const extras=walk(preview).filter(f=>!manifest.includes(f));
+const required=["auth-dev.html","auth-dev.css","js/auth-dev-config.js","js/auth-dev-page.js","js/lcm-auth.js","vendor/supabase.js","_headers"];
+for(const f of required)assert.ok(extras.includes(f),"Missing "+f);
+for(const f of extras)assert.ok(required.includes(f)||/^vendor\/licenses\/supabase-(?:LICENSE|LICENCE|NOTICE|COPYING)(?:\.[A-Za-z0-9_-]+)?$/i.test(f),"Unexpected preview asset "+f);
+const config=read(preview,"js/auth-dev-config.js").toString("utf8");
+assert.ok(config.includes("https://myfgimscxvczmkhxunij.supabase.co")&&config.includes('"environment":"development"')&&config.includes('"publishableKey":"sb_publishable_'));
+assert.ok(!config.includes("fskzxgkvblyltxkkjmqs")&&!config.includes("sb_secret_"));
+const headers=read(preview,"_headers").toString();assert.ok(headers.includes("noindex")&&headers.includes("no-store")&&headers.includes("script-src 'self'")&&headers.includes("https://myfgimscxvczmkhxunij.supabase.co"));
+assert.ok(read(preview,"js/auth-dev-page.js").toString().includes('show("admin-invite",false)'));
+console.log("PASS isolated DEV preview: "+manifest.length+" public assets + "+extras.length+" allowlisted preview assets");

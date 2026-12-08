@@ -1,0 +1,37 @@
+name: LCM DEV preview package (no deployment)
+on:
+  push:
+    branches: ['dev/02-dev-preview']
+  pull_request:
+    branches: [main]
+    paths: ['wrangler.auth-preview.jsonc','scripts/test-auth-preview-dist.cjs','.github/workflows/dev-preview-package.yml','scripts/build-auth-preview.cjs','auth-dev.*','js/lcm-auth.js','js/auth-dev-page.js','package-lock.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build DEV-only package (public key, no administrative credentials)
+        env:
+          LCM_PREVIEW_MODE: development
+          LCM_PREVIEW_URL: https://myfgimscxvczmkhxunij.supabase.co
+          LCM_PREVIEW_PUBLIC_KEY: 'sb_publishable_9n0nT4sPNAfDyC9gPGBymg_HI670fCv'
+        run: npm run build:auth-preview
+      - run: node scripts/test-auth-preview-dist.cjs
+      - name: Validate Wrangler config without publishing
+        run: npx --yes wrangler@4.171.1 deploy --dry-run --config wrangler.auth-preview.jsonc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LCM-DEV-AUTH-PREVIEW-DO-NOT-PROMOTE
+          path: |
+            dist-auth-preview/
+            wrangler.auth-preview.jsonc
+          retention-days: 7
+          if-no-files-found: error
