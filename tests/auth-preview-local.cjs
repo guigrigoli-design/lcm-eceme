@@ -51,12 +51,17 @@ async function main(){
    try{
    const response=await page.goto("http://127.0.0.1:4173/auth-dev.html");
    assert.ok(response.headers()["content-security-policy"].includes("script-src 'self'"));
+   stage="language selection";
+   await page.locator("#auth-language").selectOption("en");assert.equal(await page.locator("#heading").textContent(),"Institutional access");assert.equal(await page.locator("#recover").textContent(),"Forgot my password");
+   await page.locator("#auth-language").selectOption("es");assert.equal(await page.locator("#heading").textContent(),"Acceso institucional");assert.equal(await page.locator("#recover").textContent(),"Olvidé mi contraseña");
+   await page.locator("#auth-language").selectOption("pt");assert.equal(await page.locator("#heading").textContent(),"Acesso institucional");
+   console.log("PASS "+name+" Portuguese, English and Spanish controls");
    stage="researcher";await login(page,researcher);await visible(page,"authorized");assert.equal(await page.locator("#admin-profiles").isVisible(),false);assert.equal(await page.locator("#admin-invite").isVisible(),false);assert.equal(await page.evaluate(()=>localStorage.length),0);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await page.locator("#logout").click();await visible(page,"login");
    console.log("PASS "+name+" researcher login, role isolation, no browser persistence, logout and width");
    for(const [label,account] of [["inactive",disabled],["unapproved",unapproved]]){stage=label;await login(page,account);await page.locator("#status").filter({hasText:"Acesso não autorizado"}).waitFor({timeout:30000});assert.equal(await page.locator("#authorized").isVisible(),false);console.log("PASS "+name+" "+label+" denied");}
    if(name==="chromium-desktop"){
     stage="administrator TOTP";await login(page,administrator);await visible(page,"enroll");await page.locator("#start-mfa").click();await visible(page,"challenge");const secret=(await page.locator("#secret").textContent()).split(": ").at(-1);
-    await page.locator("#code").fill(totp(secret));await page.locator("#challenge button").click();await visible(page,"authorized");await visible(page,"admin-profiles");await visible(page,"admin-invite");await page.locator("#profiles-refresh").click();await page.locator("#profiles-list li").first().waitFor({timeout:30000});
+    await page.locator("#code").fill(totp(secret));await page.locator("#challenge button").click();await visible(page,"authorized");await visible(page,"admin-profiles");await visible(page,"admin-invite");assert.equal(await page.locator("#optional-mfa").isVisible(),false);await page.locator("#profiles-refresh").click();await page.locator("#profiles-list li").first().waitFor({timeout:30000});
     stage="profile mutation and stale session";
     const stale=fresh();ok(await stale.auth.signInWithPassword({email:coordinator.email,password:coordinator.password}),"coordinator login");
     const row=page.locator("#profiles-list li").filter({hasText:"Synthetic coordinator"});await row.waitFor({state:"visible"});
@@ -93,7 +98,10 @@ async function main(){
     const rows=ok(await admin.from("lcm_invite_attempts").select("status,actor_session_id").eq("actor_id",administrator.id).eq("status","completed"),"invitation audit");
     assert.equal(rows.length,1);assert.ok(rows[0].actor_session_id,"Invitation bound to verified session");
     await page.locator("#profiles-list li").filter({hasText:"Synthetic invited"}).waitFor();
-    console.log("PASS real browser invitation form, recipient restriction, audit session and refreshed list");
+    await page.locator("#auth-language").selectOption("en");assert.equal(await page.locator("#invite-status").textContent(),"Invitation sent and profile registered.");assert.equal(await page.locator("#profiles-list li").filter({hasText:"Synthetic invited"}).getByRole("button",{name:"Disable access"}).count(),1);
+    await page.locator("#auth-language").selectOption("es");assert.equal(await page.locator("#invite-status").textContent(),"Invitación enviada y perfil registrado.");
+    await page.locator("#auth-language").selectOption("pt");
+    console.log("PASS real browser invitation form, recipient restriction, audit session, refreshed list and translated dynamic status");
     await page.locator("#logout").click();await visible(page,"login");
     stage="invite mail link";await completeMail(page,invitedEmail,"invite");
     stage="recovery mail link";

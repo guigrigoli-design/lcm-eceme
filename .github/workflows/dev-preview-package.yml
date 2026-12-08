@@ -1,10 +1,10 @@
 name: LCM DEV preview package (no deployment)
 on:
   push:
-    branches: ['dev/02-dev-preview','dev/02-hosted-invites']
+    branches: ['dev/02-dev-preview','dev/02-hosted-invites','dev/02-release-candidate']
   pull_request:
     branches: [main]
-    paths: ['wrangler.auth-preview.jsonc','scripts/test-auth-preview-dist.cjs','.github/workflows/dev-preview-package.yml','scripts/build-auth-preview.cjs','auth-dev.*','js/lcm-auth.js','js/auth-dev-page.js','package-lock.json']
+    paths: ['wrangler.auth-preview.jsonc','scripts/test-auth-preview-dist.cjs','.github/workflows/dev-preview-package.yml','scripts/build-auth-preview.cjs','auth-dev.*','js/lcm-auth.js','js/auth-dev-page.js','js/auth-i18n.js','package-lock.json']
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,6 +22,7 @@ jobs:
         env:
           LCM_PREVIEW_MODE: development
           LCM_PREVIEW_INVITES: 'true'
+          LCM_PREVIEW_PRESENTATION: institutional
           LCM_PREVIEW_URL: https://myfgimscxvczmkhxunij.supabase.co
           LCM_PREVIEW_PUBLIC_KEY: 'sb_publishable_9n0nT4sPNAfDyC9gPGBymg_HI670fCv'
         run: npm run build:auth-preview
@@ -32,7 +33,7 @@ jobs:
         run: npx --yes wrangler@4.171.1 deploy --dry-run --config wrangler.auth-preview.jsonc
       - uses: actions/upload-artifact@v4
         with:
-          name: LCM-DEV-INVITES-PREVIEW-DO-NOT-PROMOTE
+          name: LCM-DEV-INSTITUTIONAL-PREVIEW-DO-NOT-PROMOTE
           path: |
             dist-auth-preview/
             wrangler.auth-preview.jsonc

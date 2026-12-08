@@ -1,0 +1,30 @@
+name: LCM production candidate build (synthetic key, no publication)
+on:
+  push:
+    branches: ['dev/02-release-candidate']
+  pull_request:
+    branches: [main]
+    paths: ['auth-dev.*','js/auth-dev-page.js','js/auth-i18n.js','scripts/build-auth-preview.cjs','scripts/test-auth-preview-dist.cjs','wrangler.auth-release.jsonc','.github/workflows/auth-release-candidate.yml']
+permissions:
+  contents: read
+jobs:
+  release-candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      LCM_PREVIEW_MODE: production-candidate
+      LCM_PREVIEW_PRESENTATION: institutional
+      LCM_PREVIEW_INVITES: 'false'
+      LCM_RELEASE_BUILD: explicit-candidate-only
+      LCM_PREVIEW_URL: https://fskzxgkvblyltxkkjmqs.supabase.co
+      LCM_PREVIEW_PUBLIC_KEY: sb_publishable_SYNTHETIC_TEST_ONLY
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build:auth-preview
+      - run: node scripts/test-auth-preview-dist.cjs
+      - run: npm run test:dist
+      - run: npx --yes wrangler@4.171.1 deploy --dry-run --config wrangler.auth-release.jsonc

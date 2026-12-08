@@ -4,3 +4,5 @@ fieldset{margin:20px 0;border:1px solid #a4afa9;padding:14px;min-width:0}legend{
 .profiles-list{list-style:none;padding:0;margin:0}.profiles-list li{padding:12px 0;border-top:1px solid #ddd;overflow-wrap:anywhere}.profiles-list strong,.profiles-list span{display:block;margin-bottom:4px}.profiles-list button{width:100%}.profiles-list button[data-deactivate=true]{background:white;color:#842029;border-color:#842029}
 
 .session-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:12px}.session-actions a{margin:0;padding:12px 4px;min-height:44px}.session-actions button{margin:0}
+
+#auth-language{margin:6px 0 12px}select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
