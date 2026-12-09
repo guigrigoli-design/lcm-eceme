@@ -1,0 +1,25 @@
+"use strict";
+const {test}=require("node:test"),assert=require("node:assert/strict");
+const {createReviewGate}=require("../tools/content-review/gate.cjs");
+const news=require("../data_news.json"),events=require("../data_events.json"),assets=require("../scripts/public-assets.json");
+const sha="a".repeat(40),actor={userId:"11111111-1111-4111-8111-111111111111",sessionId:"22222222-2222-4222-8222-222222222222",role:"administrator",aal:"aal2",active:true,sessionValid:true};
+const tr=s=>({pt:s,en:s,es:s}),copy=x=>JSON.parse(JSON.stringify(x));
+const changed=()=>[{...copy(news[0]),title:tr("Synthetic review")},...copy(news.slice(1))];
+const envelope=(rows=changed(),path="data_news.json",baseSha=sha)=>JSON.stringify({path,baseSha,content:JSON.stringify(rows)});
+function setup({auth=async()=>actor,snapshot=async path=>({sha,rows:copy(path==="data_news.json"?news:events),assets})}={}){
+ return createReviewGate({verifySession:auth,readSnapshot:snapshot});
+}
+const run=(g,raw=envelope())=>g.prepare({bearer:"synthetic-test-token",raw});
+const rejects=(g,raw,code)=>assert.rejects(run(g,raw),e=>e.code===code);
+test("authorized proposal yields review plan, exact file and stable digest",async()=>{const g=setup(),a=await run(g),b=await run(g);assert.equal(a.kind,"review-plan-only");assert.equal(a.baseBranch,"main");assert.equal(a.path,"data_news.json");assert.equal(a.actorId,actor.userId);assert.equal(a.requiresHumanReview,true);assert.equal(a.digest,b.digest);assert.deepEqual(a.changes,[{index:0,operation:"update",fields:["title"]}]);assert.deepEqual(JSON.parse(a.content),changed());assert.ok(!JSON.stringify(a).includes("synthetic-test-token"));});
+test("role, MFA, profile and session are required",async()=>{for(const a of [null,{...actor,role:"researcher"},{...actor,role:"coordinator"},{...actor,aal:"aal1"},{...actor,active:false},{...actor,sessionValid:false},{...actor,sessionId:"fake"}])await rejects(setup({auth:async()=>a}),envelope(),"FORBIDDEN");});
+test("missing bearer and identity/session change denied",async()=>{await assert.rejects(setup().prepare({bearer:"",raw:envelope()}),e=>e.code==="FORBIDDEN");for(const a of [{...actor,sessionValid:false},{...actor,sessionId:"33333333-3333-4333-8333-333333333333"}]){let calls=0;await rejects(setup({auth:async()=>++calls===1?actor:a}),envelope(),"FORBIDDEN");}});
+test("authorization happens before reading snapshot",async()=>{let reads=0;await rejects(setup({auth:async()=>null,snapshot:async()=>{reads++;throw Error("unexpected");}}),envelope(),"FORBIDDEN");assert.equal(reads,0);});
+test("only exact allowed files and envelope keys accepted",async()=>{for(const p of ["AGENTS.md","data_projects.json","../data_news.json","__proto__","data_news.json/"])await rejects(setup(),envelope(changed(),p),"INVALID_ENVELOPE");await rejects(setup(),JSON.stringify({...JSON.parse(envelope()),role:"administrator"}),"INVALID_ENVELOPE");await rejects(setup(),"x".repeat(262145),"INVALID_ENVELOPE");});
+test("stale base and invalid trusted snapshot fail closed",async()=>{await rejects(setup(),envelope(changed(),"data_news.json","b".repeat(40)),"STALE_BASE");await rejects(setup({snapshot:async()=>({sha,rows:[{}],assets})}),envelope(),"INVALID_BASELINE");});
+test("no-op including object key reorder rejected",async()=>{await rejects(setup(),envelope(news),"NO_CHANGES");await rejects(setup(),envelope(news.map(r=>({image:r.image,desc:r.desc,title:r.title}))),"NO_CHANGES");});
+test("injection and missing translations rejected at server",async()=>{for(const title of [tr("<img onerror=x>"),{pt:"x",en:"x"}])await rejects(setup(),envelope([{...changed()[0],title},...news.slice(1)]),"INVALID_CONTENT");});
+test("new or changed media must be approved local asset",async()=>{for(const image of ["missing.png","https://images.unsplash.com/new"])await rejects(setup(),envelope([{...changed()[0],image},...news.slice(1)]),"UNAPPROVED_IMAGE");const rows=[...copy(news),{title:tr("New"),desc:tr("Text"),image:"bemvindo.png"}];assert.equal((await run(setup(),envelope(rows))).changes[0].operation,"append");});
+test("event IDs and historical material preserved",async()=>{const updated=[{...copy(events[0]),title:tr("Edited")}];const r=await run(setup(),envelope(updated,"data_events.json"));assert.equal(JSON.parse(r.content)[0].material_link,events[0].material_link);await rejects(setup(),envelope([{...updated[0],id:99}],"data_events.json"),"EVENT_ID_CONFLICT");await rejects(setup(),envelope([{...updated[0],material_link:"other.pdf"}],"data_events.json"),"INVALID_MATERIAL");});
+test("delete and excessive changes rejected",async()=>{await rejects(setup(),envelope([]),"DELETE_NOT_SUPPORTED");const rows=[...copy(news),...Array.from({length:21},()=>({title:tr("New"),desc:tr("Text"),image:"bemvindo.png"}))];await rejects(setup(),envelope(rows),"TOO_MANY_CHANGES");});
+test("dependency failure cannot yield a review plan",async()=>{await assert.rejects(run(setup({snapshot:async()=>{throw Error("offline");}})),/offline/);let n=0;await assert.rejects(run(setup({auth:async()=>{if(++n===2)throw Error("offline");return actor;}})),/offline/);});

@@ -1,0 +1,48 @@
+name: LCM isolated content review gate
+on:
+  push:
+    branches: ['dev/03c-review-gate']
+  pull_request:
+    branches: [main]
+    paths: ['tools/content-review/**','tests/content-review*.cjs','supabase/migrations/**','package-lock.json','js/content-safety.js','data_news.json','data_events.json','scripts/public-assets.json','.github/workflows/content-review.yml']
+permissions:
+  contents: read
+jobs:
+  review-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/content-review.test.cjs tests/content-review-adapters.test.cjs
+      - run: npm run build
+      - run: npm run test:dist
+  review-local-auth:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: supabase/setup-cli@v3
+        with:
+          version: '3.5.0'
+      - run: supabase start > "$RUNNER_TEMP/lcm-review-start.log" 2>&1
+      - name: Local Auth and read-only GitHub integration
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          supabase status -o env > "$RUNNER_TEMP/lcm-review-local.env"
+          set -a
+          source "$RUNNER_TEMP/lcm-review-local.env"
+          set +a
+          LCM_REVIEW_LOCAL_TEST=1 node tests/content-review-local.cjs
+      - if: always()
+        run: if command -v supabase >/dev/null 2>&1; then supabase stop --no-backup; fi
