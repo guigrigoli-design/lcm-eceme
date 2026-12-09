@@ -9,7 +9,8 @@ create table lcm_review_journal.reservations (
  actor_id uuid not null, session_id uuid not null,
  base_sha text not null check (base_sha ~ '^[a-f0-9]{40}$'),
  path text not null check (path in ('data_news.json','data_events.json')),
- branch text not null unique check (branch = 'content-review/' || digest),
+ -- Branch uniqueness follows from the digest primary key and this equality.
+ branch text not null check (branch = 'content-review/' || digest),
  created_at timestamptz not null default clock_timestamp()
 );
 create table lcm_review_journal.events (
