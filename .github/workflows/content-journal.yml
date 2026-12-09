@@ -41,15 +41,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sql="set session authorization lcm_journal_writer; select lcm_review_journal.reserve(repeat('e',64),'11111111-1111-4111-8111-111111111111','22222222-2222-4222-8222-222222222222',repeat('c',40),'data_news.json','content-review/'||repeat('e',64));"
-          psql -v ON_ERROR_STOP=1 -qAt -c "$sql" > "$RUNNER_TEMP/journal-1" &
-          first=$!
-          psql -v ON_ERROR_STOP=1 -qAt -c "$sql" > "$RUNNER_TEMP/journal-2" &
-          second=$!
-          wait "$first"
-          wait "$second"
-          test "$(sort "$RUNNER_TEMP/journal-1" "$RUNNER_TEMP/journal-2" | tr -d '\n')" = ft
-          test "$(psql -qAt -c "select count(*) from lcm_review_journal.events where digest=repeat('e',64)")" = 1
+          for n in $(seq 1 20); do
+            digest="$(printf '%064x' "$n")"
+            sql="set session authorization lcm_journal_writer; select lcm_review_journal.reserve('$digest','11111111-1111-4111-8111-111111111111','22222222-2222-4222-8222-222222222222',repeat('c',40),'data_news.json','content-review/'||'$digest');"
+            psql -v ON_ERROR_STOP=1 -qAt -c "$sql" > "$RUNNER_TEMP/journal-1" &
+            first=$!
+            psql -v ON_ERROR_STOP=1 -qAt -c "$sql" > "$RUNNER_TEMP/journal-2" &
+            second=$!
+            wait "$first"
+            wait "$second"
+            test "$(sort "$RUNNER_TEMP/journal-1" "$RUNNER_TEMP/journal-2" | tr -d '\n')" = ft
+            test "$(psql -qAt -c "select count(*) from lcm_review_journal.events where digest='$digest'")" = 1
+          done
       - name: Isolated adapter contract
         run: |
           node --test tests/content-review-write.test.cjs
