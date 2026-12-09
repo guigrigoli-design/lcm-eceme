@@ -1,7 +1,7 @@
 const {test,expect}=require("@playwright/test");
 test.beforeEach(async({page})=>{
  await page.route("**/data_access.json*",r=>r.abort());
- await page.goto("/");
+ await page.goto("/",{waitUntil:"domcontentloaded"});
  await expect(page.locator("main h2").first()).toBeVisible({timeout:30000});
 });
 async function nav(page,key){

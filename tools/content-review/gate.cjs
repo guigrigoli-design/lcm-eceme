@@ -11,7 +11,7 @@ const hash=x=>createHash("sha256").update(x).digest("hex");
 function parseEnvelope(raw){
  if(typeof raw!=="string"||Buffer.byteLength(raw,"utf8")>262144)fail("INVALID_ENVELOPE");
  let e;try{e=JSON.parse(raw);}catch{fail("INVALID_ENVELOPE");}
- if(!e||typeof e!=="object"||Array.isArray(e)||Object.keys(e).length!==3||!["path","baseSha","content"].every(k=>own(e,k))||!own(paths,e.path)||typeof e.baseSha!=="string"||!SHA.test(e.baseSha)||typeof e.content!=="string")fail("INVALID_ENVELOPE");
+ if(!e||typeof e!=="object"||Array.isArray(e)||Object.keys(e).length!==3||!["path","baseSha","content"].every(k=>own(e,k))||typeof e.path!=="string"||!own(paths,e.path)||typeof e.baseSha!=="string"||!SHA.test(e.baseSha)||typeof e.content!=="string")fail("INVALID_ENVELOPE");
  let rows;try{rows=JSON.parse(e.content);}catch{fail("INVALID_CONTENT");}
  if(!validate(paths[e.path],rows))fail("INVALID_CONTENT");
  return {path:e.path,baseSha:e.baseSha,rows};
@@ -43,7 +43,7 @@ function diffRows(bucket,before,after,assets){
 // Dependencies must be server-owned adapters. verifySession MUST cryptographically verify
 // the bearer, bind user/session IDs to the verified token, and query current authorization.
 // readSnapshot MUST read canonical main at one immutable commit, not request-supplied data.
-function createReviewGate({verifySession,readSnapshot}){
+function createReviewGate({verifySession,readSnapshot,readHead}){
  if(typeof verifySession!=="function"||typeof readSnapshot!=="function")throw Error("Trusted adapters required");
  async function prepare({bearer,raw}){
   if(typeof bearer!=="string"||!bearer||bearer.length>16384)fail("FORBIDDEN");
@@ -58,6 +58,7 @@ function createReviewGate({verifySession,readSnapshot}){
   const content=JSON.stringify(after.map((r,i)=>i<before.length&&same(before[i],r)?before[i]:r),null,2)+"\n";
   const next=verifyActor(await verifySession(bearer));
   if(!same(actor,next))fail("FORBIDDEN");
+  if(readHead!==undefined&&(typeof readHead!=="function"||await readHead()!==snap.sha))fail("STALE_BASE");
   const digest=hash(JSON.stringify({path:e.path,baseSha:snap.sha,content}));
   return {kind:"review-plan-only",repository:"guigrigoli-design/lcm-eceme",baseBranch:"main",baseSha:snap.sha,path:e.path,content,changes,digest,actorId:actor.userId,requiresHumanReview:true};
  }
