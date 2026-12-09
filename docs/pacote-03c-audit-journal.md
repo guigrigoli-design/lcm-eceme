@@ -10,3 +10,6 @@ Dependência: PR #18 (a94307a1), por sua vez dependente da #17. Sem merge, deplo
 - Se houver perda de resposta após reserva/registro, não reenviar automaticamente; inspecionar estado persistido e objetos GitHub. Um journal interrompido antes do primeiro efeito também exige análise; não há mecanismo automático de desbloqueio. A próxima fase deve implementar reconciliação de leitura sem liberar a exclusividade nem excluir refs e validar a integração com Auth e conexão real em ambiente descartável.
 
 Referências: https://supabase.com/docs/guides/api/securing-your-api ; https://www.postgresql.org/docs/current/sql-insert.html . Nenhuma aprovação humana ou proteção de main é inferida do digest ou de CI verde.
+
+## Reconciliação e revalidação
+Após integração autorizada da #18, base main 3123da2577180d26ad16276d6ae564e1e678965d. A #19 foi redirecionada para main. Correção de concorrência homologada anteriormente em duas execuções com vinte disputas cada (48203941219 e 48203933481). Esta revisão documental aciona nova CI para confirmar a integração; nenhuma promoção autorizada.
