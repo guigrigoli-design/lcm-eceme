@@ -1,6 +1,7 @@
 "use strict";
 // Isolated implementation. No default transport, credential issuer, hosted endpoint or journal.
 const {createHash}=require("node:crypto");
+const {validToken}=require("./github-app.cjs");
 const {validate}=require("../../js/content-safety.js");
 const REPO="guigrigoli-design/lcm-eceme",API="https://api.github.com/repos/"+REPO;
 const SHA=/^[a-f0-9]{40}$/,DIGEST=/^[a-f0-9]{64}$/,UUID=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
@@ -20,7 +21,7 @@ function actor(a){
  return {userId:a.userId,sessionId:a.sessionId};
 }
 function createGithubWriter({request,installationToken}){
- if(typeof request!=="function"||typeof installationToken!=="string"||!/^ghs_[A-Za-z0-9_]+$/.test(installationToken))throw Error("Explicit trusted transport and installation token required");
+ if(typeof request!=="function"||!validToken(installationToken))throw Error("Explicit trusted transport and installation token required");
  async function call(method,route,body){
   const r=await request(API+route,{method,headers:{Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","User-Agent":"LCM-content-review","Content-Type":"application/json",Authorization:"Bearer "+installationToken},redirect:"error",signal:AbortSignal.timeout(15000),...(body?{body:JSON.stringify(body)}:{})});
   if(!r.ok||!r.body)fail("GITHUB_OPERATION_UNCONFIRMED");
