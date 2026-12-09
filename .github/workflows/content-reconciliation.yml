@@ -1,0 +1,21 @@
+name: LCM isolated reconciliation
+on:
+  push:
+    branches: ['dev/03c-reconciliation']
+  pull_request:
+    branches: ['dev/03c-github-app', main]
+    paths: ['tools/content-review/**','tests/content-review-reconciliation.test.cjs','.github/workflows/content-reconciliation.yml']
+permissions:
+  contents: read
+jobs:
+  reconciliation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/content-review-reconciliation.test.cjs tests/content-review-app.test.cjs tests/content-review-write.test.cjs
+      - run: npm run build
+      - run: npm run test:dist
