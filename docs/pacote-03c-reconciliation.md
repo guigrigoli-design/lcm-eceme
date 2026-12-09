@@ -9,5 +9,7 @@ Resultados incluem MATCHING_DRAFT_PR, MATCHING_REF_NO_VISIBLE_PR, NO_VISIBLE_REF
 3. Se PR correspondente existir, encaminhar ao humano; se ref existir sem PR, preservar a ref e analisar causa; se ausência ou conflito, manter bloqueio e investigar. Não excluir, atualizar refs, recriar PR, liberar reserva ou fazer merge automaticamente.
 4. Registrar decisão humana em fluxo de auditoria separado ainda a desenvolver. Não sobrescrever eventos históricos. Não confundir reconciliação de efeitos com recuperação operacional.
 ## Pendências
-Adaptador persistente de leitura do journal, identidade de observador de banco com menor privilégio, captura de decisão humana, proteção contra leitura concorrente de estado ativo e validação integrada local/DEV. Os testes atuais usam respostas sintéticas; nenhuma escrita real, credencial ou migração.
+A leitura persistente agora possui candidato SQL privado, role observadora com privilégios por coluna e RLS, consulta parametrizada e testes em PostgreSQL descartável. Pendentes: provisionamento de login restrito, revisão de integração e captura de decisão humana, proteção contra leitura concorrente de estado ativo e validação integrada local/DEV. Os testes atuais usam respostas sintéticas; nenhuma escrita real, credencial ou migração.
 Referências: https://docs.github.com/en/rest/commits/commits e https://docs.github.com/en/rest/pulls/pulls .
+
+O observador de backend pode consultar metadados não identitários de todas as reservas; o endpoint deverá exigir administrador AAL2 e limitar consulta a digest validado. Não conceder role ao Data API ou ao navegador. SQL fora das migrations; nenhuma execução hospedada.
