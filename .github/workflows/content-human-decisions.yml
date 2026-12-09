@@ -1,0 +1,47 @@
+name: LCM isolated human decision ledger
+on:
+  push:
+    branches: ['dev/03c-human-decisions']
+  pull_request:
+    branches: ['dev/03c-reconciliation', main]
+    paths: ['tools/content-review/**','tests/content-review-human-decisions*','.github/workflows/content-human-decisions.yml']
+permissions:
+  contents: read
+jobs:
+  decision-unit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/content-review-human-decisions.test.cjs tests/content-review-reconciliation.test.cjs
+      - run: npm run build
+      - run: npm run test:dist
+  decision-db:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: disposable_ci_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: disposable_ci_only
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          psql -v ON_ERROR_STOP=1 -c 'CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role; CREATE ROLE lcm_journal_writer NOLOGIN NOINHERIT; CREATE ROLE lcm_journal_reader NOLOGIN NOINHERIT; CREATE ROLE lcm_journal_decider NOLOGIN NOINHERIT;'
+          psql -v ON_ERROR_STOP=1 -f tools/content-review/journal-candidate.sql
+          psql -v ON_ERROR_STOP=1 -f tests/content-review-journal.sql
+          psql -v ON_ERROR_STOP=1 -f tools/content-review/journal-reader-candidate.sql
+          psql -v ON_ERROR_STOP=1 -f tests/content-review-journal-reader.sql
+          psql -v ON_ERROR_STOP=1 -f tools/content-review/human-decisions-candidate.sql
+          psql -v ON_ERROR_STOP=1 -f tests/content-review-human-decisions.sql
