@@ -1,0 +1,48 @@
+name: LCM isolated reconciliation
+on:
+  push:
+    branches: ['dev/03c-reconciliation']
+  pull_request:
+    branches: ['dev/03c-github-app', main]
+    paths: ['tools/content-review/**','tests/content-review-reconciliation.test.cjs','.github/workflows/content-reconciliation.yml']
+permissions:
+  contents: read
+jobs:
+  reconciliation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/content-review-reconciliation.test.cjs tests/content-review-app.test.cjs tests/content-review-write.test.cjs
+      - run: npm run build
+      - run: npm run test:dist
+  journal-observer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: disposable_ci_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: disposable_ci_only
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exercise journal reader in disposable PostgreSQL
+        run: |
+          psql -v ON_ERROR_STOP=1 -c 'CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role; CREATE ROLE lcm_journal_writer NOLOGIN NOINHERIT; CREATE ROLE lcm_journal_reader NOLOGIN NOINHERIT;'
+          psql -v ON_ERROR_STOP=1 -f tools/content-review/journal-candidate.sql
+          psql -v ON_ERROR_STOP=1 -f tests/content-review-journal.sql
+          psql -v ON_ERROR_STOP=1 -f tools/content-review/journal-reader-candidate.sql
+          psql -v ON_ERROR_STOP=1 -f tests/content-review-journal-reader.sql
