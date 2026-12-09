@@ -1,0 +1,75 @@
+name: LCM isolated transactional journal
+on:
+  push:
+    branches: ['dev/03c-audit-journal']
+  pull_request:
+    branches: ['dev/03c-write-protocol', main]
+    paths: ['tools/content-review/journal*','tests/content-review-journal.sql','.github/workflows/content-journal.yml']
+permissions:
+  contents: read
+jobs:
+  journal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: disposable_ci_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: disposable_ci_only
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Create disposable roles and schema
+        run: |
+          psql -v ON_ERROR_STOP=1 -c 'CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role; CREATE ROLE lcm_journal_writer NOLOGIN NOINHERIT;'
+          psql -v ON_ERROR_STOP=1 -f tools/content-review/journal-candidate.sql
+      - name: Test state machine and permissions
+        run: psql -v ON_ERROR_STOP=1 -f tests/content-review-journal.sql
+      - name: Race two independent sessions for the same reservation
+        shell: bash
+        run: |
+          set -euo pipefail
+          for n in $(seq 1 20); do
+            digest="$(printf '%064x' "$n")"
+            sql="set session authorization lcm_journal_writer; select lcm_review_journal.reserve('$digest','11111111-1111-4111-8111-111111111111','22222222-2222-4222-8222-222222222222',repeat('c',40),'data_news.json','content-review/'||'$digest');"
+            psql -v ON_ERROR_STOP=1 -qAt -c "$sql" > "$RUNNER_TEMP/journal-1" &
+            first=$!
+            psql -v ON_ERROR_STOP=1 -qAt -c "$sql" > "$RUNNER_TEMP/journal-2" &
+            second=$!
+            wait "$first"
+            wait "$second"
+            test "$(sort "$RUNNER_TEMP/journal-1" "$RUNNER_TEMP/journal-2" | tr -d '\n')" = ft
+            test "$(psql -qAt -c "select count(*) from lcm_review_journal.events where digest='$digest'")" = 1
+          done
+      - name: Isolated adapter contract
+        run: |
+          node --test tests/content-review-write.test.cjs
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const {createPostgresJournal}=require('./tools/content-review/journal.cjs');
+          (async()=>{
+            const calls=[];
+            const j=createPostgresJournal({query:async(sql,params)=>{calls.push({sql,params});return {rows:[{ok:true}]};}});
+            assert.equal(await j.reserve({digest:'d',actorId:'a',sessionId:'s',baseSha:'b',path:'p',branch:'r'}),true);
+            assert.deepEqual(calls[0].params,['d','a','s','b','p','r']);
+            assert.equal(await j.record({digest:'d',state:'before_tree'}),true);
+            assert.deepEqual(calls[1].params,['d','before_tree',null,null,null,null]);
+            assert.ok(calls.every(x=>x.sql.includes('$6')));
+            const bad=createPostgresJournal({query:async()=>({rows:[]})});
+            await assert.rejects(bad.record({digest:'d',state:'completed'}));
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          NODE
+      - run: npm run build
+      - run: npm run test:dist
