@@ -32,3 +32,28 @@ test("upstream exception cannot leak credential material",async()=>{
  const i=createInstallationIssuer({clientId:"Iv1_SYNTHETIC",installationId:123,privateKey,request:async()=>{throw Error("synthetic secret");},clock:()=>now});
  await assert.rejects(i.mint(),{message:"GITHUB_INSTALLATION_TOKEN_UNCONFIRMED"});
 });
+
+test("App composition does not mint before validated actor, digest and head; returns no credentials",async()=>{
+ const {createAppSubmission}=require("../tools/content-review/app-submission.cjs"),{createReviewGate}=require("../tools/content-review/gate.cjs");
+ const news=require("../data_news.json"),assets=require("../scripts/public-assets.json"),base="a".repeat(40),tree="b".repeat(40),newTree="c".repeat(40),commit="d".repeat(40),repo="guigrigoli-design/lcm-eceme";
+ const actor={userId:"11111111-1111-4111-8111-111111111111",sessionId:"22222222-2222-4222-8222-222222222222",role:"administrator",aal:"aal2",active:true,sessionValid:true};
+ const rows=JSON.parse(JSON.stringify(news));rows[0].title.pt="Synthetic App proposal";
+ const raw=JSON.stringify({path:"data_news.json",baseSha:base,content:JSON.stringify(rows)}),gate=createReviewGate({verifySession:async()=>actor,readSnapshot:async()=>({sha:base,rows:news,assets})});
+ const plan=await gate.prepare({bearer:"synthetic",raw}),calls=[],records=[],branch="content-review/"+plan.digest;let active=true;
+ const submit=createAppSubmission({app:{clientId:"Iv1_SYNTHETIC",installationId:123,privateKey,clock:()=>now,request:async(url,opt)=>{
+  calls.push(url);
+  if(url.endsWith("/access_tokens"))return new Response(JSON.stringify(good),{status:201});
+  assert.equal(opt.headers.Authorization,"Bearer "+good.token);
+  const reply=x=>new Response(JSON.stringify(x),{status:200});
+  if(url.endsWith("/git/commits/"+base))return reply({sha:base,tree:{sha:tree}});
+  if(url.endsWith("/git/trees"))return reply({sha:newTree});
+  if(url.endsWith("/git/commits"))return reply({sha:commit,tree:{sha:newTree},parents:[{sha:base}]});
+  if(url.endsWith("/git/refs"))return reply({ref:"refs/heads/"+branch,object:{sha:commit,type:"commit"}});
+  if(url.endsWith("/pulls"))return reply({number:42,draft:true,state:"open",head:{ref:branch,sha:commit,repo:{full_name:repo}},base:{ref:"main",sha:base,repo:{full_name:repo}}});
+  throw Error("Unexpected route");
+ }},prepare:gate.prepare,verifySession:async()=>active?actor:null,readHead:async()=>base,journal:{reserve:async()=>true,record:async x=>{records.push(x);return true;}}});
+ const input={bearer:"synthetic",raw,approvedDigest:plan.digest};
+ active=false;await assert.rejects(submit(input),{code:"FORBIDDEN"});active=true;
+ await assert.rejects(submit({...input,approvedDigest:"0".repeat(64)}),{code:"INVALID_APPROVAL"});assert.equal(calls.length,0);
+ const out=await submit(input);assert.equal(out.prNumber,42);assert.equal(calls.length,6);assert.equal(records.at(-1).state,"completed");assert.ok(!JSON.stringify(out).includes(good.token));
+});
