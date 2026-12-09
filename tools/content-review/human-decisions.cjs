@@ -28,7 +28,7 @@ function createHumanDecisionService({verifySession,reconcile,recordDecision}){
    if(decision==="refer_for_review"&&(e.status!=="MATCHING_DRAFT_PR"||reasonCode!=="verified_draft"||e.baseDrift))throw Error("INVALID_DECISION");
    const again=actor(await verifySession(bearer));
    if(who.userId!==again.userId||who.sessionId!==again.sessionId)throw Error("FORBIDDEN");
-   let ok;try{ok=await recordDecision({decisionId,digest,seq:e.seq,actorId:who.userId,sessionId:who.sessionId,decision,reasonCode,evidenceStatus:e.status,evidenceHash:e.evidenceHash});}catch{throw Error("DECISION_UNCONFIRMED");}
+   let ok;try{ok=await recordDecision({decisionId,digest,seq:e.seq,actorId:who.userId,sessionId:who.sessionId,decision,reasonCode,evidenceStatus:e.status,evidenceHash:e.evidenceHash,baseDrift:e.baseDrift,commitSha:e.commitSha,treeSha:e.treeSha,prNumber:e.prNumber});}catch{throw Error("DECISION_UNCONFIRMED");}
    if(ok!==true)throw Error("DECISION_UNCONFIRMED");
    return Object.freeze({kind:"human-decision-recorded",decisionId,digest,decision,requiresSeparateReview:true,mayRetry:false});
   }
@@ -37,7 +37,7 @@ function createHumanDecisionService({verifySession,reconcile,recordDecision}){
 function createDecisionRecorder({query}){
  if(typeof query!=="function")throw Error("Trusted query required");
  return async x=>{
-  const r=await query("select lcm_review_journal.record_human_decision($1,$2,$3,$4,$5,$6,$7,$8,$9) as ok",[x.decisionId,x.digest,x.seq,x.actorId,x.sessionId,x.decision,x.reasonCode,x.evidenceStatus,x.evidenceHash]);
+  const r=await query("select lcm_review_journal.record_human_decision($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) as ok",[x.decisionId,x.digest,x.seq,x.actorId,x.sessionId,x.decision,x.reasonCode,x.evidenceStatus,x.evidenceHash,x.baseDrift,x.commitSha,x.treeSha,x.prNumber]);
   if(!Array.isArray(r?.rows)||r.rows.length!==1||typeof r.rows[0]?.ok!=="boolean")throw Error("Unconfirmed decision");
   return r.rows[0].ok;
  };
