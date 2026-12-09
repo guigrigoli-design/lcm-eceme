@@ -13,3 +13,6 @@ A leitura persistente agora possui candidato SQL privado, role observadora com p
 Referências: https://docs.github.com/en/rest/commits/commits e https://docs.github.com/en/rest/pulls/pulls .
 
 O observador de backend pode consultar metadados não identitários de todas as reservas; o endpoint deverá exigir administrador AAL2 e limitar consulta a digest validado. Não conceder role ao Data API ou ao navegador. SQL fora das migrations; nenhuma execução hospedada.
+
+## Reconciliação após merge autorizado da #20
+Base main 3b64a5541fda6aada566ed6df270bb804005e807. PR #21 redirecionada para main. Revisão b749284d aprovada em CI específica e regressão; nova CI acionada para a base integrada. Merge e instalação não autorizados.
