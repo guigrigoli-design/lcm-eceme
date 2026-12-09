@@ -33,3 +33,12 @@ test("detects closed PR, moved main and concurrent journal change",async()=>{
  assert.equal((await fixture({journal:n=>({...row,seq:row.seq+n})}).run()).status,"JOURNAL_CHANGED");
 });
 test("rejects unauthorized and revoked sessions",async()=>{const f=fixture({auth:async()=>null});await assert.rejects(f.run(),{message:"FORBIDDEN"});assert.equal(f.calls.length,0);let n=0;await assert.rejects(fixture({auth:async()=>++n===1?actor:null}).run(),{message:"FORBIDDEN"});});
+
+test("journal reader parameterizes digest and excludes identity",async()=>{
+ const {createJournalReader}=require("../tools/content-review/journal-reader.cjs");
+ const calls=[],read=createJournalReader({query:async(sql,params)=>{calls.push({sql,params});return {rows:[{...row,prNumber:"42",actorId:"not returned",sessionId:"not returned"}]};}});
+ const r=await read(digest);assert.equal(r.prNumber,42);assert.equal(r.actorId,undefined);assert.equal(r.sessionId,undefined);assert.deepEqual(calls[0].params,[digest]);assert.ok(calls[0].sql.includes("$1"));assert.ok(!calls[0].sql.includes("actor_id"));
+ await assert.rejects(read("invalid"));assert.equal(calls.length,1);
+ const empty=createJournalReader({query:async()=>({rows:[]})});assert.equal(await empty(digest),null);
+ const invalid=createJournalReader({query:async()=>({rows:[{...row,prNumber:"99999999999999999999"}]})});await assert.rejects(invalid(digest));
+});
