@@ -32,3 +32,9 @@ test("recorder uses thirteen bound parameters and strict result",async()=>{
  const f=fixture({record:r});await f.run();assert.equal(calls[0].args.length,13);assert.ok(calls[0].sql.includes("$13"));assert.equal(calls[0].args[3],actor.userId);
  await assert.rejects(createDecisionRecorder({query:async()=>({rows:[]})})({}));
 });
+
+test("sandbox fixture satisfies content schemas without institutional records",()=>{
+ const {validate}=require("../js/content-safety.js"),f=require("./fixtures/content-sandbox.json");
+ assert.equal(validate("news",f.news),true);assert.equal(validate("events",f.events),true);
+ assert.equal(f.news.length,1);assert.equal(f.events.length,1);assert.ok(f.assets.includes(f.news[0].image));assert.ok(f.events[0].material_link.startsWith("https://example.invalid/"));
+});
