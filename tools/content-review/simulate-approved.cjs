@@ -21,12 +21,18 @@ function createPersistentSimulator(providers, directory) {
   return buildSimulator(providers, openLocalJournal(directory));
 }
 
+function createGovernedSimulator(providers,directory) {
+  if (!providers || typeof providers.authorizeGovernance!=="function") deny("FORBIDDEN");
+  const {openLocalJournal}=require("./local-simulation-journal.cjs");
+  return buildSimulator(providers,openLocalJournal(directory,providers));
+}
+
 function buildSimulator({readProposal, verifySession, readHead, authorize, authorizeReconciliation}, local) {
   const runs = new Map();
   async function simulate({id, bearer, digest}) {
     if (!uuid(id) || typeof digest !== "string" || !/^[0-9a-f]{64}$/.test(digest) ||
         typeof bearer !== "string" || !bearer || bearer.length > 16384) deny("INVALID_REQUEST");
-    let binding, plan;
+    let binding, plan, currentGrant;
     const verify = async () => {
       const actor = await readTrusted(verifySession, bearer);
       if (!uuid(actor?.userId) || !uuid(actor.sessionId) || actor.role !== "administrator" ||
@@ -44,6 +50,8 @@ function buildSimulator({readProposal, verifySession, readHead, authorize, autho
       const current = hash(grant);
       if (binding && current !== binding) deny("CHANGED_CONTEXT");
       if (await readTrusted(authorize, Object.freeze(grant)) !== true) deny("FORBIDDEN");
+      if (local && !local.eligible(grant)) deny("FORBIDDEN");
+      currentGrant=grant;
       binding = current;
       plan ??= Object.freeze({kind:"review-plan-only", repository:"guigrigoli-design/lcm-eceme",
         baseBranch:"main", requiresHumanReview:true, actorId:actor.userId, path, baseSha, content, digest});
@@ -54,7 +62,7 @@ function buildSimulator({readProposal, verifySession, readHead, authorize, autho
     const journal = {
       reserve() {
         if (local) {
-          if (!local.reserve(digest,plan.actorId)) return false;
+          if (!local.reserve(digest,plan.actorId,currentGrant)) return false;
           owned=true;
         } else {
           if (runs.has(digest)) return false;
@@ -77,7 +85,11 @@ function buildSimulator({readProposal, verifySession, readHead, authorize, autho
       createRef: p => "content-review/" + p.digest,
       createDraftPR: () => 1
     };
-    const submit = createSubmission({verifySession:verify, prepare:()=>plan, readHead:()=>readTrusted(readHead), journal, github});
+    const submit = createSubmission({verifySession:verify, prepare:()=>plan, readHead:async()=>{
+      const head=await readTrusted(readHead);
+      if (local?.governance && !local.eligible(currentGrant)) deny("FORBIDDEN");
+      return head;
+    }, journal, github});
     try { await submit({bearer, approvedDigest:digest}); }
     finally { if (owned) local.release(digest); }
     return {kind:"simulation-only", digest, path:plan.path, baseSha:plan.baseSha,
@@ -86,9 +98,9 @@ function buildSimulator({readProposal, verifySession, readHead, authorize, autho
   if (local) {
     const {reviewService}=require("./simulation-reconciliation.cjs");
     return Object.freeze({simulate, history:local.history, close:local.close,
-      inspect:local.inspect, pending:local.pending,
+      inspect:local.inspect, pending:local.pending, governance:local.governance,
       reconcile:reviewService(local,{verifySession,authorize:authorizeReconciliation})});
   }
   return Object.freeze({simulate, history:digest => [...(runs.get(digest) || [])]});
 }
-module.exports = {createSimulator, createPersistentSimulator};
+module.exports = {createSimulator, createPersistentSimulator, createGovernedSimulator};
