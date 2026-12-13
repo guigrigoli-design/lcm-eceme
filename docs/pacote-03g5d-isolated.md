@@ -19,6 +19,15 @@ Rodar com Node 24 na raiz do projeto
 
     node --test tests/content-review-simulate-approved.test.cjs tests/content-review-write.test.cjs
 
-21 casos de simulação e 10 de regressão aprovados localmente. Interface, CI remota e PostgreSQL não homologados neste ensaio. Nenhuma alteração de entrega pública. Para abandonar a proposta, fechar a PR sem merge e preservar o resguardo.
+31 casos de simulação e 10 de regressão aprovados localmente. O workflow content-write.yml inclui ambas as suítes. Interface e PostgreSQL não homologados neste ensaio. Nenhuma alteração de entrega pública. Para abandonar a proposta, fechar a PR sem merge e preservar o resguardo.
 
 Antes da integração, comparar com a revisão efetiva do 03G.5C, adaptar os contratos e validar o percurso da interface ao journal com identidades sintéticas. Permanecem abertas as regras de designação, retenção e concorrência persistente.
+
+## Continuidade e diagnóstico
+
+Resguardo da PR 23 em backup/2026-12-12-03g5d-ci, commit 6b2e5d92850e98fb16e7d605e36cd7f98e8ac359. As referências abaixo foram recuperadas do histórico da conversa. Consultas diretas por SHA e branch não resolveram esses objetos no GitHub disponível.
+
+- 03G.5B — dev/03g5-review-decisions — 62a7df97f5da918cfa35230a6e308988db5b9962
+- 03G.5C — dev/03g5-review-ui — 5b9104c4fda24b8f587d1ce92f81f8acc61d1324
+
+Falhas dos quatro provedores antes da reserva retornam PROVIDER_UNAVAILABLE sem detalhes internos. Após a reserva, o protocolo exige reconciliação e bloqueia repetição na mesma instância. Se a última verificação falhar após a PR fictícia, o último efeito registrado é pr. Nenhum estado completed é emitido. O ensaio não demonstra exclusão mútua entre processos.

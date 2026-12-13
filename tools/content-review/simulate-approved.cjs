@@ -7,6 +7,12 @@ const uuid = value => typeof value === "string" &&
 const hash = value => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const deny = code => { throw new Error(code); };
 
+// Never propagate provider diagnostics, credentials or returned objects to callers.
+async function readTrusted(provider, ...args) {
+  try { return structuredClone(await provider(...args)); }
+  catch { deny("PROVIDER_UNAVAILABLE"); }
+}
+
 // Server-side adapters only. No transport or hosted journal can be injected.
 function createSimulator({readProposal, verifySession, readHead, authorize}) {
   const runs = new Map();
@@ -15,10 +21,10 @@ function createSimulator({readProposal, verifySession, readHead, authorize}) {
         typeof bearer !== "string" || !bearer || bearer.length > 16384) deny("INVALID_REQUEST");
     let binding, plan;
     const verify = async () => {
-      const actor = structuredClone(await verifySession(bearer));
+      const actor = await readTrusted(verifySession, bearer);
       if (!uuid(actor?.userId) || !uuid(actor.sessionId) || actor.role !== "administrator" ||
           actor.active !== true || actor.sessionValid !== true || actor.aal !== "aal2") deny("FORBIDDEN");
-      const p = structuredClone(await readProposal(id));
+      const p = await readTrusted(readProposal, id);
       if (p?.id !== id || p.status !== "approved" || !uuid(p.authorId) ||
           !uuid(p.reviewerId) || p.authorId === p.reviewerId || !uuid(p.decisionId) ||
           p.approvedDigest !== digest) deny("INVALID_APPROVAL");
@@ -30,7 +36,7 @@ function createSimulator({readProposal, verifySession, readHead, authorize}) {
         authorId:p.authorId, reviewerId:p.reviewerId, userId:actor.userId, sessionId:actor.sessionId};
       const current = hash(grant);
       if (binding && current !== binding) deny("CHANGED_CONTEXT");
-      if (await authorize(Object.freeze(grant)) !== true) deny("FORBIDDEN");
+      if (await readTrusted(authorize, Object.freeze(grant)) !== true) deny("FORBIDDEN");
       binding = current;
       plan ??= Object.freeze({kind:"review-plan-only", repository:"guigrigoli-design/lcm-eceme",
         baseBranch:"main", requiresHumanReview:true, actorId:actor.userId, path, baseSha, content, digest});
@@ -54,7 +60,7 @@ function createSimulator({readProposal, verifySession, readHead, authorize}) {
       createRef: p => "content-review/" + p.digest,
       createDraftPR: () => 1
     };
-    const submit = createSubmission({verifySession:verify, prepare:()=>plan, readHead, journal, github});
+    const submit = createSubmission({verifySession:verify, prepare:()=>plan, readHead:()=>readTrusted(readHead), journal, github});
     await submit({bearer, approvedDigest:digest});
     return {kind:"simulation-only", digest, path:plan.path, baseSha:plan.baseSha,
       bytes:Buffer.byteLength(plan.content), stages:[...stages], published:false};

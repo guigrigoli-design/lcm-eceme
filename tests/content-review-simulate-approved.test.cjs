@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const {createHash,randomUUID} = require("node:crypto");
 const {createSimulator} = require("../tools/content-review/simulate-approved.cjs");
 const data = require("./fixtures/content-sandbox.json");
-function setup(type="news", content=JSON.stringify(data[type])) {
+function setup(type="news", content=JSON.stringify(data[type]), overrides={}) {
   const id=randomUUID(), baseSha="a".repeat(40), path="data_"+type+".json";
   const digest=createHash("sha256").update(JSON.stringify({path,baseSha,content})).digest("hex");
   const proposal={id,baseSha,path,content,approvedDigest:digest,status:"approved",
@@ -19,7 +19,7 @@ function setup(type="news", content=JSON.stringify(data[type])) {
       assert.equal(g.userId,actor.userId);
       state.onCheck?.(++state.checks);
       return state.allowed;
-    }});
+    }, ...overrides});
   return Object.assign(state,{run:()=>sim.simulate({id,bearer:"synthetic",digest}),
     log:()=>sim.history(digest)});
 }
@@ -60,4 +60,33 @@ test("concurrent reservation and replay",async()=>{
   assert.equal(r.filter(x=>x.status==="fulfilled").length,1);
   await assert.rejects(f.run(),/DUPLICATE_OR_PENDING/);
   assert.equal(f.log().filter(x=>x==="completed").length,1);
+});
+
+for (const provider of ["readProposal","verifySession","authorize","readHead"]) {
+  test("redact provider failure: "+provider, async()=>{
+    const f=setup("news",undefined,{[provider]:async()=>{throw Error("private synthetic details");}});
+    await assert.rejects(f.run(),e=>e.message==="PROVIDER_UNAVAILABLE" && !e.cause);
+    assert.deepEqual(f.log(),[]);
+  });
+}
+for (const [index,stage] of ["tree","commit","ref","pr","complete"].entries()) {
+  test("authorization unavailable before "+stage, async()=>{
+    const f=setup();
+    f.onCheck=n=>{if(n===4+index)throw Error("synthetic outage");};
+    await assert.rejects(f.run(),/RECONCILIATION_REQUIRED/);
+    const log=f.log();
+    assert.equal(log.at(-1),"reconciliation_required_"+(stage==="complete"?"pr":stage));
+    assert.equal(log.filter(s=>s.startsWith("after_")).length,index);
+    assert.ok(!log.includes("completed"));
+    f.onCheck=null;
+    await assert.rejects(f.run(),/DUPLICATE_OR_PENDING/);
+    assert.deepEqual(f.log(),log);
+  });
+}
+test("returned stages and history cannot change the reservation",async()=>{
+  const f=setup(), result=await f.run();
+  result.stages.length=0;
+  f.log().length=0;
+  assert.equal(f.log().at(-1),"completed");
+  await assert.rejects(f.run(),/DUPLICATE_OR_PENDING/);
 });

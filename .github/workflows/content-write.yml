@@ -4,7 +4,7 @@ on:
     branches: ['dev/03c-write-protocol']
   pull_request:
     branches: ['dev/03c-review-gate', main]
-    paths: ['tools/content-review/**','tests/content-review-write.test.cjs','.github/workflows/content-write.yml']
+    paths: ['tools/content-review/**','tests/content-review-write.test.cjs','tests/content-review-simulate-approved.test.cjs','tests/fixtures/content-sandbox.json','js/content-safety.js','.github/workflows/content-write.yml']
 permissions:
   contents: read
 jobs:
@@ -17,5 +17,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/content-review-write.test.cjs
+      - name: Approved proposal simulation
+        run: node --test tests/content-review-simulate-approved.test.cjs
       - run: npm run build
       - run: npm run test:dist
