@@ -47,7 +47,7 @@ function openLocalJournal(directory,providers) {
     }
     return Object.freeze({
       governance:policy?.api,
-      eligible:g=>safe(()=>!policy || !!policy.eligible(g)),
+      eligible:(g,owned)=>safe(()=>!policy || (!!policy.eligible(g) && (!owned || policy.ongoing(g.digest)))),
       reserve:(digest,userId,g)=>safe(()=>control.reserve(reserve,digest,userId,g)),
       release:digest=>safe(()=>control.release(digest)),
       inspect:digest=>safe(()=>control.inspect(digest)),

@@ -10,6 +10,21 @@ function fingerprint({id,digest,path,authorId,reviewerId,decisionId}) {
   return hash([id,digest,path,authorId,reviewerId,decisionId]);
 }
 
+// Link the exact confirmation and the original assignment to the reserved operation.
+// An unkeyed fingerprint detects inconsistencies, not deliberate database rewrites.
+function evidenceReader(db) {
+  const lookup=db.prepare(`SELECT e.binding,e.seal,c.confirmed,c.appointment,a.digest,a.path,
+    a.author,a.reviewer,a.executor,a.approval,a.execution FROM approval_evidence_v1 e
+    JOIN confirmations c ON c.binding=e.binding JOIN assignments a ON a.digest=e.digest
+    WHERE e.digest=?`);
+  return digest=>{
+    const row=lookup.get(digest);
+    if (!row || row.appointment!==row.approval || !validDigest(row.binding)) return false;
+    const {binding,confirmed,path,author,reviewer,executor,approval,execution}=row;
+    return row.seal===hash([digest,binding,confirmed,path,author,reviewer,executor,approval,execution]);
+  };
+}
+
 function createGovernance(db,{verifySession,authorizeGovernance,readProposal,clock=Date.now,readRetentionPolicy},file) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS appointments(
@@ -26,10 +41,15 @@ function createGovernance(db,{verifySession,authorizeGovernance,readProposal,clo
       digest TEXT PRIMARY KEY, path TEXT NOT NULL, author TEXT NOT NULL, reviewer TEXT NOT NULL,
       executor TEXT NOT NULL, approval TEXT NOT NULL, execution TEXT NOT NULL
     ) STRICT;
+    CREATE TABLE IF NOT EXISTS approval_evidence_v1(
+      digest TEXT PRIMARY KEY REFERENCES assignments(digest),
+      binding TEXT NOT NULL REFERENCES confirmations(binding), seal TEXT NOT NULL
+    ) STRICT;
     CREATE TABLE IF NOT EXISTS reconciliation_assignments(
       digest TEXT PRIMARY KEY, appointment TEXT NOT NULL REFERENCES appointments(id)
     ) STRICT;
   `);
+  const evidenceValid=evidenceReader(db);
   const active=db.prepare(`SELECT a.id FROM appointments a LEFT JOIN revocations r USING(id)
     WHERE r.id IS NULL AND subject=? AND role=? AND path=? AND starts<=? AND ends>?`);
   function now() {
@@ -133,14 +153,21 @@ function createGovernance(db,{verifySession,authorizeGovernance,readProposal,clo
     if (!ids) return false;
     db.prepare("INSERT INTO assignments VALUES (?,?,?,?,?,?,?)").run(g.digest,g.path,
       hash(g.authorId),hash(g.reviewerId),hash(g.userId),ids.approval,ids.execution);
+    const binding=fingerprint(g);
+    const {confirmed}=db.prepare("SELECT confirmed FROM confirmations WHERE binding=?").get(binding);
+    const seal=hash([g.digest,binding,confirmed,g.path,hash(g.authorId),hash(g.reviewerId),
+      hash(g.userId),ids.approval,ids.execution]);
+    db.prepare("INSERT INTO approval_evidence_v1 VALUES (?,?,?)").run(g.digest,binding,seal);
     return true;
   }
   function ongoing(digest) {
+    if (!evidenceValid(digest)) return false;
     const a=db.prepare("SELECT * FROM assignments WHERE digest=?").get(digest),t=now();
     return !!a && a.approval===current(a.reviewer,"approve",a.path,t) &&
       a.execution===current(a.executor,"simulate",a.path,t);
   }
   function reconcile(digest,userId) {
+    if (!evidenceValid(digest)) return false;
     const a=db.prepare("SELECT * FROM assignments WHERE digest=?").get(digest),subject=hash(userId);
     if (!a || [a.author,a.reviewer,a.executor].includes(subject)) return false;
     const appointment=current(subject,"reconcile",a.path,now());
@@ -158,4 +185,4 @@ function createGovernance(db,{verifySession,authorizeGovernance,readProposal,clo
   }
   return {api:Object.freeze({appoint,revoke,audit,confirmApproval,retention}),eligible,bind,ongoing,reconcile,transaction};
 }
-module.exports={createGovernance};
+module.exports={createGovernance,evidenceReader};

@@ -44,6 +44,7 @@ function markerExists(directory,run) {
   finally {marker?.close();}
 }
 function summarize(db,policy,at,directory) {
+  const evidenceValid=require("./simulation-governance.cjs").evidenceReader(db);
   const holds=policy.holds;
   const heldRuns=new Set(holds?.digests),heldRoles=new Set(holds?.appointments);
   const counts={};
@@ -76,7 +77,7 @@ function summarize(db,policy,at,directory) {
   const reconciler=db.prepare("SELECT appointment FROM reconciliation_assignments WHERE digest=?");
   const runs=db.prepare(`SELECT digest FROM simulation_events_v1 UNION SELECT digest FROM assignments
     UNION SELECT digest FROM simulation_reviews_v1 UNION SELECT digest FROM simulation_owners_v1
-    UNION SELECT digest FROM reconciliation_assignments`).all();
+    UNION SELECT digest FROM approval_evidence_v1 UNION SELECT digest FROM reconciliation_assignments`).all();
   for (const {digest:key} of runs) {
     const events=rows.all(key),o=owner.get(key),r=review.get(key),a=assignment.get(key);
     const rec=reconciler.get(key)?.appointment;
@@ -92,6 +93,7 @@ function summarize(db,policy,at,directory) {
         state==="missing" || state==="invalid") {
       add("unresolved","inconsistent");continue;
     }
+    if (!evidenceValid(key)) {add("unresolved","missingEvidence");continue;}
     if (state!=="completed" && !r) {add("unresolved","pending");continue;}
     if (r || rec) {
       const snapshot=createHash("sha256").update(JSON.stringify([key,events,o,state])).digest("hex");
