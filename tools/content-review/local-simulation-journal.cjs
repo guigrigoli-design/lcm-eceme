@@ -31,7 +31,8 @@ function openLocalJournal(directory) {
         CHECK((seq=0)=(stage='reserved'))
       ) STRICT;
     `);
-    // A single autocommit INSERT claims the digest and records the reservation.
+    const control=require("./simulation-reconciliation.cjs").createControl(db,directory);
+    // The unique insert and owner metadata commit together.
     // No read-before-write check, lease expiry or automatic replay.
     const reserve=db.prepare(`INSERT INTO simulation_events_v1(digest,seq,stage)
       VALUES (?,0,'reserved') ON CONFLICT(digest,seq) DO NOTHING`);
@@ -44,10 +45,14 @@ function openLocalJournal(directory) {
       try { return fn(); } catch { unavailable(); }
     }
     return Object.freeze({
-      reserve:digest=>safe(()=>reserve.run(digest).changes===1),
+      reserve:(digest,userId)=>safe(()=>control.reserve(reserve,digest,userId)),
+      release:digest=>safe(()=>control.release(digest)),
+      inspect:digest=>safe(()=>control.inspect(digest)),
+      pending:()=>safe(()=>control.pending()),
+      decide:(...args)=>safe(()=>control.decide(...args)),
       append:(digest,seq,stage)=>safe(()=>append.run(digest,seq,stage).changes===1),
       history:digest=>safe(()=>history.all(digest).map(row=>row.stage)),
-      close() { if (db) { safe(()=>db.close()); db=null; } }
+      close() { if (control.busy()) unavailable(); if (db) { safe(()=>db.close()); db=null; } }
     });
   } catch {
     try { db?.close(); } catch {}
