@@ -26,7 +26,7 @@ function classify(rows) {
 
 // Independent SQLite locks never hold a write transaction on the event database
 // across an await. The operating system releases the lock even after process exit.
-function createControl(db,directory) {
+function createControl(db,directory,policy) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS simulation_owners_v1(
       digest TEXT PRIMARY KEY, run TEXT UNIQUE NOT NULL, executor TEXT NOT NULL
@@ -44,11 +44,12 @@ function createControl(db,directory) {
     try {const result=fn(); db.exec("COMMIT"); return result;}
     catch(e) {try {db.exec("ROLLBACK");} catch {} throw e;}
   }
-  function reserve(insert,digest,userId) {
+  function reserve(insert,digest,userId,grant) {
     let lock;
     try {
       const ok=transaction(()=>{
         if (insert.run(digest).changes!==1) return false;
+        if (policy && !policy.bind(grant)) fail("FORBIDDEN");
         const run=randomUUID();
         lock=new DatabaseSync(filename(run));
         lock.exec("CREATE TABLE marker(id TEXT PRIMARY KEY) STRICT");
@@ -101,6 +102,7 @@ function createControl(db,directory) {
       if (!expected || reason!==expected || report.snapshot!==snapshot) return false;
       const owner=db.prepare("SELECT executor FROM simulation_owners_v1 WHERE digest=?").get(digest);
       if (owner.executor===hash(userId)) return false;
+      if (policy && !policy.reconcile(digest,userId)) return false;
       db.prepare("INSERT INTO simulation_reviews_v1(digest,snapshot,reviewer,reason) VALUES (?,?,?,?)")
         .run(digest,snapshot,hash(userId),reason);
       return true;

@@ -1,0 +1,153 @@
+"use strict";
+const {createHash,randomUUID}=require("node:crypto");
+const hash=x=>createHash("sha256").update(JSON.stringify(x)).digest("hex");
+const uuid=x=>typeof x==="string" && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(x);
+const validDigest=x=>typeof x==="string" && /^[a-f0-9]{64}$/.test(x);
+const paths=["data_news.json","data_events.json"];
+const roles=["approve","simulate","reconcile"];
+const fail=code=>{throw Error(code);};
+function fingerprint({id,digest,path,authorId,reviewerId,decisionId}) {
+  return hash([id,digest,path,authorId,reviewerId,decisionId]);
+}
+
+function createGovernance(db,{verifySession,authorizeGovernance,readProposal,clock=Date.now}) {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS appointments(
+      id TEXT PRIMARY KEY, subject TEXT NOT NULL, role TEXT NOT NULL, path TEXT NOT NULL,
+      starts INTEGER NOT NULL, ends INTEGER NOT NULL, issuer TEXT NOT NULL, issued INTEGER NOT NULL
+    ) STRICT;
+    CREATE TABLE IF NOT EXISTS revocations(
+      id TEXT PRIMARY KEY REFERENCES appointments(id), issuer TEXT NOT NULL, revoked INTEGER NOT NULL
+    ) STRICT;
+    CREATE TABLE IF NOT EXISTS confirmations(
+      binding TEXT PRIMARY KEY, appointment TEXT NOT NULL REFERENCES appointments(id), confirmed INTEGER NOT NULL
+    ) STRICT;
+    CREATE TABLE IF NOT EXISTS assignments(
+      digest TEXT PRIMARY KEY, path TEXT NOT NULL, author TEXT NOT NULL, reviewer TEXT NOT NULL,
+      executor TEXT NOT NULL, approval TEXT NOT NULL, execution TEXT NOT NULL
+    ) STRICT;
+    CREATE TABLE IF NOT EXISTS reconciliation_assignments(
+      digest TEXT PRIMARY KEY, appointment TEXT NOT NULL REFERENCES appointments(id)
+    ) STRICT;
+  `);
+  const active=db.prepare(`SELECT a.id FROM appointments a LEFT JOIN revocations r USING(id)
+    WHERE r.id IS NULL AND subject=? AND role=? AND path=? AND starts<=? AND ends>?`);
+  function now() {
+    const t=clock();
+    if (!Number.isSafeInteger(t) || t<0) fail("INVALID_TIME");
+    return t;
+  }
+  function current(subject,role,path,t) {return active.get(subject,role,path,t,t)?.id;}
+  function transaction(fn) {
+    try {
+      db.exec("BEGIN IMMEDIATE");
+      try {const value=fn(now());db.exec("COMMIT");return value;}
+      catch(e) {db.exec("ROLLBACK");throw e;}
+    } catch(e) {
+      if (["CONFLICT","FORBIDDEN"].includes(e.message)) throw e;
+      fail("GOVERNANCE_UNAVAILABLE");
+    }
+  }
+  async function trusted(fn,arg) {
+    if (typeof fn!=="function") fail("FORBIDDEN");
+    try {return structuredClone(await fn(arg));} catch {fail("PROVIDER_UNAVAILABLE");}
+  }
+  async function session(bearer) {
+    if (typeof bearer!=="string" || !bearer || bearer.length>16384) fail("INVALID_REQUEST");
+    const a=await trusted(verifySession,bearer);
+    if (!uuid(a?.userId) || !uuid(a.sessionId) || a.role!=="administrator" ||
+        a.aal!=="aal2" || a.active!==true || a.sessionValid!==true) fail("FORBIDDEN");
+    return {userId:a.userId,sessionId:a.sessionId};
+  }
+  async function permit(bearer,grant) {
+    const actor=await session(bearer);
+    if (await trusted(authorizeGovernance,Object.freeze({...grant,...actor}))!==true) fail("FORBIDDEN");
+    const again=await session(bearer);
+    if (actor.userId!==again.userId || actor.sessionId!==again.sessionId) fail("FORBIDDEN");
+    return actor.userId;
+  }
+  async function appoint({bearer,subjectId,role,path,starts,ends}) {
+    if (!uuid(subjectId) || !roles.includes(role) || !paths.includes(path) ||
+        !Number.isSafeInteger(starts) || !Number.isSafeInteger(ends) || starts<0 || starts>=ends)
+      fail("INVALID_REQUEST");
+    const issuer=await permit(bearer,{action:"appoint",subjectId,role,path,starts,ends});
+    if (issuer===subjectId) fail("FORBIDDEN");
+    return transaction(t=>{
+      if (ends<=t) fail("CONFLICT");
+      const subject=hash(subjectId),id=randomUUID();
+      if (db.prepare(`SELECT 1 FROM appointments a LEFT JOIN revocations r USING(id)
+          WHERE r.id IS NULL AND subject=? AND role=? AND path=? AND starts<? AND ends>?`)
+          .get(subject,role,path,ends,starts)) fail("CONFLICT");
+      db.prepare("INSERT INTO appointments VALUES (?,?,?,?,?,?,?,?)")
+        .run(id,subject,role,path,starts,ends,hash(issuer),t);
+      return id;
+    });
+  }
+  async function revoke({bearer,id}) {
+    if (!uuid(id)) fail("INVALID_REQUEST");
+    const issuer=await permit(bearer,{action:"revoke",id});
+    return transaction(t=>{
+      const result=db.prepare(`INSERT INTO revocations SELECT id,?,? FROM appointments
+        WHERE id=? AND NOT EXISTS (SELECT 1 FROM revocations WHERE id=?)`).run(hash(issuer),t,id,id);
+      if (!result.changes) fail("CONFLICT");
+      return true;
+    });
+  }
+  async function audit({bearer}) {
+    await permit(bearer,{action:"audit"});
+    return transaction(()=>db.prepare(`SELECT a.*,r.issuer AS revoked_by,r.revoked FROM appointments a
+      LEFT JOIN revocations r USING(id) ORDER BY a.issued,a.rowid`).all());
+  }
+  // Attest an existing decision from a trusted proposal source. Never approve client content.
+  async function confirmApproval({bearer,id,digest}) {
+    if (!uuid(id) || !validDigest(digest)) fail("INVALID_REQUEST");
+    const p=await trusted(readProposal,id);
+    if (p?.id!==id || !uuid(p.authorId) || !uuid(p.reviewerId) || !uuid(p.decisionId) ||
+        p.authorId===p.reviewerId || p.status!=="approved" || p.approvedDigest!==digest ||
+        !paths.includes(p.path) || typeof p.content!=="string" || Buffer.byteLength(p.content)>262144 ||
+        typeof p.baseSha!=="string" || !/^[0-9a-f]{40}$/.test(p.baseSha) ||
+        hash({path:p.path,baseSha:p.baseSha,content:p.content})!==digest) fail("INVALID_APPROVAL");
+    const binding=fingerprint({...p,digest});
+    const actor=await permit(bearer,{action:"confirmApproval",id,digest,path:p.path,decisionId:p.decisionId});
+    if (actor!==p.reviewerId) fail("FORBIDDEN");
+    return transaction(t=>{
+      const appointment=current(hash(actor),"approve",p.path,t);
+      if (!appointment) fail("FORBIDDEN");
+      if (!db.prepare("INSERT INTO confirmations VALUES (?,?,?) ON CONFLICT DO NOTHING")
+          .run(binding,appointment,t).changes) fail("CONFLICT");
+      return true;
+    });
+  }
+  function eligible(g,t=now()) {
+    const {authorId,reviewerId,userId,path}=g;
+    if (new Set([authorId,reviewerId,userId]).size!==3) return false;
+    const approval=current(hash(reviewerId),"approve",path,t);
+    const execution=current(hash(userId),"simulate",path,t);
+    if (!approval || !execution || approval!==db.prepare("SELECT appointment FROM confirmations WHERE binding=?")
+        .get(fingerprint(g))?.appointment) return false;
+    return {approval,execution};
+  }
+  // Called only inside the journal transaction.
+  function bind(g) {
+    const ids=eligible(g);
+    if (!ids) return false;
+    db.prepare("INSERT INTO assignments VALUES (?,?,?,?,?,?,?)").run(g.digest,g.path,
+      hash(g.authorId),hash(g.reviewerId),hash(g.userId),ids.approval,ids.execution);
+    return true;
+  }
+  function ongoing(digest) {
+    const a=db.prepare("SELECT * FROM assignments WHERE digest=?").get(digest),t=now();
+    return !!a && a.approval===current(a.reviewer,"approve",a.path,t) &&
+      a.execution===current(a.executor,"simulate",a.path,t);
+  }
+  function reconcile(digest,userId) {
+    const a=db.prepare("SELECT * FROM assignments WHERE digest=?").get(digest),subject=hash(userId);
+    if (!a || [a.author,a.reviewer,a.executor].includes(subject)) return false;
+    const appointment=current(subject,"reconcile",a.path,now());
+    if (!appointment) return false;
+    db.prepare("INSERT INTO reconciliation_assignments VALUES (?,?)").run(digest,appointment);
+    return true;
+  }
+  return {api:Object.freeze({appoint,revoke,audit,confirmApproval}),eligible,bind,ongoing,reconcile,transaction};
+}
+module.exports={createGovernance};
