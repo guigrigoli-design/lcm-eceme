@@ -14,7 +14,14 @@ async function readTrusted(provider, ...args) {
 }
 
 // Server-side adapters only. No transport or hosted journal can be injected.
-function createSimulator({readProposal, verifySession, readHead, authorize}) {
+function createSimulator(providers) { return buildSimulator(providers); }
+
+function createPersistentSimulator(providers, directory) {
+  const {openLocalJournal}=require("./local-simulation-journal.cjs");
+  return buildSimulator(providers, openLocalJournal(directory));
+}
+
+function buildSimulator({readProposal, verifySession, readHead, authorize}, local) {
   const runs = new Map();
   async function simulate({id, bearer, digest}) {
     if (!uuid(id) || typeof digest !== "string" || !/^[0-9a-f]{64}$/.test(digest) ||
@@ -45,12 +52,20 @@ function createSimulator({readProposal, verifySession, readHead, authorize}) {
     const stages = [];
     const journal = {
       reserve() {
-        if (runs.has(digest)) return false;
-        runs.set(digest, stages);
+        if (local) {
+          if (!local.reserve(digest)) return false;
+        } else {
+          if (runs.has(digest)) return false;
+          runs.set(digest, stages);
+        }
         stages.push("reserved");
         return true;
       },
-      record({state}) { stages.push(state); return true; }
+      record({state}) {
+        if (local && !local.append(digest, stages.length, state)) return false;
+        stages.push(state);
+        return true;
+      }
     };
     // Synthetic IDs are confined to the writer. Never expose its real-write success envelope.
     const github = {
@@ -65,6 +80,7 @@ function createSimulator({readProposal, verifySession, readHead, authorize}) {
     return {kind:"simulation-only", digest, path:plan.path, baseSha:plan.baseSha,
       bytes:Buffer.byteLength(plan.content), stages:[...stages], published:false};
   }
+  if (local) return Object.freeze({simulate, history:local.history, close:local.close});
   return Object.freeze({simulate, history:digest => [...(runs.get(digest) || [])]});
 }
-module.exports = {createSimulator};
+module.exports = {createSimulator, createPersistentSimulator};
