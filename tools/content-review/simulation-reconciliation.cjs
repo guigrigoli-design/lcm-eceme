@@ -139,4 +139,4 @@ function reviewService(local,{verifySession,authorize}) {
     return local.inspect(digest);
   };
 }
-module.exports={createControl,reviewService};
+module.exports={createControl,reviewService,classify};
