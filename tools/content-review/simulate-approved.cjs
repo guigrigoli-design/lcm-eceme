@@ -50,7 +50,7 @@ function buildSimulator({readProposal, verifySession, readHead, authorize, autho
       const current = hash(grant);
       if (binding && current !== binding) deny("CHANGED_CONTEXT");
       if (await readTrusted(authorize, Object.freeze(grant)) !== true) deny("FORBIDDEN");
-      if (local && !local.eligible(grant)) deny("FORBIDDEN");
+      if (local && !local.eligible(grant,owned)) deny("FORBIDDEN");
       currentGrant=grant;
       binding = current;
       plan ??= Object.freeze({kind:"review-plan-only", repository:"guigrigoli-design/lcm-eceme",
@@ -87,7 +87,7 @@ function buildSimulator({readProposal, verifySession, readHead, authorize, autho
     };
     const submit = createSubmission({verifySession:verify, prepare:()=>plan, readHead:async()=>{
       const head=await readTrusted(readHead);
-      if (local?.governance && !local.eligible(currentGrant)) deny("FORBIDDEN");
+      if (local?.governance && !local.eligible(currentGrant,owned)) deny("FORBIDDEN");
       return head;
     }, journal, github});
     try { await submit({bearer, approvedDigest:digest}); }
