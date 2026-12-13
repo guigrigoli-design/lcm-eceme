@@ -21,7 +21,7 @@ function createPersistentSimulator(providers, directory) {
   return buildSimulator(providers, openLocalJournal(directory));
 }
 
-function buildSimulator({readProposal, verifySession, readHead, authorize}, local) {
+function buildSimulator({readProposal, verifySession, readHead, authorize, authorizeReconciliation}, local) {
   const runs = new Map();
   async function simulate({id, bearer, digest}) {
     if (!uuid(id) || typeof digest !== "string" || !/^[0-9a-f]{64}$/.test(digest) ||
@@ -50,10 +50,12 @@ function buildSimulator({readProposal, verifySession, readHead, authorize}, loca
       return actor;
     };
     const stages = [];
+    let owned=false;
     const journal = {
       reserve() {
         if (local) {
-          if (!local.reserve(digest)) return false;
+          if (!local.reserve(digest,plan.actorId)) return false;
+          owned=true;
         } else {
           if (runs.has(digest)) return false;
           runs.set(digest, stages);
@@ -76,11 +78,17 @@ function buildSimulator({readProposal, verifySession, readHead, authorize}, loca
       createDraftPR: () => 1
     };
     const submit = createSubmission({verifySession:verify, prepare:()=>plan, readHead:()=>readTrusted(readHead), journal, github});
-    await submit({bearer, approvedDigest:digest});
+    try { await submit({bearer, approvedDigest:digest}); }
+    finally { if (owned) local.release(digest); }
     return {kind:"simulation-only", digest, path:plan.path, baseSha:plan.baseSha,
       bytes:Buffer.byteLength(plan.content), stages:[...stages], published:false};
   }
-  if (local) return Object.freeze({simulate, history:local.history, close:local.close});
+  if (local) {
+    const {reviewService}=require("./simulation-reconciliation.cjs");
+    return Object.freeze({simulate, history:local.history, close:local.close,
+      inspect:local.inspect, pending:local.pending,
+      reconcile:reviewService(local,{verifySession,authorize:authorizeReconciliation})});
+  }
   return Object.freeze({simulate, history:digest => [...(runs.get(digest) || [])]});
 }
 module.exports = {createSimulator, createPersistentSimulator};
