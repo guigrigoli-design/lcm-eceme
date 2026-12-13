@@ -3,8 +3,8 @@ on:
   push:
     branches: ['dev/03c-write-protocol']
   pull_request:
-    branches: ['dev/03c-review-gate', main]
-    paths: ['tools/content-review/**','tests/content-review-write.test.cjs','tests/content-review-simulate-approved.test.cjs','tests/fixtures/content-sandbox.json','js/content-safety.js','.github/workflows/content-write.yml']
+    branches: ['dev/03c-review-gate', 'dev/03g5d-isolated', main]
+    paths: ['tools/content-review/**','tests/content-review-write.test.cjs','tests/content-review-simulate-approved.test.cjs','tests/content-review-persistence.test.cjs','tests/fixtures/content-sandbox.json','js/content-safety.js','.github/workflows/content-write.yml']
 permissions:
   contents: read
 jobs:
@@ -19,5 +19,7 @@ jobs:
       - run: node --test tests/content-review-write.test.cjs
       - name: Approved proposal simulation
         run: node --test tests/content-review-simulate-approved.test.cjs
+      - name: Local journal and process concurrency
+        run: node --test tests/content-review-persistence.test.cjs
       - run: npm run build
       - run: npm run test:dist
