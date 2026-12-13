@@ -31,7 +31,7 @@ function openLocalJournal(directory,providers) {
         CHECK((seq=0)=(stage='reserved'))
       ) STRICT;
     `);
-    const policy=providers && require("./simulation-governance.cjs").createGovernance(db,providers);
+    const policy=providers && require("./simulation-governance.cjs").createGovernance(db,providers,file);
     const control=require("./simulation-reconciliation.cjs").createControl(db,directory,policy);
     // The unique insert and owner metadata commit together.
     // No read-before-write check, lease expiry or automatic replay.

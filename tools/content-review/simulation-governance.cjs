@@ -10,7 +10,7 @@ function fingerprint({id,digest,path,authorId,reviewerId,decisionId}) {
   return hash([id,digest,path,authorId,reviewerId,decisionId]);
 }
 
-function createGovernance(db,{verifySession,authorizeGovernance,readProposal,clock=Date.now}) {
+function createGovernance(db,{verifySession,authorizeGovernance,readProposal,clock=Date.now,readRetentionPolicy},file) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS appointments(
       id TEXT PRIMARY KEY, subject TEXT NOT NULL, role TEXT NOT NULL, path TEXT NOT NULL,
@@ -148,6 +148,14 @@ function createGovernance(db,{verifySession,authorizeGovernance,readProposal,clo
     db.prepare("INSERT INTO reconciliation_assignments VALUES (?,?)").run(digest,appointment);
     return true;
   }
-  return {api:Object.freeze({appoint,revoke,audit,confirmApproval}),eligible,bind,ongoing,reconcile,transaction};
+  async function retention({bearer}) {
+    const initial=await session(bearer);
+    const actor=await permit(bearer,{action:"retentionReport"});
+    const policy=await trusted(readRetentionPolicy,Object.freeze({action:"retentionReport",userId:actor}));
+    const current=await session(bearer);
+    if (current.userId!==actor || initial.userId!==actor || initial.sessionId!==current.sessionId || !db.isOpen) fail("FORBIDDEN");
+    return require("./simulation-retention.cjs").retentionReport(file,policy,now());
+  }
+  return {api:Object.freeze({appoint,revoke,audit,confirmApproval,retention}),eligible,bind,ongoing,reconcile,transaction};
 }
 module.exports={createGovernance};
