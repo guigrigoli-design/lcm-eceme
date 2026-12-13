@@ -1,0 +1,64 @@
+"use strict";
+const {createHash} = require("node:crypto");
+const {createSubmission} = require("./writer.cjs");
+
+const uuid = value => typeof value === "string" &&
+  /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(value);
+const hash = value => createHash("sha256").update(JSON.stringify(value)).digest("hex");
+const deny = code => { throw new Error(code); };
+
+// Server-side adapters only. No transport or hosted journal can be injected.
+function createSimulator({readProposal, verifySession, readHead, authorize}) {
+  const runs = new Map();
+  async function simulate({id, bearer, digest}) {
+    if (!uuid(id) || typeof digest !== "string" || !/^[0-9a-f]{64}$/.test(digest) ||
+        typeof bearer !== "string" || !bearer || bearer.length > 16384) deny("INVALID_REQUEST");
+    let binding, plan;
+    const verify = async () => {
+      const actor = structuredClone(await verifySession(bearer));
+      if (!uuid(actor?.userId) || !uuid(actor.sessionId) || actor.role !== "administrator" ||
+          actor.active !== true || actor.sessionValid !== true || actor.aal !== "aal2") deny("FORBIDDEN");
+      const p = structuredClone(await readProposal(id));
+      if (p?.id !== id || p.status !== "approved" || !uuid(p.authorId) ||
+          !uuid(p.reviewerId) || p.authorId === p.reviewerId || !uuid(p.decisionId) ||
+          p.approvedDigest !== digest) deny("INVALID_APPROVAL");
+      const {path, baseSha, content} = p;
+      if (typeof baseSha !== "string" || !/^[a-f0-9]{40}$/.test(baseSha) || typeof path !== "string" ||
+          typeof content !== "string" || Buffer.byteLength(content) > 262144 ||
+          hash({path, baseSha, content}) !== digest) deny("INTEGRITY");
+      const grant = {action:"simulate", id, digest, baseSha, path, decisionId:p.decisionId,
+        authorId:p.authorId, reviewerId:p.reviewerId, userId:actor.userId, sessionId:actor.sessionId};
+      const current = hash(grant);
+      if (binding && current !== binding) deny("CHANGED_CONTEXT");
+      if (await authorize(Object.freeze(grant)) !== true) deny("FORBIDDEN");
+      binding = current;
+      plan ??= Object.freeze({kind:"review-plan-only", repository:"guigrigoli-design/lcm-eceme",
+        baseBranch:"main", requiresHumanReview:true, actorId:actor.userId, path, baseSha, content, digest});
+      return actor;
+    };
+    const stages = [];
+    const journal = {
+      reserve() {
+        if (runs.has(digest)) return false;
+        runs.set(digest, stages);
+        stages.push("reserved");
+        return true;
+      },
+      record({state}) { stages.push(state); return true; }
+    };
+    // Synthetic IDs are confined to the writer. Never expose its real-write success envelope.
+    const github = {
+      baseTree: p => hash(["base",p.baseSha]).slice(0,40),
+      createTree: (p,base) => hash(["tree",base,p.digest]).slice(0,40),
+      createCommit: (p,tree) => hash(["commit",tree,p.baseSha]).slice(0,40),
+      createRef: p => "content-review/" + p.digest,
+      createDraftPR: () => 1
+    };
+    const submit = createSubmission({verifySession:verify, prepare:()=>plan, readHead, journal, github});
+    await submit({bearer, approvedDigest:digest});
+    return {kind:"simulation-only", digest, path:plan.path, baseSha:plan.baseSha,
+      bytes:Buffer.byteLength(plan.content), stages:[...stages], published:false};
+  }
+  return Object.freeze({simulate, history:digest => [...(runs.get(digest) || [])]});
+}
+module.exports = {createSimulator};
