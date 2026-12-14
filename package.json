@@ -2,7 +2,7 @@
   "name": "lcm-quality",
   "private": true,
   "scripts": {
-    "test": "node --test tests/core-checks.cjs",
+    "test": "node --test tests/core-checks.cjs tests/content-review-contract.test.cjs tests/content-review-integrated.test.cjs",
     "test:browser": "playwright test",
     "build": "node scripts/build-static.cjs",
     "test:dist": "node scripts/test-dist.cjs",
