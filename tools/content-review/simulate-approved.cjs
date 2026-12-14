@@ -1,5 +1,7 @@
 "use strict";
 const {createHash} = require("node:crypto");
+const {repository}=require("./simulation-scope.cjs");
+const {executionGrant}=require("./approval-contract.cjs");
 const {createSubmission} = require("./writer.cjs");
 
 const uuid = value => typeof value === "string" &&
@@ -29,15 +31,16 @@ function createGovernedSimulator(providers,directory) {
 
 function buildSimulator({readProposal, verifySession, readHead, authorize, authorizeReconciliation}, local) {
   const runs = new Map();
-  async function simulate({id, bearer, digest}) {
+  async function simulate({id, bearer, digest},expectedGrant) {
     if (!uuid(id) || typeof digest !== "string" || !/^[0-9a-f]{64}$/.test(digest) ||
         typeof bearer !== "string" || !bearer || bearer.length > 16384) deny("INVALID_REQUEST");
-    let binding, plan, currentGrant;
+    let binding=expectedGrant && hash(expectedGrant), plan, currentGrant;
     const verify = async () => {
       const actor = await readTrusted(verifySession, bearer);
       if (!uuid(actor?.userId) || !uuid(actor.sessionId) || actor.role !== "administrator" ||
           actor.active !== true || actor.sessionValid !== true || actor.aal !== "aal2") deny("FORBIDDEN");
       const p = await readTrusted(readProposal, id);
+      if(!local?.governance && p && (Object.hasOwn(p,"review")||Object.hasOwn(p,"repository")))deny("INVALID_APPROVAL");
       if (p?.id !== id || p.status !== "approved" || !uuid(p.authorId) ||
           !uuid(p.reviewerId) || p.authorId === p.reviewerId || !uuid(p.decisionId) ||
           p.approvedDigest !== digest) deny("INVALID_APPROVAL");
@@ -45,7 +48,7 @@ function buildSimulator({readProposal, verifySession, readHead, authorize, autho
       if (typeof baseSha !== "string" || !/^[a-f0-9]{40}$/.test(baseSha) || typeof path !== "string" ||
           typeof content !== "string" || Buffer.byteLength(content) > 262144 ||
           hash({path, baseSha, content}) !== digest) deny("INTEGRITY");
-      const grant = {action:"simulate", id, digest, baseSha, path, decisionId:p.decisionId,
+      const grant = local?.governance ? executionGrant(p,actor) : {action:"simulate", id, digest, baseSha, path, decisionId:p.decisionId,
         authorId:p.authorId, reviewerId:p.reviewerId, userId:actor.userId, sessionId:actor.sessionId};
       const current = hash(grant);
       if (binding && current !== binding) deny("CHANGED_CONTEXT");
@@ -53,7 +56,7 @@ function buildSimulator({readProposal, verifySession, readHead, authorize, autho
       if (local && !local.eligible(grant,owned)) deny("FORBIDDEN");
       currentGrant=grant;
       binding = current;
-      plan ??= Object.freeze({kind:"review-plan-only", repository:"guigrigoli-design/lcm-eceme",
+      plan ??= Object.freeze({kind:"review-plan-only", repository,
         baseBranch:"main", requiresHumanReview:true, actorId:actor.userId, path, baseSha, content, digest});
       return actor;
     };
@@ -97,7 +100,10 @@ function buildSimulator({readProposal, verifySession, readHead, authorize, autho
   }
   if (local) {
     const {reviewService}=require("./simulation-reconciliation.cjs");
-    return Object.freeze({simulate, history:local.history, close:local.close,
+    const read=reviewService(local,{verifySession,authorize:authorizeReconciliation},true);
+    const reviewView=({digest,bearer})=>read({digest,bearer,snapshot:local.inspect(digest).snapshot});
+    return Object.freeze({simulate,...(local.governance?{reviewView,eligible:grant=>local.eligible(grant,false)}:{}),
+      history:local.history, close:local.close,
       inspect:local.inspect, pending:local.pending, governance:local.governance,
       reconcile:reviewService(local,{verifySession,authorize:authorizeReconciliation})});
   }

@@ -14,6 +14,12 @@ function fixture(t,type="news") {
   const digest=createHash("sha256").update(JSON.stringify(plan)).digest("hex");
   const p={...plan,id:randomUUID(),authorId:actors.author.userId,reviewerId:actors.reviewer.userId,
     decisionId:randomUUID(),approvedDigest:digest,status:"approved"};
+  p.repository=require("../../tools/content-review/simulation-scope.cjs").repository;
+  const draftId=randomUUID(),version=1,lifecycleRevision=0;
+  const contentDigest=createHash("sha256").update(p.content).digest("hex");
+  const evidenceHash=createHash("sha256").update(["lcm-review-decision-v1",p.id,"editorial",draftId,
+    version,lifecycleRevision,p.baseSha,contentDigest,p.reviewerId].join("|")).digest("hex");
+  p.review={kind:"editorial",draftId,version,lifecycleRevision,contentDigest,evidenceHash,reasonCode:"verified_content"};
   const state={dir,time:1000,actors,p,digest,checks:0};
   const providers={readRetentionPolicy:()=>state.readPolicy(),readProposal:()=>p,verifySession:key=>actors[key],clock:()=>state.time,
     authorize:()=>true,authorizeReconciliation:()=>true,
