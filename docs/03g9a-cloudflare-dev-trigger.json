@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "worker": "lcm-eceme-dev",
+  "targetBranch": "integration/03g9a-dev-functional",
+  "baseCommit": "2ad0b71c54b90aaf632fd83e18338576ff74e6af",
+  "trigger": "initial-private-build",
+  "command": "node scripts/cloudflare-protected-dev.cjs --upload",
+  "previewsEnabled": false,
+  "promoteTraffic": false,
+  "productionExcluded": true
+}
