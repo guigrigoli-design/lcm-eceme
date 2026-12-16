@@ -35,8 +35,9 @@ function render(s){
 if(!window.supabase?.createClient){render({phase:"login",error:"Serviço de autenticação indisponível."});$("login").querySelectorAll("input,button").forEach(e=>e.disabled=true);return;}
 const callback=new URLSearchParams(location.hash.slice(1));
 const setupLink=["invite","recovery"].includes(callback.get("type"));
-if(!window.LCM_DEV_AUTH||!["local-test","development","production-candidate"].includes(window.LCM_DEV_AUTH.environment)||(window.LCM_DEV_AUTH.environment==="production-candidate"&&(location.origin!=="https://cienciasmilitares.org"||window.LCM_DEV_AUTH.url!=="https://fskzxgkvblyltxkkjmqs.supabase.co"))){render({phase:"login",error:"Ambiente de homologação não configurado."});$("login").querySelectorAll("input,button").forEach(e=>e.disabled=true);return;}
+if(!window.LCM_DEV_AUTH||!["local-test","development","production-candidate"].includes(window.LCM_DEV_AUTH.environment)||(window.LCM_DEV_AUTH.environment==="development"&&(location.origin!=="https://lcm-eceme-dev.guigrigoli.workers.dev"||window.LCM_DEV_AUTH.url!=="https://myfgimscxvczmkhxunij.supabase.co"))||(window.LCM_DEV_AUTH.environment==="production-candidate"&&(location.origin!=="https://cienciasmilitares.org"||window.LCM_DEV_AUTH.url!=="https://fskzxgkvblyltxkkjmqs.supabase.co"))){render({phase:"login",error:"Ambiente de homologação não configurado."});$("login").querySelectorAll("input,button").forEach(e=>e.disabled=true);return;}
 const invitesEnabled=LCM_DEV_AUTH.invitesEnabled===true;
+const profilesReadOnly=LCM_DEV_AUTH.profileWritesEnabled===false;
 if(invitesEnabled)ltext($("invite-mode"),"Convites restritos à homologação autorizada.");
 const client=window.supabase.createClient(LCM_DEV_AUTH.url,LCM_DEV_AUTH.publishableKey,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:true,flowType:"implicit"}});
 const controller=createLcmAuthController(client,render);
@@ -117,7 +118,7 @@ async function loadProfiles(){
    name.textContent=p.display_name;ldynamic(detail,()=>tr(profileLabels[p.role]||"Perfil")+" • "+tr("Domínio")+" "+(p.domain_id??tr("não atribuído"))+" • "+tr(p.active?"Ativo":"Inativo"));
    button.type="button";ltext(button,p.active?"Desativar acesso":"Reativar acesso");button.dataset.deactivate=String(p.active);
    button.onclick=async()=>{
-    if(!isAdmin()||epoch!==profilesEpoch)return;
+    if(profilesReadOnly||!isAdmin()||epoch!==profilesEpoch)return;
     if(!window.confirm(tr(p.active?"Desativar o acesso de {{name}}?":"Reativar o acesso de {{name}}?",{name:p.display_name})))return;
     button.disabled=true;ltext(status,"Validando alteração...");
     try{
@@ -128,7 +129,7 @@ async function loadProfiles(){
     }catch{if(epoch===profilesEpoch)ltext(status,"Não foi possível confirmar a alteração.");}
     finally{if(epoch===profilesEpoch)button.disabled=false;}
    };
-   li.append(name,detail,button);list.append(li);
+   li.append(name,detail);if(!profilesReadOnly)li.append(button);list.append(li);
   }
  }catch{if(epoch===profilesEpoch)ltext(status,"Não foi possível consultar os perfis.");}
  finally{if(epoch===profilesEpoch)$("profiles-refresh").disabled=false;}
