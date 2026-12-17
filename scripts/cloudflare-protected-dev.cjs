@@ -8,7 +8,7 @@ const site="https://github.com/guigrigoli-design/lcm-eceme.git",sandbox="https:/
 const stageSource="57a997f165762295dbe2ca97a23afa4d3e3d5c4b",runtimeSource="52ec60d855f08564db9512d34c5edcb61cff3d1c";
 const currentDigest="431f3a5f9ce5f716cd8a83d1d4db19557ee4010043f5ce36970b3e12a164e943";
 const wrangler="wrangler@4.171.1";
-const requiredSecrets=["LCM_ACCESS_ALLOWED_EMAIL","LCM_ACCESS_AUDIENCE","LCM_ACCESS_TEAM_ORIGIN","LCM_DEV_PUBLISHABLE_KEY","LCM_DEV_SNAPSHOT_DIGEST"];
+const requiredSecrets=["LCM_ACCESS_ALLOWED_EMAIL","LCM_ACCESS_AUDIENCE","LCM_ACCESS_TEAM_ORIGIN","LCM_DEV_PUBLISHABLE_KEY","LCM_DEV_SNAPSHOT_DIGEST","LCM_DEV_DRAFT_HMAC_SECRET"];
 function guard(env,head,nodeVersion){
  assert.equal(env.WORKERS_CI,"1","CLOUDFLARE_PRIVATE_BUILD_REQUIRED");
  assert.equal(env.WORKERS_CI_BRANCH,branch,"DEV_BRANCH_REQUIRED");
@@ -40,7 +40,7 @@ function clonePinned({work,env,remote,dirName,revisions,checkout,main=false}){
  else for(const rev of revisions)git("fetch","--no-tags","--depth=1","origin",rev);
  git("checkout","--detach","--quiet",checkout);assert.equal(git("rev-parse","HEAD"),checkout,"CHECKOUT_MISMATCH");return dir;
 }
-function uploadArgs(){return ["--offline","--yes","--package="+wrangler,"--","wrangler","versions","upload","--config","wrangler.dev.json","--name",plan.target.worker,"--keep-vars","--strict","--message","LCM DEV protected integrated candidate (no promotion)"];}
+function uploadArgs(){return ["--offline","--yes","--package="+wrangler,"--","wrangler","versions","upload","--config","wrangler.dev.json","--name",plan.target.worker,"--keep-vars","--strict","--message","LCM DEV persistent drafts candidate (no promotion)"];}
 function prepareAndUpload(env){
  const head=call("git",["rev-parse","HEAD"],{cwd:root,env:isolatedEnv(env,os.tmpdir()),label:"GIT_HEAD_FAILED"}).trim();
  guard(env,head,process.versions.node);
@@ -62,13 +62,13 @@ function prepareAndUpload(env){
   const matches=raw.split("\n").filter(s=>s.startsWith("LCM_RESULT "));assert.equal(matches.length,1,"COMPOSE_RESULT_MISSING");
   const result=JSON.parse(matches[0].slice(11)),dest=readPrivateDir(work,result,"privateDirectory");
   assert.equal(result.worker,plan.target.worker);assert.equal(result.snapshotDigest,currentDigest);assert.equal(result.publicDigest,plan.source.expectedPublicDigest);assert.equal(result.hostedAuthVerified,false);
-  const cpath=path.join(dest,"wrangler.dev.json"),config=JSON.parse(fs.readFileSync(cpath,"utf8"));
+  const draftIntegration=require("../03g9c/dev-drafts/integrate.cjs").integrate(dest);\n  assert.equal(draftIntegration.assetIncrement,2);assert.equal(draftIntegration.draftOnly,true);assert.equal(draftIntegration.editorialWritesEnabled,false);\n  const cpath=path.join(dest,"wrangler.dev.json"),config=JSON.parse(fs.readFileSync(cpath,"utf8"));
   require("./compose-protected-dev.cjs").verifyConfig(JSON.stringify(config));
   // Only a declaration of required pre-existing secrets, never new secret values.
   config.secrets={required:requiredSecrets};config.keep_vars=true;fs.writeFileSync(cpath,JSON.stringify(config,null,2)+"\n",{mode:0o600});
   // Build bundle with no credentials first; no traffic/route mutation.
   call("npm",["exec","--offline","--yes","--package="+wrangler,"--","wrangler","deploy","--dry-run","--config","wrangler.dev.json","--name",plan.target.worker],{cwd:dest,env:safe,label:"PRIVATE_WRANGLER_DRY_RUN_FAILED"});
-  console.log("LCM private DEV build verified: "+result.assets+" assets, exact RC4 snapshot, "+result.publicDigest);
+  console.log("LCM private DEV build verified: "+(result.assets+draftIntegration.assetIncrement)+" assets, exact RC4 snapshot, "+result.publicDigest+"; draft persistence only");
   // Only the final official versions upload receives the build runner's existing token. Do not use deploy.
   const uploadEnv={...safe,CLOUDFLARE_ACCOUNT_ID:account};
   for(const k of ["CLOUDFLARE_API_TOKEN","CF_API_TOKEN","WORKERS_CI","WORKERS_CI_BUILD_UUID","WORKERS_CI_COMMIT_SHA","WORKERS_CI_BRANCH"])if(env[k])uploadEnv[k]=env[k];
@@ -81,3 +81,4 @@ function prepareAndUpload(env){
 }
 module.exports={guard,isolatedEnv,uploadArgs,branch,account};
 if(require.main===module){try{assert(process.argv.length===3&&process.argv[2]==="--upload","EXPLICIT_UPLOAD_COMMAND_REQUIRED");prepareAndUpload(process.env);}catch(e){console.error("LCM_PROTECTED_BUILD_STOPPED:",/^[A-Z][A-Z0-9_]*$/.test(e.message)?e.message:e.code??e.name);process.exitCode=1;}}
+
