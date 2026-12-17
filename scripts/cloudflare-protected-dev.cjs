@@ -62,7 +62,9 @@ function prepareAndUpload(env){
   const matches=raw.split("\n").filter(s=>s.startsWith("LCM_RESULT "));assert.equal(matches.length,1,"COMPOSE_RESULT_MISSING");
   const result=JSON.parse(matches[0].slice(11)),dest=readPrivateDir(work,result,"privateDirectory");
   assert.equal(result.worker,plan.target.worker);assert.equal(result.snapshotDigest,currentDigest);assert.equal(result.publicDigest,plan.source.expectedPublicDigest);assert.equal(result.hostedAuthVerified,false);
-  const draftIntegration=require("../03g9c/dev-drafts/integrate.cjs").integrate(dest);\n  assert.equal(draftIntegration.assetIncrement,2);assert.equal(draftIntegration.draftOnly,true);assert.equal(draftIntegration.editorialWritesEnabled,false);\n  const cpath=path.join(dest,"wrangler.dev.json"),config=JSON.parse(fs.readFileSync(cpath,"utf8"));
+  const draftIntegration=require("../03g9c/dev-drafts/integrate.cjs").integrate(dest);
+  assert.equal(draftIntegration.assetIncrement,2);assert.equal(draftIntegration.draftOnly,true);assert.equal(draftIntegration.editorialWritesEnabled,false);
+  const cpath=path.join(dest,"wrangler.dev.json"),config=JSON.parse(fs.readFileSync(cpath,"utf8"));
   require("./compose-protected-dev.cjs").verifyConfig(JSON.stringify(config));
   // Only a declaration of required pre-existing secrets, never new secret values.
   config.secrets={required:requiredSecrets};config.keep_vars=true;fs.writeFileSync(cpath,JSON.stringify(config,null,2)+"\n",{mode:0o600});
