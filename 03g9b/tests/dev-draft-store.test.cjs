@@ -8,7 +8,7 @@ function fixture(over={}){
  const calls=[];let stored=null,archived=false;
  const prepareEditorial=async ({raw})=>{const q=JSON.parse(raw);return {kind:"institutional-dev-editorial-proposal-v1",repository:"guigrigoli-design/lcm-eceme",repositoryId:1137151282,environment:"development",schema:"three-domains-v1",actorId:actor.userId,baseRevision:base,snapshotDigest:digest,requiresHumanReview:true,writeEnabled:false,deployEnabled:false,path:q.path,digest:"d".repeat(64),proposedData:JSON.parse(q.content)}};
  const cfg={mode:"development",authOrigin:"https://myfgimscxvczmkhxunij.supabase.co",publishableKey:"sb_publishable_synthetic",secret,baseRevision:base,snapshotDigest:digest,verifySession:async()=>actor,prepareEditorial,now:()=>1700000000,request:async(url,opt)=>{
-   assert.equal(url,"https://myfgimscxvczmkhxunij.supabase.co/rest/v1/rpc/lcm_dev_draft_v1");assert.equal(opt.headers.Authorization,"Bearer "+bearer);assert.equal(opt.redirect,"error");
+   assert.equal(url,"https://myfgimscxvczmkhxunij.supabase.co/rest/v1/rpc/lcm_dev_draft_v1");assert.equal(opt.headers.Authorization,"Bearer "+bearer);assert.equal(opt.redirect,"manual");
    const {p_request,p_proof}=JSON.parse(opt.body);assert.equal(p_proof,createHmac("sha256",secret).update(p_request).digest("hex"));assert(!opt.body.includes(secret));const q=JSON.parse(p_request);calls.push(q);
    assert.equal(q.actor,actor.userId);assert.equal(q.session,actor.sessionId);assert.equal(q.baseRevision,base);assert.equal(q.snapshotDigest,digest);
    let out;
@@ -44,4 +44,22 @@ test("wrong origin, wrong mode, missing secret rejected; no fallback",()=>{
 test("load rejects corrupt stored content or malformed result",async()=>{
  const row={status:"found",id,path:"data_intro.json",baseRevision:base,snapshotDigest:digest,contentDigest:h,version:1,savedAt:"2026-12-16T00:00:00Z",archived:false,content:"wrong"};
  const f=fixture({request:async()=>new Response(JSON.stringify(row))});await assert.rejects(f.store.load({bearer,id}),/DRAFT_STORE_UNCONFIRMED/);
+});
+
+test("legacy Worker fetch compatibility: no redirects are followed or accepted",async()=>{
+ for(const status of [301,302,303,307,308]){
+  let attempts=0;
+  const f=fixture({request:async(url,opt)=>{
+   attempts++;assert.equal(url,"https://myfgimscxvczmkhxunij.supabase.co/rest/v1/rpc/lcm_dev_draft_v1");
+   // The older Worker runtime rejects redirect:error before network I/O.
+   if(opt.redirect==="error")throw TypeError("Unsupported redirect mode");
+   assert.equal(opt.redirect,"manual");
+   return new Response(null,{status,headers:{Location:"https://redirect.invalid/"}});
+  }});
+  await assert.rejects(f.store.list({bearer}),/DRAFT_STORE_UNCONFIRMED/);
+  assert.equal(attempts,1);
+ }
+ const ok=fixture();assert.equal((await ok.store.list({bearer})).status,"listed");
+ const redirected=fixture({request:async()=>({status:200,redirected:true,body:Response.json({status:"listed",drafts:[]}).body})});
+ await assert.rejects(redirected.store.list({bearer}),/DRAFT_STORE_UNCONFIRMED/);
 });

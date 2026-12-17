@@ -30,7 +30,9 @@ function createDraftStore(cfg){
   const signed=JSON.stringify({kind:"lcm-dev-draft-v1",actor:a.userId,session:a.sessionId,issuedAt,op,baseRevision:cfg.baseRevision,snapshotDigest:cfg.snapshotDigest,...extra});
   if(Buffer.byteLength(signed)>300000)fail("INVALID_ENVELOPE");
   const proof=createHmac("sha256",cfg.secret).update(signed).digest("hex");
-  let r;try{r=await cfg.request(AUTH+"/rest/v1/rpc/lcm_dev_draft_v1",{method:"POST",redirect:"error",cache:"no-store",headers:{apikey:cfg.publishableKey,Authorization:"Bearer "+b,"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({p_request:signed,p_proof:proof}),signal:AbortSignal.timeout(8000)});}catch{fail("DRAFT_STORE_UNCONFIRMED");}
+  // Workers before compatibility date 2026-12-22 reject redirect:"error" before sending.
+  // Manual never follows; the exact HTTP 200 check below rejects every redirect.
+  let r;try{r=await cfg.request(AUTH+"/rest/v1/rpc/lcm_dev_draft_v1",{method:"POST",redirect:"manual",cache:"no-store",headers:{apikey:cfg.publishableKey,Authorization:"Bearer "+b,"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({p_request:signed,p_proof:proof}),signal:AbortSignal.timeout(8000)});}catch{fail("DRAFT_STORE_UNCONFIRMED");}
   if(r?.status!==200||r.redirected||!r.body)fail("DRAFT_STORE_UNCONFIRMED");
   const reader=r.body.getReader(),decoder=new TextDecoder("utf-8",{fatal:true});let raw="",n=0;
   try{for(;;){const {done,value}=await reader.read();if(done)break;n+=value.byteLength;if(n>600000){void reader.cancel().catch(()=>{});fail("DRAFT_STORE_UNCONFIRMED");}raw+=decoder.decode(value,{stream:true});}raw+=decoder.decode();}finally{reader.releaseLock();}
