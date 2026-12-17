@@ -1,0 +1,41 @@
+name: LCM operational DEV candidate build only
+on:
+  push:
+    branches: ['integration/03g9a-dev-functional']
+permissions:
+  contents: read
+jobs:
+  site-candidate:
+    if: github.repository == 'guigrigoli-design/lcm-eceme' && github.repository_id == '1137151282'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --test tests/operational-dev.test.cjs tests/compose-protected-dev.test.cjs tests/cloudflare-protected-dev.test.cjs tests/auth-dev.test.cjs tests/core-checks.cjs
+      - run: npm run build && npm run test:dist
+      - run: node scripts/build-operational-dev.cjs --ci-check
+      - name: Verify no preview or change to tracked content
+        run: |
+          test ! -e dist-auth-preview
+          git diff --exit-code
+  browser-public:
+    if: github.repository == 'guigrigoli-design/lcm-eceme' && github.repository_id == '1137151282'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser -- --project=chromium-desktop --project=chromium-390 --project=chromium-1280

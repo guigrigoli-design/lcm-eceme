@@ -1,0 +1,22 @@
+{
+  "tools/dev-worker/runtime.cjs": "dd72ea0ed9662307268249ddec9d4a1b06953c2c",
+  "worker-dev.mjs": "ab394557f05837131fdb6df95d048ea4c8626eb8",
+  "wrangler.dev.json": "2c93f49fdf0740dddbfe0c59cc8a7ece5507d22d",
+  "tools/content-review/dev-access-http.cjs": "c764c9ccbc4dd7a77ed7808f308a13dbb53afa5d",
+  "tools/content-review/dev-access-verifier.cjs": "c95426f92f4495729a6746d997f6b5f2acc912a6",
+  "tools/content-review/dev-admin-http.cjs": "33f52d8eccbbdfc1e4d8941625f0fb21460da994",
+  "tools/content-review/dev-session-verifier.cjs": "9ef7f9e38bec47284199edb9819fbbc611b94451",
+  "tools/content-review/dev-prepared-snapshot.cjs": "e7078d36165e95529451e87205983cfb8c881e3f",
+  "tools/content-review/dev-supabase-session-verifier.cjs": "c35951e0cccde3c9321b38b5acba7503eca7e394",
+  "tools/content-review/institutional-read-plan.json": "9412f1b26ff9f644eb74c810fbfb9bf512e0cf97",
+  "tools/content-review/admin-http.cjs": "fe055738dee7ad5d961fde709b224e54b481768f",
+  "tools/content-review/gate.cjs": "39a176cf57fcc9f11e13a84ebdce35a7bad2270b",
+  "tools/content-review/expanded-gate.cjs": "8756c0ad920133ba4113fdab34423d3efa6f070d",
+  "tools/content-review/ic-transfer.cjs": "2c742a2f56c88586166bcffdc8c5ae6d7fca7b59",
+  "tools/admin-center/model.cjs": "ea62b84ebbe6d7d7e869d44a1d78d2dc71e78eff",
+  "tools/academic-catalog/model.cjs": "4687e98f56732670ac851d01bff00db80cefeb96",
+  "tools/member-catalog/model.cjs": "d578c4cbd005ff9000da82f47b932d955f8b8d04",
+  "tools/research-structure/model.cjs": "08177e757287c71eefb79305f03b00a3277b823d",
+  "tools/ic-catalog/model.cjs": "c41cbd48bbffb746c6460ab4c1365971e5866387",
+  "tools/institutional-content/model.cjs": "598ed9928182dbd4841ab3ecc00e84961ff52c1d"
+}
