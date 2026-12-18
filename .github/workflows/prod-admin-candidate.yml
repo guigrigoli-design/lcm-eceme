@@ -1,0 +1,96 @@
+name: PROD admin candidate (synthetic only)
+on:
+  push:
+    branches: ['dev/03g10-prod-candidate']
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    if: github.repository == 'guigrigoli-design/lcm-eceme' && github.repository_id == '1137151282'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: disposable-ci
+          POSTGRES_DB: lcm_prod_admin_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d lcm_prod_admin_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Use pinned DEV candidate and public sandbox (synthetic fixtures only)
+        run: |
+          set -eu
+          ref=792fe1c1e430b355a6667c0c3324b8bb05e9c3c8
+          git worktree add --detach "$RUNNER_TEMP/lcm-prod-dev-reference" "$ref"
+          test "$(git -C "$RUNNER_TEMP/lcm-prod-dev-reference" rev-parse HEAD)" = "$ref"
+          echo "LCM_DEV_REFERENCE_DIR=$RUNNER_TEMP/lcm-prod-dev-reference" >> "$GITHUB_ENV"
+          for pair in "source:52ec60d855f08564db9512d34c5edcb61cff3d1c" "stage:57a997f165762295dbe2ca97a23afa4d3e3d5c4b"; do
+            label="${pair%%:*}"
+            revision="${pair#*:}"
+            d="$RUNNER_TEMP/lcm-prod-$label"
+            git init --quiet "$d"
+            git -C "$d" fetch --no-tags --depth=1 https://github.com/guigrigoli-design/lcm-content-sandbox.git "$revision"
+            git -C "$d" checkout --quiet --detach FETCH_HEAD
+            test "$(git -C "$d" rev-parse HEAD)" = "$revision"
+          done
+          echo "LCM_TEST_SANDBOX_SOURCE=$RUNNER_TEMP/lcm-prod-source" >> "$GITHUB_ENV"
+          echo "LCM_TEST_SANDBOX_STAGE=$RUNNER_TEMP/lcm-prod-stage" >> "$GITHUB_ENV"
+          echo "LCM_TEST_HOST_GIT=1" >> "$GITHUB_ENV"
+      - name: Test production-bound server, isolation, and validation
+        run: node --test 03g10/tests/*.test.cjs
+      - name: Test additive DDL, isolation, lifecycle and capacity on disposable Postgres
+        env:
+          PGPASSWORD: disposable-ci
+          PGHOST: localhost
+          PGPORT: '5432'
+          PGUSER: postgres
+          PGDATABASE: lcm_prod_admin_test
+        run: |
+          psql -v ON_ERROR_STOP=1 -f "$LCM_DEV_REFERENCE_DIR/03g9b/tests/postgres-fixture.sql"
+          psql -v ON_ERROR_STOP=1 -f 03g10/prod-drafts/storage-candidate.sql
+          psql -v ON_ERROR_STOP=1 -f 03g10/tests/postgres-drafts.sql
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: node 03g10/tests/browser-drafts.cjs
+      - run: node 03g10/tests/browser-drafts-expanded.cjs
+      - name: Reconstruct exact classified baseline and compose private PROD admin candidate
+        env:
+          LCM_PROD_ADMIN_BUILD: explicit-private-admin-only
+          LCM_PROD_ADMIN_SYNTHETIC: '1'
+          LCM_PROD_PUBLISHABLE_KEY: sb_publishable_SYNTHETIC_PROD_CI_ONLY
+        run: |
+          set -eu
+          base=1d04d278528f770bf098d28b4e778600e14f3c6b
+          op=49557aac3534b23d14f2f552bec2f67c8ac8eaf2
+          test "$(git rev-parse refs/remotes/origin/main)" = "$base"
+          if ! git show-ref --quiet --verify refs/heads/main; then git branch main "$base"; fi
+          test "$(git rev-parse refs/heads/main)" = "$base"
+          git worktree add --detach "$RUNNER_TEMP/lcm-prod-main" "$base"
+          git worktree add --detach "$RUNNER_TEMP/lcm-prod-operational" "$op"
+          npm ci --prefix "$RUNNER_TEMP/lcm-prod-operational" --ignore-scripts --no-audit --no-fund
+          git -C "$LCM_TEST_SANDBOX_STAGE" fetch --no-tags --depth=1 https://github.com/guigrigoli-design/lcm-content-sandbox.git 52ec60d855f08564db9512d34c5edcb61cff3d1c
+          export TMPDIR="$RUNNER_TEMP/lcm-prod-private"
+          mkdir -m 700 "$TMPDIR"
+          trap 'rm -rf "$TMPDIR"' EXIT
+          node "$LCM_TEST_SANDBOX_STAGE/tools/migration/prepare-migration-package.cjs" "$RUNNER_TEMP/lcm-prod-main" > "$TMPDIR/migration.json"
+          migration=$(node -p 'require(process.argv[1]).outputDirectory' "$TMPDIR/migration.json")
+          node "$LCM_TEST_SANDBOX_STAGE/tools/migration/stage-dev-release.cjs" "$RUNNER_TEMP/lcm-prod-main" "$migration" > "$TMPDIR/stage.json"
+          stage=$(node -p 'require(process.argv[1]).privateDirectory' "$TMPDIR/stage.json")
+          node 03g10/compose-prod-admin.cjs "$RUNNER_TEMP/lcm-prod-operational" "$LCM_DEV_REFERENCE_DIR" "$stage" > "$TMPDIR/compose.log"
+          grep '^LCM_PROD_RESULT ' "$TMPDIR/compose.log" | sed 's/^LCM_PROD_RESULT //' > "$TMPDIR/result.json"
+          result=$(node -p 'require(process.argv[1]).privateDirectory' "$TMPDIR/result.json")
+          node 03g10/tests/composed-admin.cjs "$result"
+          npm exec --yes --package=wrangler@4.171.1 -- wrangler deploy --dry-run --config "$result/wrangler.prod-admin.json" --name lcm-eceme-admin-prod
