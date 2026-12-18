@@ -25,11 +25,17 @@ function isolated(env,tmp){const out={};for(const k of ["PATH","HOME","LANG","LC
 function call(cmd,args,cwd,env,label){const r=spawnSync(cmd,args,{cwd,env,encoding:"utf8",maxBuffer:32*1024*1024,stdio:["ignore","pipe","pipe"]});if(r.status!==0){
  if(label==="ADMIN_VERSION_UPLOAD_FAILED"){
   // Fixed labels/codes only: never echo Wrangler output (it may contain secrets).
-  const report=(r.stderr||"")+"\n"+(r.stdout||"");
+  const report=((r.stderr||"")+"\n"+(r.stdout||"")).replace(/\x1b\[[0-?]*[ -/]*[@-~]/g,"");
   const checks=[["INVALID_CREDENTIAL",/authentication error|invalid (?:api )?token|unauthorized|invalid request headers|not authenticated|permission denied|forbidden/i],["MISSING_PERMISSION",/insufficient permissions|not authorized|requires? .*permission|not allowed|access denied/i],["REMOTE_CONFLICT",/strict mode|conflicting remote|remote changes|last deployed via|overwrite|last published/i],["SECRET_CONFIGURATION",/missing required secret|required secrets|secret.*not found/i],["ASSET_UPLOAD",/asset upload|assets upload|upload session|asset manifest/i],["NONINTERACTIVE",/non.interactive|confirmation|prompt/i],["CLI_ARGUMENT",/unknown argument|unknown option|invalid option/i],["NETWORK",/network error|fetch failed|timeout|ECONN|ENOTFOUND/i],["ACCOUNT",/account id|account identifier|account not found/i],["NPM",/npm error|npm ERR!/i]];
   const categories=checks.filter(([,re])=>re.test(report)).map(([x])=>x);
   const codes=[...new Set([...report.matchAll(/(?:\[code:\s*|\b(?:error\s+)?code\s*[:=]\s*|\bHTTP\s+)([0-9]{3,6})\b/gi)].map(x=>x[1]))].slice(0,10);
-  console.error("LCM_UPLOAD_DIAGNOSTIC: "+JSON.stringify({exit:r.status,categories,codes}));
+  const sanitize=line=>{
+   let out=line;
+   for(const v of [env.CLOUDFLARE_API_TOKEN,env.CF_API_TOKEN])if(v)out=out.split(v).join("[REDACTED]");
+   return out.replace(/https?:\/\/\S+/g,"[URL]").replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g,"[EMAIL]").replace(/(?:\/[^\s:"'<>]+){2,}/g,"[PATH]").replace(/[A-Za-z0-9_-]{20,}/g,"[REDACTED]").replace(/["'`][^"'`\n]{1,160}["'`]/g,"[VALUE]").trim().slice(0,220);
+  };
+  const headlines=report.split("\n").filter(l=>/\[ERROR\]|^\s*(?:Error:|error:|npm ERR!|npm error)/i.test(l)).slice(0,2).map(sanitize);
+  console.error("LCM_UPLOAD_DIAGNOSTIC: "+JSON.stringify({exit:r.status,categories,codes,headlines,stdoutBytes:Buffer.byteLength(r.stdout||""),stderrBytes:Buffer.byteLength(r.stderr||"")}));
  }
  throw new Error(label);
  }return r.stdout||"";}
