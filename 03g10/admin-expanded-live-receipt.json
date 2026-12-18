@@ -1,0 +1,179 @@
+{
+  "kind": "lcm-prod-admin-expanded-live-homologation-receipt-v1",
+  "date": "2026-12-18",
+  "timezone": "America/New_York",
+  "worker": "lcm-eceme-admin-prod",
+  "activeVersion": "65cd9068-3eb1-45db-b9d2-3532195499c7",
+  "traffic": 100,
+  "baselineDigest": "444730cd316783eb04866e61cc5916adf214812a2118a57ef7090867387888c2",
+  "previousReceipt": "03g10/admin-promotion-receipt.json",
+  "scope": "Actual authorized administrative session, private PROD drafts only; no publication or change to public Worker, user profiles, invitations, DEV or main.",
+  "liveModuleTests": [
+    {
+      "module": "Apresentação",
+      "path": "data_intro.json",
+      "proposalDigest": "93d7b253b416723ec33156c6bb66b1539d5cd55fd6d8bb8a8cf70da3a6304953",
+      "prepare": true,
+      "save": true,
+      "restoreAfterLocalDiscard": true,
+      "archive": true,
+      "canonicalBaseRestored": true
+    },
+    {
+      "module": "Eventos",
+      "path": "data_events.json",
+      "proposalDigest": "a8aa4acf2bac7d090215959e5c54a76e78e295fde732bd451956a1a26cba32c1",
+      "prepare": true,
+      "save": true,
+      "restoreAfterLocalDiscard": true,
+      "archive": true,
+      "canonicalBaseRestored": true
+    },
+    {
+      "module": "Pesquisadores",
+      "path": "data_researchers.json",
+      "proposalDigest": "663111ad616bafd56ca51dd7f6071226f14a28b09746c9a04be7852949ca339d",
+      "prepare": true,
+      "save": true,
+      "restoreAfterLocalDiscard": true,
+      "archive": true,
+      "canonicalBaseRestored": true
+    },
+    {
+      "module": "Coordenadores",
+      "path": "data_coordinators.json",
+      "proposalDigest": "eb23f7a4e96609a6c1f5eccb36b5f6d7e38daea1883af4b740b9a78082e1fe0b",
+      "prepare": true,
+      "save": true,
+      "restoreAfterLocalDiscard": true,
+      "archive": true,
+      "canonicalBaseRestored": true
+    },
+    {
+      "module": "Eméritos",
+      "path": "data_emeriti.json",
+      "proposalDigest": "ab8bea8f054dc81f85d348e7550ce0c39488819f52e472687d36eb604a0b3088",
+      "prepare": true,
+      "save": true,
+      "restoreAfterLocalDiscard": true,
+      "archive": true,
+      "canonicalBaseRestored": true
+    },
+    {
+      "module": "Domínios oficiais",
+      "path": "data_domains.json",
+      "proposalDigest": "d3bed7a961e7f2f4ca2949039bd6da7c0d638e6d184c7405f506e1ad87c2444f",
+      "prepare": true,
+      "save": true,
+      "restoreAfterLocalDiscard": true,
+      "archive": true,
+      "canonicalBaseRestored": true
+    },
+    {
+      "module": "Publicações",
+      "path": "data_publications.json",
+      "proposalDigest": "4ba656e16fcf3050f7a4d787b8e7815e74a5b5b5dd7ce8946eea29b11c0e5fc2",
+      "prepare": true,
+      "save": true,
+      "restoreAfterLocalDiscard": true,
+      "archive": true,
+      "canonicalBaseRestored": true
+    },
+    {
+      "module": "Teses e trabalhos",
+      "path": "data_theses.json",
+      "proposalDigest": "a4bd044b12a8b05b8e568f652810b98110a5e5136dc395236c70fbcc569c3191",
+      "prepare": true,
+      "save": true,
+      "restoreAfterLocalDiscard": true,
+      "archive": true,
+      "canonicalBaseRestored": true
+    },
+    {
+      "module": "Orientadores de IC",
+      "path": "data_ic.json",
+      "proposalDigest": "bbc346dce09b0e617c5ed6c1e09d44ce703d3bb0390f46d7d7a86ffec83c21b5",
+      "prepare": true,
+      "save": true,
+      "restoreAfterLocalDiscard": true,
+      "archive": true,
+      "canonicalBaseRestored": true
+    },
+    {
+      "module": "Documentação de IC",
+      "path": "data_ic.json",
+      "proposalDigest": "4ffed63810acda6bd071cc5fae97fc8f96c09d12e59ba3d62cf5e7211903cc63",
+      "prepare": true,
+      "save": true,
+      "restoreAfterLocalDiscard": true,
+      "archive": true,
+      "canonicalBaseRestored": true
+    },
+    {
+      "module": "Alunos de iniciação científica",
+      "path": "data_ic.json",
+      "proposalDigest": "2ce7deae1415589dab57512fa08c4f169b7c8c0ea0ed5d60878cc8acdd812e6a",
+      "prepare": true,
+      "save": true,
+      "restoreAfterLocalDiscard": true,
+      "archive": true,
+      "canonicalBaseRestored": true
+    }
+  ],
+  "newsPreviouslyTested": {
+    "create": true,
+    "edit": true,
+    "version2": true,
+    "recover": true,
+    "archive": true,
+    "receipt": "03g10/admin-promotion-receipt.json"
+  },
+  "crossFileIsolation": {
+    "savingDisabled": true,
+    "warningObserved": true,
+    "preparationRejected": true,
+    "localDraftDiscarded": true
+  },
+  "databaseReadOnly": {
+    "totalDrafts": 12,
+    "archivedDrafts": 12,
+    "activeDrafts": 0,
+    "totalVersions": 13,
+    "archiveEvents": 12,
+    "distinctVersionDigests": 13,
+    "noPublishMarkers": 13
+  },
+  "publicWorker": {
+    "name": "lcm-eceme-prod",
+    "domain": "cienciasmilitares.org",
+    "activeVersion": "92aa2923",
+    "traffic": 100,
+    "unchangedFromPreDeploymentBaseline": true
+  },
+  "main": "1d04d278528f770bf098d28b4e778600e14f3c6b",
+  "ciOnPreviousReceipt": {
+    "synthetic": "success",
+    "quality": "success"
+  },
+  "finalInventory": {
+    "news": 2,
+    "events": 1,
+    "researchers": 43,
+    "coordinators": 5,
+    "emeriti": 1,
+    "domains": 3,
+    "publications": 65,
+    "thesesAndWorks": 25,
+    "icAdvisors": 4,
+    "icDocuments": 3,
+    "icStudents": 2,
+    "localChanges": 0
+  },
+  "result": "APPROVED_FOR_RESTRICTED_DRAFT_WORKFLOW_ALL_EDITORIAL_MODULES",
+  "limitations": [
+    "One representative edit per additional module, not every field or CRUD variant. News tested a new fictional record and second version.",
+    "Governance remains preparation-only. No public publication, submission, profile writes or invitations were enabled.",
+    "Public active version predates main and administrative canonical revision; reconcile before public migration or portal link."
+  ],
+  "next": "Construct a no-production-write preflight for alignment of public active baseline, main, approved classification, and protected link; validate candidate in isolated preview; propose separate gates for public deployment and controlled publication."
+}
