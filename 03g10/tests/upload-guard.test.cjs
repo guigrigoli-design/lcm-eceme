@@ -14,3 +14,9 @@ test("GitHub upload guard admits only the dedicated repository, branch, push, sc
  assert(guard(gh,head,"22.0.0"));
  for(const patch of [{GITHUB_REPOSITORY:"other/repo"},{GITHUB_REPOSITORY_ID:"wrong"},{GITHUB_REF:"refs/heads/main"},{GITHUB_SHA:"b".repeat(40)},{GITHUB_EVENT_NAME:"pull_request"},{LCM_PROD_ADMIN_GITHUB_CI:""},{CLOUDFLARE_API_TOKEN:""},{CF_API_TOKEN:"fixture"},{WORKERS_CI:"1"}])assert.throws(()=>guard({...gh,...patch},head,"22.0.0"));
 });
+
+test("only explicitly selected placeholder reconciliation omits strict; both modes retain secrets and only upload",()=>{
+ const standard=uploadArgs(),override=uploadArgs(true);
+ assert(standard.includes("--strict"));assert(!override.includes("--strict"));assert.deepEqual(override,standard.filter(x=>x!=="--strict"));
+ for(const args of [standard,override])assert(args.includes("--keep-vars")&&args.includes("versions")&&args.includes("upload")&&!args.includes("deploy"));
+});

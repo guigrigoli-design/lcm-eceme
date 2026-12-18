@@ -3,6 +3,7 @@
 // GitHub mode requires an environment-restricted Worker-only token and an explicit request.
 // Uploads a version only (never deploys, changes traffic/routes, or writes the public Worker).
 const fs=require("node:fs"),os=require("node:os"),path=require("node:path"),assert=require("node:assert/strict"),{spawnSync}=require("node:child_process"),{TARGET}=require("./derive-prod.cjs");
+const remoteGuard=require("./remote-guard.cjs");
 const root=path.resolve(__dirname,".."),branch="dev/03g10-prod-candidate",account="58147ee8ef7ecc06c7518d1698707f7d";
 const site="https://github.com/guigrigoli-design/lcm-eceme.git",sandbox="https://github.com/guigrigoli-design/lcm-content-sandbox.git",base="1d04d278528f770bf098d28b4e778600e14f3c6b",operational="49557aac3534b23d14f2f552bec2f67c8ac8eaf2",reference="792fe1c1e430b355a6667c0c3324b8bb05e9c3c8",stageRev="57a997f165762295dbe2ca97a23afa4d3e3d5c4b",sourceRev="52ec60d855f08564db9512d34c5edcb61cff3d1c",wrangler="wrangler@4.171.1";
 function guard(env,head,nodeVersion){
@@ -49,16 +50,20 @@ function checkout(work,env,label,remote,rev,extras=[],main=false){
  return dir;
 }
 function privatePath(work,result,p){const dir=fs.realpathSync(result[p]);assert(dir.startsWith(work+path.sep)&&fs.statSync(dir).isDirectory(),"PRIVATE_PATH_REQUIRED");return dir;}
-function uploadArgs(){return ["exec","--offline","--yes","--package="+wrangler,"--","wrangler","versions","upload","--config","wrangler.prod-admin.json","--name",TARGET.worker,"--keep-vars","--strict","--message","LCM private administrative PROD candidate; no traffic promotion"];}
+function uploadArgs(placeholderOverride=false){return ["exec","--offline","--yes","--package="+wrangler,"--","wrangler","versions","upload","--config","wrangler.prod-admin.json","--name",TARGET.worker,"--keep-vars",...(placeholderOverride===true?[]:["--strict"]),"--message","LCM private administrative PROD candidate; no traffic promotion"];}
 function verifyGithubRequest(env){
- if(env.GITHUB_ACTIONS!=="true")return;
+ if(env.GITHUB_ACTIONS!=="true")return false;
  const request=JSON.parse(fs.readFileSync(path.join(root,"03g10/admin-upload-request.json"),"utf8"));
- assert.deepEqual(Object.keys(request).sort(),["baseRevision","kind","nonce","snapshotDigest","worker"],"UPLOAD_REQUEST_SHAPE");
+ const override=request.placeholderOverride===remoteGuard.placeholder;
+ const keys=["baseRevision","kind","nonce","snapshotDigest","worker"];if(override)keys.push("placeholderOverride");
+ assert.deepEqual(Object.keys(request).sort(),keys.sort(),"UPLOAD_REQUEST_SHAPE");
+ if(override)assert.equal(env.LCM_PROD_ADMIN_PLACEHOLDER_UPLOAD,"explicit-confirmed-dashboard-placeholder-once","PLACEHOLDER_OVERRIDE_APPROVAL_REQUIRED");
+ else assert(!env.LCM_PROD_ADMIN_PLACEHOLDER_UPLOAD,"UNEXPECTED_OVERRIDE_APPROVAL");
  assert.equal(request.kind,"lcm-prod-admin-version-upload-v1");assert.equal(request.worker,TARGET.worker);assert.equal(request.baseRevision,base);
- assert.equal(request.snapshotDigest,env.LCM_PROD_SNAPSHOT_DIGEST);assert.match(request.nonce,/^[0-9a-f-]{36}$/);
+ assert.equal(request.snapshotDigest,env.LCM_PROD_SNAPSHOT_DIGEST);assert.match(request.nonce,/^[0-9a-f-]{36}$/);return override;
 }
-function run(env){
- const head=call("git",["rev-parse","HEAD"],root,isolated(env,os.tmpdir()),"HEAD_FAILED").trim();guard(env,head,process.versions.node);verifyGithubRequest(env);
+async function run(env){
+ const head=call("git",["rev-parse","HEAD"],root,isolated(env,os.tmpdir()),"HEAD_FAILED").trim();guard(env,head,process.versions.node);const placeholderOverride=verifyGithubRequest(env);
  const work=fs.mkdtempSync(path.join(os.tmpdir(),"lcm-prod-admin-cf-"));fs.chmodSync(work,0o700);const safe=isolated(env,work);
  try{
   console.log("LCM_UPLOAD_STAGE: PINNED_CHECKOUT");
@@ -84,10 +89,21 @@ function run(env){
   call("npm",["exec","--offline","--yes","--package="+wrangler,"--","wrangler","deploy","--dry-run","--config","wrangler.prod-admin.json","--name",TARGET.worker],dest,safe,"DRY_RUN_FAILED");
   console.log("LCM administrative snapshot digest: "+result.snapshotDigest);
   const uploadEnv={...safe,CLOUDFLARE_ACCOUNT_ID:account};for(const k of ["CLOUDFLARE_API_TOKEN","CF_API_TOKEN","WORKERS_CI","WORKERS_CI_BUILD_UUID","WORKERS_CI_COMMIT_SHA","WORKERS_CI_BRANCH"])if(env[k])uploadEnv[k]=env[k];
+  let before;
+  if(placeholderOverride){
+   console.log("LCM_UPLOAD_STAGE: REMOTE_PLACEHOLDER_GUARD");
+   before=await remoteGuard.readState(uploadEnv.CLOUDFLARE_API_TOKEN);remoteGuard.before(before);
+   console.log("LCM_REMOTE_PRE_UPLOAD: exact placeholder; six secrets; previews disabled");
+  }
   console.log("LCM_UPLOAD_STAGE: AUTHORIZED_UPLOAD");
-  const raw=call("npm",uploadArgs(),dest,uploadEnv,"ADMIN_VERSION_UPLOAD_FAILED");const ids=[...raw.matchAll(/(?:Version ID|Version ID:|Current Version ID)\s*:?\s*([a-f0-9-]{36})/gi)].map(x=>x[1]);
-  console.log(ids.length?"Uploaded administrative version "+ids.at(-1):"Administrative upload returned success; verify ID in dashboard.");
+  const raw=call("npm",uploadArgs(placeholderOverride),dest,uploadEnv,"ADMIN_VERSION_UPLOAD_FAILED");const ids=[...raw.matchAll(/(?:Version ID|Version ID:|Current Version ID)\s*:?\s*([a-f0-9-]{36})/gi)].map(x=>x[1]);
+  if(placeholderOverride){
+   const verified=remoteGuard.after(await remoteGuard.readState(uploadEnv.CLOUDFLARE_API_TOKEN),before);
+   if(ids.length)assert.equal(ids.at(-1),verified,"UPLOAD_VERSION_RECEIPT_MISMATCH");
+   console.log("LCM_REMOTE_POST_UPLOAD: one new version, active placeholder retained, six secrets retained, previews disabled");
+   console.log("Uploaded administrative version "+verified);
+  }else console.log(ids.length?"Uploaded administrative version "+ids.at(-1):"Administrative upload returned success; verify ID in dashboard.");
  }finally{fs.rmSync(work,{recursive:true,force:true});}
 }
 module.exports={guard,isolated,uploadArgs,branch,account};
-if(require.main===module){try{assert(process.argv.length===3&&process.argv[2]==="--upload","EXPLICIT_UPLOAD_REQUIRED");run(process.env);}catch(e){const safeLabel=String(e.message).split("\n")[0];console.error("LCM_ADMIN_BUILD_STOPPED:",/^[A-Z][A-Z0-9_]*$/.test(safeLabel)?safeLabel:e.code??e.name);process.exitCode=1;}}
+if(require.main===module){(async()=>{try{assert(process.argv.length===3&&process.argv[2]==="--upload","EXPLICIT_UPLOAD_REQUIRED");await run(process.env);}catch(e){const safeLabel=String(e.message).split("\n")[0];console.error("LCM_ADMIN_BUILD_STOPPED:",/^[A-Z][A-Z0-9_]*$/.test(safeLabel)?safeLabel:e.code??e.name);process.exitCode=1;}})();}
