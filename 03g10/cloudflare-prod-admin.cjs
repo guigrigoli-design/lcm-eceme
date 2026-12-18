@@ -22,7 +22,17 @@ function guard(env,head,nodeVersion){
  return true;
 }
 function isolated(env,tmp){const out={};for(const k of ["PATH","HOME","LANG","LC_ALL","TZ","USER","LOGNAME","SHELL","TERM","npm_config_cache","NPM_CONFIG_CACHE"])if(env[k])out[k]=env[k];return {...out,TMPDIR:tmp,CI:"true",GIT_TERMINAL_PROMPT:"0",GIT_CONFIG_NOSYSTEM:"1",GIT_CONFIG_GLOBAL:"/dev/null",GIT_NO_REPLACE_OBJECTS:"1",GIT_NO_LAZY_FETCH:"1",GIT_ASKPASS:"/bin/false"};}
-function call(cmd,args,cwd,env,label){const r=spawnSync(cmd,args,{cwd,env,encoding:"utf8",maxBuffer:32*1024*1024,stdio:["ignore","pipe","pipe"]});if(r.status!==0)throw new Error(label);return r.stdout||"";}
+function call(cmd,args,cwd,env,label){const r=spawnSync(cmd,args,{cwd,env,encoding:"utf8",maxBuffer:32*1024*1024,stdio:["ignore","pipe","pipe"]});if(r.status!==0){
+ if(label==="ADMIN_VERSION_UPLOAD_FAILED"){
+  // Fixed labels/codes only: never echo Wrangler output (it may contain secrets).
+  const report=(r.stderr||"")+"\n"+(r.stdout||"");
+  const checks=[["INVALID_CREDENTIAL",/authentication error|invalid (?:api )?token|unauthorized|invalid request headers|not authenticated|permission denied|forbidden/i],["MISSING_PERMISSION",/insufficient permissions|not authorized|requires? .*permission|not allowed|access denied/i],["REMOTE_CONFLICT",/strict mode|conflicting remote|remote changes|last deployed via|overwrite|last published/i],["SECRET_CONFIGURATION",/missing required secret|required secrets|secret.*not found/i],["ASSET_UPLOAD",/asset upload|assets upload|upload session|asset manifest/i],["NONINTERACTIVE",/non.interactive|confirmation|prompt/i],["CLI_ARGUMENT",/unknown argument|unknown option|invalid option/i],["NETWORK",/network error|fetch failed|timeout|ECONN|ENOTFOUND/i],["ACCOUNT",/account id|account identifier|account not found/i],["NPM",/npm error|npm ERR!/i]];
+  const categories=checks.filter(([,re])=>re.test(report)).map(([x])=>x);
+  const codes=[...new Set([...report.matchAll(/(?:\[code:\s*|\b(?:error\s+)?code\s*[:=]\s*|\bHTTP\s+)([0-9]{3,6})\b/gi)].map(x=>x[1]))].slice(0,10);
+  console.error("LCM_UPLOAD_DIAGNOSTIC: "+JSON.stringify({exit:r.status,categories,codes}));
+ }
+ throw new Error(label);
+ }return r.stdout||"";}
 function checkout(work,env,label,remote,rev,extras=[],main=false){
  const dir=path.join(work,label);fs.mkdirSync(dir,{mode:0o700});const git=(...a)=>call("git",a,dir,env,"PINNED_GIT_"+label.toUpperCase()+"_FAILED").trim();
  git("init","--quiet");git("remote","add","origin",remote);
