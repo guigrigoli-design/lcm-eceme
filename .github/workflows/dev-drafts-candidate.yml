@@ -68,7 +68,8 @@ jobs:
           echo "LCM_TEST_SANDBOX_SOURCE=$RUNNER_TEMP/lcm-drafts-source" >> "$GITHUB_ENV"
           echo "LCM_TEST_SANDBOX_STAGE=$RUNNER_TEMP/lcm-drafts-stage" >> "$GITHUB_ENV"
           echo "LCM_TEST_HOST_GIT=1" >> "$GITHUB_ENV"
-      - run: node --test 03g9c/tests/connected-drafts.test.cjs
+      - run: node --test 03g9c/tests/connected-drafts.test.cjs 03g9c/tests/expanded-module-drafts.test.cjs
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - run: node 03g9c/tests/browser-drafts.cjs
+      - run: node 03g9c/tests/browser-drafts-expanded.cjs
