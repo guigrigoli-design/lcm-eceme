@@ -1,0 +1,37 @@
+name: PROD admin scoped token read-only diagnostics
+on:
+  push:
+    branches: ['dev/03g10-prod-candidate']
+    paths: ['03g10/admin-token-probe-request.json']
+permissions: {}
+jobs:
+  probe:
+    if: github.repository == 'guigrigoli-design/lcm-eceme' && github.repository_id == '1137151282' && github.ref == 'refs/heads/dev/03g10-prod-candidate'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    environment: lcm-prod-admin-private-upload
+    steps:
+      - name: Verify temporary token and list only dedicated administrative Worker versions
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.LCM_PROD_ADMIN_WORKER_UPLOAD_TOKEN }}
+        run: |
+          node <<'NODE'
+          const token=process.env.CLOUDFLARE_API_TOKEN;
+          if(!token||token.length<20) process.exit(1);
+          const root="https://api.cloudflare.com/client/v4/accounts/58147ee8ef7ecc06c7518d1698707f7d";
+          async function probe(label,path){
+            try{
+              const r=await fetch(root+path,{method:"GET",redirect:"error",headers:{Authorization:"Bearer "+token,Accept:"application/json"},signal:AbortSignal.timeout(15000)});
+              const b=await r.json();
+              const list=Array.isArray(b.result)?b.result:b.result?.items;
+              console.log("LCM_TOKEN_PROBE "+JSON.stringify({label,status:r.status,success:b.success===true,active:label==="verify"?b.result?.status==="active":undefined,versionCount:Array.isArray(list)?list.length:undefined,errorCodes:Array.isArray(b.errors)?b.errors.map(x=>x.code).filter(Number.isInteger):[]}));
+              return r.ok&&b.success===true;
+            }catch(e){console.log("LCM_TOKEN_PROBE "+JSON.stringify({label,failed:true,errorClass:e.name}));return false}
+          }
+          (async()=>{
+            const verified=await probe("verify","/tokens/verify");
+            const identified=await probe("worker-id-versions","/workers/workers/6c92980d73c7460fbf107553b62a5a24/versions");
+            const legacy=await probe("worker-name-versions","/workers/scripts/lcm-eceme-admin-prod/versions");
+            if(!verified||!identified||!legacy)process.exitCode=1;
+          })();
+          NODE

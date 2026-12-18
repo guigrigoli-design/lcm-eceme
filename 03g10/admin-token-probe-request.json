@@ -1,0 +1,4 @@
+{
+  "kind": "lcm-prod-admin-readonly-token-probe",
+  "worker": "lcm-eceme-admin-prod"
+}
