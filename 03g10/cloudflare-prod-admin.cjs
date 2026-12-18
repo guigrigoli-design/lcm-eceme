@@ -1,0 +1,51 @@
+"use strict";
+// Explicit Cloudflare PRIVATE build runner for the dedicated administrative Worker.
+// Uploads a version only (never deploys, changes traffic/routes, or writes the public Worker).
+const fs=require("node:fs"),os=require("node:os"),path=require("node:path"),assert=require("node:assert/strict"),{spawnSync}=require("node:child_process"),{TARGET}=require("./derive-prod.cjs");
+const root=path.resolve(__dirname,".."),branch="dev/03g10-prod-candidate",account="58147ee8ef7ecc06c7518d1698707f7d";
+const site="https://github.com/guigrigoli-design/lcm-eceme.git",sandbox="https://github.com/guigrigoli-design/lcm-content-sandbox.git",base="1d04d278528f770bf098d28b4e778600e14f3c6b",operational="49557aac3534b23d14f2f552bec2f67c8ac8eaf2",reference="792fe1c1e430b355a6667c0c3324b8bb05e9c3c8",stageRev="57a997f165762295dbe2ca97a23afa4d3e3d5c4b",sourceRev="52ec60d855f08564db9512d34c5edcb61cff3d1c",wrangler="wrangler@4.171.1";
+function guard(env,head,nodeVersion){
+ assert.equal(env.WORKERS_CI,"1","PRIVATE_CLOUDFLARE_BUILD_REQUIRED");assert.equal(env.WORKERS_CI_BRANCH,branch,"ADMIN_BRANCH_REQUIRED");assert.equal(env.LCM_PROD_ADMIN_CLOUDFLARE,"explicit-dedicated-prod-admin-only","APPROVAL_REQUIRED");assert.equal(env.WORKERS_CI_COMMIT_SHA,head,"BUILD_COMMIT_MISMATCH");assert.match(head,/^[a-f0-9]{40}$/);assert.equal(nodeVersion.split(".")[0],"22");
+ if(env.CLOUDFLARE_ACCOUNT_ID)assert.equal(env.CLOUDFLARE_ACCOUNT_ID,account,"ACCOUNT_MISMATCH");
+ assert(/^sb_publishable_[A-Za-z0-9_-]{20,}$/.test(env.LCM_PROD_PUBLISHABLE_KEY||"")&&!env.LCM_PROD_PUBLISHABLE_KEY.includes("SYNTHETIC")&&!env.LCM_PROD_PUBLISHABLE_KEY.includes("PLACEHOLDER"),"PROD_PUBLIC_KEY_REQUIRED");
+ return true;
+}
+function isolated(env,tmp){const out={};for(const k of ["PATH","HOME","LANG","LC_ALL","TZ","USER","LOGNAME","SHELL","TERM","npm_config_cache","NPM_CONFIG_CACHE"])if(env[k])out[k]=env[k];return {...out,TMPDIR:tmp,CI:"true",GIT_TERMINAL_PROMPT:"0",GIT_CONFIG_NOSYSTEM:"1",GIT_CONFIG_GLOBAL:"/dev/null",GIT_NO_REPLACE_OBJECTS:"1",GIT_NO_LAZY_FETCH:"1",GIT_ASKPASS:"/bin/false"};}
+function call(cmd,args,cwd,env,label){const r=spawnSync(cmd,args,{cwd,env,encoding:"utf8",maxBuffer:32*1024*1024,stdio:["ignore","pipe","pipe"]});assert.equal(r.status,0,label);return r.stdout||"";}
+function checkout(work,env,label,remote,rev,extras=[],main=false){
+ const dir=path.join(work,label);fs.mkdirSync(dir,{mode:0o700});const git=(...a)=>call("git",a,dir,env,"PINNED_GIT_FAILED").trim();
+ git("init","--quiet");git("remote","add","origin",remote);
+ if(main){git("fetch","--no-tags","--depth=1","origin","refs/heads/main:refs/heads/main");assert.equal(git("rev-parse","refs/heads/main"),rev,"CANONICAL_MAIN_MOVED");}
+ else git("fetch","--no-tags","--depth=1","origin",rev);
+ for(const x of extras)git("fetch","--no-tags","--depth=1","origin",x);
+ git("checkout","--detach","--quiet",rev);assert.equal(git("rev-parse","HEAD"),rev);
+ return dir;
+}
+function privatePath(work,result,p){const dir=fs.realpathSync(result[p]);assert(dir.startsWith(work+path.sep)&&fs.statSync(dir).isDirectory(),"PRIVATE_PATH_REQUIRED");return dir;}
+function uploadArgs(){return ["exec","--offline","--yes","--package="+wrangler,"--","wrangler","versions","upload","--config","wrangler.prod-admin.json","--name",TARGET.worker,"--keep-vars","--strict","--message","LCM private administrative PROD candidate; no traffic promotion"];}
+function run(env){
+ const head=call("git",["rev-parse","HEAD"],root,isolated(env,os.tmpdir()),"HEAD_FAILED").trim();guard(env,head,process.versions.node);
+ const work=fs.mkdtempSync(path.join(os.tmpdir(),"lcm-prod-admin-cf-"));fs.chmodSync(work,0o700);const safe=isolated(env,work);
+ try{
+  const institutional=checkout(work,safe,"main",site,base,[],true);
+  const op=checkout(work,safe,"operational",site,operational,[base]);
+  const ref=checkout(work,safe,"reference",site,reference);
+  const src=checkout(work,safe,"sandbox",sandbox,stageRev,[sourceRev]);
+  call("npm",["ci","--ignore-scripts","--no-audit","--no-fund"],op,safe,"DEPENDENCIES_FAILED");
+  call("npm",["exec","--yes","--package="+wrangler,"--","wrangler","--version"],root,safe,"WRANGLER_INSTALL_FAILED");
+  const migration=privatePath(work,JSON.parse(call(process.execPath,[path.join(src,"tools/migration/prepare-migration-package.cjs"),institutional],src,safe,"MIGRATION_FAILED")),"outputDirectory");
+  const stage=privatePath(work,JSON.parse(call(process.execPath,[path.join(src,"tools/migration/stage-dev-release.cjs"),institutional,migration],src,safe,"STAGE_FAILED")),"privateDirectory");
+  const output=call(process.execPath,[path.join(root,"03g10/compose-prod-admin.cjs"),op,ref,stage],root,{...safe,LCM_PROD_ADMIN_BUILD:"explicit-private-admin-only",LCM_PROD_PUBLISHABLE_KEY:env.LCM_PROD_PUBLISHABLE_KEY},"COMPOSE_FAILED");
+  const lines=output.split("\n").filter(x=>x.startsWith("LCM_PROD_RESULT "));assert.equal(lines.length,1,"COMPOSE_RECEIPT_MISSING");
+  const result=JSON.parse(lines[0].slice(16)),dest=privatePath(work,result,"privateDirectory");
+  assert.equal(result.worker,TARGET.worker);assert.equal(result.baseline,base);assert.equal(result.synthetic,false);assert.equal(result.publicationEnabled,false);assert.equal(result.invitesEnabled,false);assert.equal(result.profileWritesEnabled,false);
+  const c=JSON.parse(fs.readFileSync(path.join(dest,"wrangler.prod-admin.json")));assert.equal(c.name,TARGET.worker);assert.equal(c.assets.run_worker_first,true);assert.equal(c.preview_urls,false);assert(!c.routes&&!c.route&&!c.env&&!c.account_id);
+  call("npm",["exec","--offline","--yes","--package="+wrangler,"--","wrangler","deploy","--dry-run","--config","wrangler.prod-admin.json","--name",TARGET.worker],dest,safe,"DRY_RUN_FAILED");
+  console.log("LCM administrative snapshot digest: "+result.snapshotDigest);
+  const uploadEnv={...safe,CLOUDFLARE_ACCOUNT_ID:account};for(const k of ["CLOUDFLARE_API_TOKEN","CF_API_TOKEN","WORKERS_CI","WORKERS_CI_BUILD_UUID","WORKERS_CI_COMMIT_SHA","WORKERS_CI_BRANCH"])if(env[k])uploadEnv[k]=env[k];
+  const raw=call("npm",uploadArgs(),dest,uploadEnv,"ADMIN_VERSION_UPLOAD_FAILED");const ids=[...raw.matchAll(/(?:Version ID|Version ID:|Current Version ID)\s*:?\s*([a-f0-9-]{36})/gi)].map(x=>x[1]);
+  console.log(ids.length?"Uploaded administrative version "+ids.at(-1):"Administrative upload returned success; verify ID in dashboard.");
+ }finally{fs.rmSync(work,{recursive:true,force:true});}
+}
+module.exports={guard,isolated,uploadArgs,branch,account};
+if(require.main===module){try{assert(process.argv.length===3&&process.argv[2]==="--upload","EXPLICIT_UPLOAD_REQUIRED");run(process.env);}catch(e){console.error("LCM_ADMIN_BUILD_STOPPED:",/^[A-Z][A-Z0-9_]*$/.test(e.message)?e.message:e.code??e.name);process.exitCode=1;}}
