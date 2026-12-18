@@ -54,6 +54,7 @@ const stub=`window.supabase={createClient(url,key,opts){
   await page.locator("#logout").click();await page.locator("#login").waitFor({state:"visible"});
   assert(await page.locator("#institutional-admin").isHidden());assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  console.log("PROD_ADMIN_SNAPSHOT_DIGEST "+receipt.snapshotDigest);
   console.log("Actual private distribution: wrong origin denied; real login controller requires MFA; admin mount/logout; no profile writes, invites, callbacks, or browser persistence. Synthetic only.");
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

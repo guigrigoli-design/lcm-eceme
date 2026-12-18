@@ -8,6 +8,7 @@ function guard(env,head,nodeVersion){
  assert.equal(env.WORKERS_CI,"1","PRIVATE_CLOUDFLARE_BUILD_REQUIRED");assert.equal(env.WORKERS_CI_BRANCH,branch,"ADMIN_BRANCH_REQUIRED");assert.equal(env.LCM_PROD_ADMIN_CLOUDFLARE,"explicit-dedicated-prod-admin-only","APPROVAL_REQUIRED");assert.equal(env.WORKERS_CI_COMMIT_SHA,head,"BUILD_COMMIT_MISMATCH");assert.match(head,/^[a-f0-9]{40}$/);assert.equal(nodeVersion.split(".")[0],"22");
  if(env.CLOUDFLARE_ACCOUNT_ID)assert.equal(env.CLOUDFLARE_ACCOUNT_ID,account,"ACCOUNT_MISMATCH");
  assert(/^sb_publishable_[A-Za-z0-9_-]{20,}$/.test(env.LCM_PROD_PUBLISHABLE_KEY||"")&&!env.LCM_PROD_PUBLISHABLE_KEY.includes("SYNTHETIC")&&!env.LCM_PROD_PUBLISHABLE_KEY.includes("PLACEHOLDER"),"PROD_PUBLIC_KEY_REQUIRED");
+ assert(/^[a-f0-9]{64}$/.test(env.LCM_PROD_SNAPSHOT_DIGEST||""),"SNAPSHOT_DIGEST_REQUIRED");
  return true;
 }
 function isolated(env,tmp){const out={};for(const k of ["PATH","HOME","LANG","LC_ALL","TZ","USER","LOGNAME","SHELL","TERM","npm_config_cache","NPM_CONFIG_CACHE"])if(env[k])out[k]=env[k];return {...out,TMPDIR:tmp,CI:"true",GIT_TERMINAL_PROMPT:"0",GIT_CONFIG_NOSYSTEM:"1",GIT_CONFIG_GLOBAL:"/dev/null",GIT_NO_REPLACE_OBJECTS:"1",GIT_NO_LAZY_FETCH:"1",GIT_ASKPASS:"/bin/false"};}
@@ -38,7 +39,7 @@ function run(env){
   const output=call(process.execPath,[path.join(root,"03g10/compose-prod-admin.cjs"),op,ref,stage],root,{...safe,LCM_PROD_ADMIN_BUILD:"explicit-private-admin-only",LCM_PROD_PUBLISHABLE_KEY:env.LCM_PROD_PUBLISHABLE_KEY},"COMPOSE_FAILED");
   const lines=output.split("\n").filter(x=>x.startsWith("LCM_PROD_RESULT "));assert.equal(lines.length,1,"COMPOSE_RECEIPT_MISSING");
   const result=JSON.parse(lines[0].slice(16)),dest=privatePath(work,result,"privateDirectory");
-  assert.equal(result.worker,TARGET.worker);assert.equal(result.baseline,base);assert.equal(result.synthetic,false);assert.equal(result.publicationEnabled,false);assert.equal(result.invitesEnabled,false);assert.equal(result.profileWritesEnabled,false);
+  assert.equal(result.worker,TARGET.worker);assert.equal(result.snapshotDigest,env.LCM_PROD_SNAPSHOT_DIGEST,"SNAPSHOT_DIGEST_MISMATCH");assert.equal(result.baseline,base);assert.equal(result.synthetic,false);assert.equal(result.publicationEnabled,false);assert.equal(result.invitesEnabled,false);assert.equal(result.profileWritesEnabled,false);
   const c=JSON.parse(fs.readFileSync(path.join(dest,"wrangler.prod-admin.json")));assert.equal(c.name,TARGET.worker);assert.equal(c.assets.run_worker_first,true);assert.equal(c.preview_urls,false);assert(!c.routes&&!c.route&&!c.env&&!c.account_id);
   call("npm",["exec","--offline","--yes","--package="+wrangler,"--","wrangler","deploy","--dry-run","--config","wrangler.prod-admin.json","--name",TARGET.worker],dest,safe,"DRY_RUN_FAILED");
   console.log("LCM administrative snapshot digest: "+result.snapshotDigest);
