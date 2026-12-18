@@ -1,0 +1,50 @@
+name: LCM 03G.14 anonymous preview gate (read-only)
+on:
+  push:
+    branches: [dev/03g14-anonymous-gate]
+    paths: ['.github/workflows/03g14-anonymous-gate.yml']
+permissions:
+  contents: read
+jobs:
+  anonymous:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Anonymous GETs with no cookies, token, or redirects
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.error, urllib.parse, json
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          opener=urllib.request.build_opener(NoRedirect())
+          preview='https://71266fe9-lcm-eceme-prod.guigrigoli.workers.dev'
+          production='https://cienciasmilitares.org'
+          def get(url):
+              req=urllib.request.Request(url, headers={'User-Agent':'LCM-03G14-anonymous-readonly-check/1.0','Cache-Control':'no-cache'}, method='GET')
+              try:
+                  with opener.open(req,timeout=25) as r:
+                      return r.status,r.headers,r.read(1000000)
+              except urllib.error.HTTPError as e:
+                  return e.code,e.headers,e.read(1000000)
+          failed=False
+          for path in ('/','/data_publications.json','/auth-dev.html','/js/auth-dev-config.js'):
+              code,h,body=get(preview+path)
+              target=urllib.parse.urlsplit(h.get('Location',''))
+              access_redirect=code in (301,302,303,307,308) and target.scheme=='https' and (target.hostname or '').endswith('.cloudflareaccess.com') and '/cdn-cgi/access/login' in target.path
+              access_denial=code in (401,403) and (b'cloudflare access' in body.lower() or bool(h.get('Cf-Access-Authenticated-User-Email')))
+              print(json.dumps({'path':path,'status':code,'access_redirect':access_redirect,'access_denial':access_denial,'redirect_host':target.hostname,'redirect_path':target.path}))
+              if not (access_redirect or access_denial):
+                  failed=True
+          status,_,body=get(production+'/')
+          print(json.dumps({'public_root_status':status,'institutional_html':b'Laborat' in body}))
+          if status!=200 or b'Laborat' not in body: failed=True
+          status,_,body=get(production+'/data_publications.json')
+          try: total=len(json.loads(body))
+          except Exception: total=-1
+          print(json.dumps({'public_publications_status':status,'public_publications_count':total}))
+          if status!=200 or total!=65: failed=True
+          if failed: raise SystemExit('GATE FAIL: unexpected access response or public baseline')
+          print('PASS anonymous Access denial and public baseline (read-only)')
+          PY
