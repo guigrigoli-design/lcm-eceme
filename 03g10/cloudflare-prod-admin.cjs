@@ -1,11 +1,21 @@
 "use strict";
-// Explicit Cloudflare PRIVATE build runner for the dedicated administrative Worker.
+// Explicit private build runner for the dedicated administrative Worker.
+// GitHub mode requires an environment-restricted Worker-only token and an explicit request.
 // Uploads a version only (never deploys, changes traffic/routes, or writes the public Worker).
 const fs=require("node:fs"),os=require("node:os"),path=require("node:path"),assert=require("node:assert/strict"),{spawnSync}=require("node:child_process"),{TARGET}=require("./derive-prod.cjs");
 const root=path.resolve(__dirname,".."),branch="dev/03g10-prod-candidate",account="58147ee8ef7ecc06c7518d1698707f7d";
 const site="https://github.com/guigrigoli-design/lcm-eceme.git",sandbox="https://github.com/guigrigoli-design/lcm-content-sandbox.git",base="1d04d278528f770bf098d28b4e778600e14f3c6b",operational="49557aac3534b23d14f2f552bec2f67c8ac8eaf2",reference="792fe1c1e430b355a6667c0c3324b8bb05e9c3c8",stageRev="57a997f165762295dbe2ca97a23afa4d3e3d5c4b",sourceRev="52ec60d855f08564db9512d34c5edcb61cff3d1c",wrangler="wrangler@4.171.1";
 function guard(env,head,nodeVersion){
- assert.equal(env.WORKERS_CI,"1","PRIVATE_CLOUDFLARE_BUILD_REQUIRED");assert.equal(env.WORKERS_CI_BRANCH,branch,"ADMIN_BRANCH_REQUIRED");assert.equal(env.LCM_PROD_ADMIN_CLOUDFLARE,"explicit-dedicated-prod-admin-only","APPROVAL_REQUIRED");assert.equal(env.WORKERS_CI_COMMIT_SHA,head,"BUILD_COMMIT_MISMATCH");assert.match(head,/^[a-f0-9]{40}$/);assert.equal(nodeVersion.split(".")[0],"22");
+ assert.equal(env.LCM_PROD_ADMIN_CLOUDFLARE,"explicit-dedicated-prod-admin-only","APPROVAL_REQUIRED");assert.match(head,/^[a-f0-9]{40}$/);assert.equal(nodeVersion.split(".")[0],"22");
+ if(env.GITHUB_ACTIONS==="true"){
+  assert.equal(env.LCM_PROD_ADMIN_GITHUB_CI,"explicit-worker-scoped-upload-only","GITHUB_UPLOAD_APPROVAL_REQUIRED");
+  assert.equal(env.GITHUB_REPOSITORY,"guigrigoli-design/lcm-eceme","REPOSITORY_REQUIRED");assert.equal(env.GITHUB_REPOSITORY_ID,"1137151282","REPOSITORY_ID_REQUIRED");
+  assert.equal(env.GITHUB_REF,"refs/heads/"+branch,"ADMIN_BRANCH_REQUIRED");assert.equal(env.GITHUB_SHA,head,"BUILD_COMMIT_MISMATCH");
+  assert.equal(env.GITHUB_EVENT_NAME,"push","PUSH_REQUEST_REQUIRED");assert.notEqual(env.WORKERS_CI,"1","AMBIGUOUS_BUILD_CONTEXT");
+  assert(typeof env.CLOUDFLARE_API_TOKEN==="string"&&env.CLOUDFLARE_API_TOKEN.length>=20&&!env.CF_API_TOKEN,"SCOPED_TOKEN_REQUIRED");
+ }else{
+  assert.equal(env.WORKERS_CI,"1","PRIVATE_CLOUDFLARE_BUILD_REQUIRED");assert.equal(env.WORKERS_CI_BRANCH,branch,"ADMIN_BRANCH_REQUIRED");assert.equal(env.WORKERS_CI_COMMIT_SHA,head,"BUILD_COMMIT_MISMATCH");
+ }
  if(env.CLOUDFLARE_ACCOUNT_ID)assert.equal(env.CLOUDFLARE_ACCOUNT_ID,account,"ACCOUNT_MISMATCH");
  assert(/^sb_publishable_[A-Za-z0-9_-]{20,}$/.test(env.LCM_PROD_PUBLISHABLE_KEY||"")&&!env.LCM_PROD_PUBLISHABLE_KEY.includes("SYNTHETIC")&&!env.LCM_PROD_PUBLISHABLE_KEY.includes("PLACEHOLDER"),"PROD_PUBLIC_KEY_REQUIRED");
  assert(/^[a-f0-9]{64}$/.test(env.LCM_PROD_SNAPSHOT_DIGEST||""),"SNAPSHOT_DIGEST_REQUIRED");
@@ -24,8 +34,15 @@ function checkout(work,env,label,remote,rev,extras=[],main=false){
 }
 function privatePath(work,result,p){const dir=fs.realpathSync(result[p]);assert(dir.startsWith(work+path.sep)&&fs.statSync(dir).isDirectory(),"PRIVATE_PATH_REQUIRED");return dir;}
 function uploadArgs(){return ["exec","--offline","--yes","--package="+wrangler,"--","wrangler","versions","upload","--config","wrangler.prod-admin.json","--name",TARGET.worker,"--keep-vars","--strict","--message","LCM private administrative PROD candidate; no traffic promotion"];}
+function verifyGithubRequest(env){
+ if(env.GITHUB_ACTIONS!=="true")return;
+ const request=JSON.parse(fs.readFileSync(path.join(root,"03g10/admin-upload-request.json"),"utf8"));
+ assert.deepEqual(Object.keys(request).sort(),["baseRevision","kind","nonce","snapshotDigest","worker"],"UPLOAD_REQUEST_SHAPE");
+ assert.equal(request.kind,"lcm-prod-admin-version-upload-v1");assert.equal(request.worker,TARGET.worker);assert.equal(request.baseRevision,base);
+ assert.equal(request.snapshotDigest,env.LCM_PROD_SNAPSHOT_DIGEST);assert.match(request.nonce,/^[0-9a-f-]{36}$/);
+}
 function run(env){
- const head=call("git",["rev-parse","HEAD"],root,isolated(env,os.tmpdir()),"HEAD_FAILED").trim();guard(env,head,process.versions.node);
+ const head=call("git",["rev-parse","HEAD"],root,isolated(env,os.tmpdir()),"HEAD_FAILED").trim();guard(env,head,process.versions.node);verifyGithubRequest(env);
  const work=fs.mkdtempSync(path.join(os.tmpdir(),"lcm-prod-admin-cf-"));fs.chmodSync(work,0o700);const safe=isolated(env,work);
  try{
   const institutional=checkout(work,safe,"main",site,base,[],true);

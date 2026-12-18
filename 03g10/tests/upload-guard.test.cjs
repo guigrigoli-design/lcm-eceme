@@ -8,3 +8,9 @@ test("dedicated private runner refuses other branches, accounts, and synthetic o
  const safe=isolated({...env,CLOUDFLARE_API_TOKEN:"not-a-token",LCM_PROD_DRAFT_HMAC_SECRET:"not-a-secret"},"/tmp/private");assert(!safe.CLOUDFLARE_API_TOKEN&&!safe.LCM_PROD_DRAFT_HMAC_SECRET&&!safe.LCM_PROD_PUBLISHABLE_KEY);
  const args=uploadArgs();assert(args.includes("versions")&&args.includes("upload")&&args.includes("lcm-eceme-admin-prod")&&!args.includes("deploy")&&!args.includes("lcm-eceme-prod"));
 });
+
+test("GitHub upload guard admits only the dedicated repository, branch, push, scoped-token slot, and approved mode",()=>{
+ const gh={...env,WORKERS_CI:undefined,GITHUB_ACTIONS:"true",GITHUB_REPOSITORY:"guigrigoli-design/lcm-eceme",GITHUB_REPOSITORY_ID:"1137151282",GITHUB_REF:"refs/heads/"+branch,GITHUB_SHA:head,GITHUB_EVENT_NAME:"push",LCM_PROD_ADMIN_GITHUB_CI:"explicit-worker-scoped-upload-only",CLOUDFLARE_API_TOKEN:"fixture-token-only-not-real"};
+ assert(guard(gh,head,"22.0.0"));
+ for(const patch of [{GITHUB_REPOSITORY:"other/repo"},{GITHUB_REPOSITORY_ID:"wrong"},{GITHUB_REF:"refs/heads/main"},{GITHUB_SHA:"b".repeat(40)},{GITHUB_EVENT_NAME:"pull_request"},{LCM_PROD_ADMIN_GITHUB_CI:""},{CLOUDFLARE_API_TOKEN:""},{CF_API_TOKEN:"fixture"},{WORKERS_CI:"1"}])assert.throws(()=>guard({...gh,...patch},head,"22.0.0"));
+});
