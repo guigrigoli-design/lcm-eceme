@@ -1,0 +1,1 @@
+03G.12 — autorizado em 18/12/2026: upload de versão EXCLUSIVAMENTE para prévia protegida do Worker lcm-eceme-prod, SHA 85966518b6e184852097ff451d51fe55b3cd5621; sem deploy ou promoção de tráfego. Token temporário e ambiente de CI restritos. Nenhuma alteração DNS/Supabase/Auth/convites.
