@@ -1,0 +1,68 @@
+name: PROD admin candidate (synthetic only)
+on:
+  push:
+    branches: ['dev/03g10-prod-candidate']
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    if: github.repository == 'guigrigoli-design/lcm-eceme' && github.repository_id == '1137151282'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: disposable-ci
+          POSTGRES_DB: lcm_prod_admin_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d lcm_prod_admin_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Use pinned DEV candidate and public sandbox (synthetic fixtures only)
+        run: |
+          set -eu
+          ref=792fe1c1e430b355a6667c0c3324b8bb05e9c3c8
+          git worktree add --detach "$RUNNER_TEMP/lcm-prod-dev-reference" "$ref"
+          test "$(git -C "$RUNNER_TEMP/lcm-prod-dev-reference" rev-parse HEAD)" = "$ref"
+          echo "LCM_DEV_REFERENCE_DIR=$RUNNER_TEMP/lcm-prod-dev-reference" >> "$GITHUB_ENV"
+          for pair in "source:52ec60d855f08564db9512d34c5edcb61cff3d1c" "stage:57a997f165762295dbe2ca97a23afa4d3e3d5c4b"; do
+            label="${pair%%:*}"
+            revision="${pair#*:}"
+            d="$RUNNER_TEMP/lcm-prod-$label"
+            git init --quiet "$d"
+            git -C "$d" fetch --no-tags --depth=1 https://github.com/guigrigoli-design/lcm-content-sandbox.git "$revision"
+            git -C "$d" checkout --quiet --detach FETCH_HEAD
+            test "$(git -C "$d" rev-parse HEAD)" = "$revision"
+          done
+          echo "LCM_TEST_SANDBOX_SOURCE=$RUNNER_TEMP/lcm-prod-source" >> "$GITHUB_ENV"
+          echo "LCM_TEST_SANDBOX_STAGE=$RUNNER_TEMP/lcm-prod-stage" >> "$GITHUB_ENV"
+          echo "LCM_TEST_HOST_GIT=1" >> "$GITHUB_ENV"
+      - name: Test production-bound server, isolation, and validation
+        run: node --test 03g10/tests/*.test.cjs
+      - name: Test additive DDL, isolation, lifecycle and capacity on disposable Postgres
+        env:
+          PGPASSWORD: disposable-ci
+          PGHOST: localhost
+          PGPORT: '5432'
+          PGUSER: postgres
+          PGDATABASE: lcm_prod_admin_test
+        run: |
+          psql -v ON_ERROR_STOP=1 -f "$LCM_DEV_REFERENCE_DIR/03g9b/tests/postgres-fixture.sql"
+          psql -v ON_ERROR_STOP=1 -f 03g10/prod-drafts/storage-candidate.sql
+          psql -v ON_ERROR_STOP=1 -f 03g10/tests/postgres-drafts.sql
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: node 03g10/tests/browser-drafts.cjs
+      - run: node 03g10/tests/browser-drafts-expanded.cjs
