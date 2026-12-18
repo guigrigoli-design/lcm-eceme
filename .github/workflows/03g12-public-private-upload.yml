@@ -1,0 +1,50 @@
+name: LCM 03G.12 protected public preview upload
+on:
+  push:
+    branches:
+      - dev/03g12-public-private-upload
+    paths:
+      - '03g12/authorized-upload.txt'
+permissions:
+  contents: read
+concurrency:
+  group: lcm-03g12-public-private-upload
+  cancel-in-progress: false
+jobs:
+  upload:
+    if: github.ref == 'refs/heads/dev/03g12-public-private-upload'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: lcm-prod-public-private-upload
+    env:
+      LCM_WORKER_PROFILE: authenticated
+      LCM_RELEASE_BUILD: explicit-candidate-only
+      LCM_PROD_PUBLISHABLE_KEY: ${{ vars.LCM_PROD_PUBLISHABLE_KEY }}
+      CLOUDFLARE_ACCOUNT_ID: 58147ee8ef7ecc06c7518d1698707f7d
+    steps:
+      - name: Checkout exact preflight-approved candidate
+        uses: actions/checkout@v4
+        with:
+          ref: 85966518b6e184852097ff451d51fe55b3cd5621
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify fixed source and upload target
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "85966518b6e184852097ff451d51fe55b3cd5621"
+          node -e 'const assert=require("node:assert/strict");const c=JSON.parse(require("fs").readFileSync("wrangler.auth-release.jsonc","utf8"));assert.equal(c.name,"lcm-eceme-prod");assert.equal(c.assets.directory,"./dist-auth-release");assert.equal(Object.keys(c).sort().join(","),"assets,compatibility_date,name")'
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build and verify real authenticated candidate (no write)
+        run: npm run worker:build
+      - name: Dry run authenticated distribution
+        run: npm run worker:dry-run
+      - name: Upload version only (never deploy)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.LCM_PROD_PUBLIC_WORKER_UPLOAD_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          npm run worker:upload
