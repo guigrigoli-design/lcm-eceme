@@ -1,0 +1,7 @@
+{
+  "kind": "lcm-prod-admin-version-upload-v1",
+  "nonce": "6a33ab26-5612-4f10-99a9-3f73239d0915",
+  "worker": "lcm-eceme-admin-prod",
+  "baseRevision": "1d04d278528f770bf098d28b4e778600e14f3c6b",
+  "snapshotDigest": "444730cd316783eb04866e61cc5916adf214812a2118a57ef7090867387888c2"
+}
