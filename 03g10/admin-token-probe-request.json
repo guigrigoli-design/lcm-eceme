@@ -1,4 +1,5 @@
 {
-  "kind": "lcm-prod-admin-readonly-token-probe",
-  "worker": "lcm-eceme-admin-prod"
+  "kind": "lcm-prod-admin-readonly-state-preflight",
+  "worker": "lcm-eceme-admin-prod",
+  "placeholder": "75a01d30-bde4-4292-ba28-6c6b3bee6345"
 }
