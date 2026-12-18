@@ -29,8 +29,8 @@ const faRoot=path.join(root,'node_modules/@fortawesome/fontawesome-free');
 async function nav(page,label){
  const toggle=page.locator('#lcm-menu-toggle');
  if(await toggle.isVisible() && await toggle.getAttribute('aria-expanded')==='false')await toggle.click();
- const b=page.locator('#lcm-navigation').getByRole('button',{name:label,exact:true});
- await b.click();await b.getAttribute('aria-current');
+ const b=page.locator('#lcm-navigation').getByRole('button',{name:label,exact:true,includeHidden:true});
+ await b.waitFor({state:'visible',timeout:10000});await b.click();
  await page.waitForFunction(()=>document.querySelector('main > div')?.textContent.trim().length>0);
  assert.equal(await b.getAttribute('aria-current'),'page',label);
  if(await toggle.isVisible())assert.equal(await toggle.getAttribute('aria-expanded'),'false',label+' mobile menu');
