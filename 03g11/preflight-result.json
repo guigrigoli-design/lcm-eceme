@@ -1,0 +1,59 @@
+{
+  "status": "OFFLINE_PUBLIC_ALIGNMENT_CANDIDATE_ONLY",
+  "base": "1d04d278528f770bf098d28b4e778600e14f3c6b",
+  "approvedDev": "49557aac3534b23d14f2f552bec2f67c8ac8eaf2",
+  "publicActiveObserved": "92aa2923",
+  "publicActiveSourceNotYetReconciled": true,
+  "classification": {
+    "1": 24,
+    "2": 19,
+    "3": 22
+  },
+  "records": 65,
+  "nonClassificationFieldsPreserved": true,
+  "publicDatasetsValidated": [
+    "intro",
+    "news",
+    "events",
+    "researchers",
+    "coordinators",
+    "emeriti",
+    "domains_info",
+    "publications",
+    "theses",
+    "ic"
+  ],
+  "researcherMaintenancePreserved": true,
+  "adminLink": "https://lcm-eceme-admin-prod.guigrigoli.workers.dev/",
+  "outputs": {
+    "data_publications.json": {
+      "gitBlob": "6125fe2fe2e16b63b16cd2db698960af0cc524ee",
+      "sha256": "e76e5fb23869eefbb1f1c08297c1c0bb3d7a1e1ea8940f791152a33ff8d7edfe"
+    },
+    "js/content-safety.js": {
+      "gitBlob": "84f1d1a275ba86bc79a9a6464b2c7511b32ae274",
+      "sha256": "683a4eeb336c1932f163dfef3781417a455fa19e30eee4ff5cff50213e196e77"
+    },
+    "index.html": {
+      "gitBlob": "2e92972250d5332eb7f3708b64eeb4cf06d62f6a",
+      "sha256": "a9f5cedec6c761c30a50dc50e21f1dd31110a926057736d0d9ef377f6400f814"
+    }
+  },
+  "blockers": [
+    "Reconcile active public deployment's source and exact diff with main",
+    "Build full allowlisted static candidate and run browser regression in pt/en/es on desktop/mobile",
+    "Independent/formal review gate for publishing; separately authorize public candidate upload, preview, and traffic promotion"
+  ],
+  "publishingEnabled": false,
+  "deployPerformed": false,
+  "negativeTests": {
+    "modifiedPinnedDataRejected": true,
+    "existingOutputRejected": true,
+    "exactlyThreeReplacementAssets": true,
+    "noReferrerAdminLink": true,
+    "legacyPublicationClassificationRejected": true,
+    "invalidDomainRejected": true
+  },
+  "expandedHomologationReceipt": "03g10/admin-expanded-live-receipt.json",
+  "publicationOrUserAccessChanges": false
+}
