@@ -33,7 +33,7 @@ function server(s,p){
    const a=await verify(req.headers.get("cf-access-jwt-assertion"));
    if(now()>=a.expiresAt)return reply(403,"FORBIDDEN");
    const res=await env.ASSETS.fetch(req);if(now()>=a.expiresAt){if(res.body)void res.body.cancel().catch(()=>{});return reply(403,"FORBIDDEN");}
-   const headers=new Headers(res.headers);headers.set("Cache-Control","no-store, private");headers.set("X-Robots-Tag","noindex, nofollow, noarchive");
+   const headers=new Headers(res.headers);headers.set("Cache-Control","no-store, private");headers.set("X-Robots-Tag","noindex, nofollow, noarchive");headers.set("X-Content-Type-Options","nosniff");headers.set("Referrer-Policy","no-referrer");headers.set("Content-Security-Policy","default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://fskzxgkvblyltxkkjmqs.supabase.co; base-uri 'none'; object-src 'none'; form-action 'self'; frame-ancestors 'none'");
    return new Response(res.body,{status:res.status,headers});
   }catch{return reply(403,"FORBIDDEN");}`);
  }
