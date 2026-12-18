@@ -54,6 +54,9 @@ async function check(width,browser){
     const rel=url.pathname.slice('/ajax/libs/font-awesome/6.4.2/'.length);if(/^(?:css\/all\.min\.css|webfonts\/[a-zA-Z0-9_.-]+\.(?:woff2|ttf))$/.test(rel)&&fs.existsSync(path.join(faRoot,rel)))return route.fulfill({contentType:mime[path.extname(rel)],body:fs.readFileSync(path.join(faRoot,rel))});
    }
    if(url.origin==='https://flagcdn.com'||url.origin==='https://images.unsplash.com'||url.origin==='https://via.placeholder.com')return route.fulfill({contentType:'image/png',body:fallbackPNG});
+   // The unchanged institutional contact page embeds a Google map. Mock its
+   // frame rather than sending any real requests or testing a third-party API.
+   if(url.origin==='https://www.google.com'&&url.pathname==='/maps/embed')return route.fulfill({contentType:'text/html',body:'<!doctype html><title>Isolated map placeholder</title><p>Map preview (offline test)</p>'});
    if(url.origin==='https://fskzxgkvblyltxkkjmqs.supabase.co')prodRequests++;
    else unexpected.push(url.origin);
    return route.abort();
@@ -89,4 +92,4 @@ async function check(width,browser){
   console.log(`PASS browser ${width}px: 33 navigation checks, 3 public login links/forms, 3 protected admin links; no external HTTP`);
  }finally{await context.close()}
 }
-(async()=>{const browser=await chromium.launch({headless:true});try{for(const width of [360,390,430,768,1280,1440])await check(width,browser)}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{const browser=await chromium.launch({headless:true});try{for(const widths of [[360,390],[430,768],[1280,1440]])await Promise.all(widths.map(width=>check(width,browser)))}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
