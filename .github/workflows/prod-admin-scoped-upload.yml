@@ -28,7 +28,6 @@ jobs:
         env:
           LCM_PROD_ADMIN_CLOUDFLARE: explicit-dedicated-prod-admin-only
           LCM_PROD_ADMIN_GITHUB_CI: explicit-worker-scoped-upload-only
-          LCM_PROD_ADMIN_PLACEHOLDER_UPLOAD: explicit-confirmed-dashboard-placeholder-once
           LCM_PROD_PUBLISHABLE_KEY: ${{ vars.LCM_PROD_PUBLISHABLE_KEY }}
           LCM_PROD_SNAPSHOT_DIGEST: '444730cd316783eb04866e61cc5916adf214812a2118a57ef7090867387888c2'
           CLOUDFLARE_API_TOKEN: ${{ secrets.LCM_PROD_ADMIN_WORKER_UPLOAD_TOKEN }}
