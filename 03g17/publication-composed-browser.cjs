@@ -35,7 +35,7 @@ const {chromium}=require(path.join(reference,"node_modules/playwright"));
   await panel.getByRole("checkbox").check();assert.equal(await approve.isEnabled(),true);
   await approve.click();await panel.getByText(/Proposta aprovada. Nenhum conteúdo foi publicado/).waitFor();
   assert.equal(f.simulation().state(),"approved");
-  await consult.click();await panel.getByText("Comparação verificada.",{exact:true}).waitFor();assert.equal(await approve.isDisabled(),true);
+  await consult.click();await panel.getByText("Comparação verificada.",{exact:true}).waitFor();assert.equal(await approve.count(),0);assert.equal(await panel.getByRole("button",{name:"Aprovar proposta",includeHidden:true}).isDisabled(),true);
   await page.evaluate(()=>globalThis.testMount.invalidate());assert.equal(await input.inputValue(),"");assert.equal(await panel.getByText("Notícia revisada").count(),0);
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
   assert(posts.every(p=>["/api/admin/snapshot","/api/admin/publication/inspect","/api/admin/publication/review"].includes(p)));
