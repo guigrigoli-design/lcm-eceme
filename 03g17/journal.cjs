@@ -4,12 +4,15 @@ const {DatabaseSync}=require("node:sqlite");
 const {isAbsolute}=require("node:path");
 const {isDeepStrictEqual:same}=require("node:util");
 const {createHash}=require("node:crypto");
+const {createReviewGate}=require("../tools/content-review/gate.cjs");
+const {createGithubWriter}=require("../tools/content-review/writer.cjs");
+const {createFixtureRemote,observeFixture}=require("./fixture-remote.cjs");
 const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const DIG=/^[a-f0-9]{64}$/,SHA=/^[a-f0-9]{40}$/;
 const fail=code=>{const e=new Error(code);e.code=code;throw e;};
 const digest=s=>createHash("sha256").update(s).digest("hex");
 const flags=Object.freeze({synthetic:true,publicationEnabled:false,writeEnabled:false,mergeEnabled:false,deployEnabled:false});
-function createJournal({mode,filename,prepare,verifySession,readDraft,readHead}={}){
+function createJournal({mode,filename,prepare,verifySession,readDraft,readHead,readCanonicalSnapshot,fixtureFilename,fixtureFault}={}){
  if(mode!=="synthetic-rehearsal"||typeof filename!=="string"||!isAbsolute(filename)||!filename.endsWith(".sqlite")||![prepare,verifySession,readDraft,readHead].every(f=>typeof f==="function"))fail("ISOLATED_CONFIGURATION_REQUIRED");
  const db=new DatabaseSync(filename);
  db.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;");
@@ -44,6 +47,7 @@ function createJournal({mode,filename,prepare,verifySession,readDraft,readHead}=
   const d=await readDraft({id:r.draft_id,actorId:r.author});
   if(!d||d.id!==r.draft_id||d.actorId!==r.author||d.version!==r.version||d.contentDigest!==r.content_digest||d.path!==r.path||d.archived!==false||typeof d.content!=="string"||digest(d.content)!==r.content_digest)fail("STALE_DRAFT");
   if(await readHead()!==r.base_sha)fail("STALE_BASE");
+  return d;
  }
  function transition(r,from,to,actor,reviewer=null){
   return tx(()=>{const updated=db.prepare("UPDATE proposals SET state=?,reviewer=COALESCE(?,reviewer) WHERE digest=? AND state=?").run(to,reviewer,r.digest,from);
@@ -82,15 +86,57 @@ function createJournal({mode,filename,prepare,verifySession,readDraft,readHead}=
   if(a.userId!==r.reviewer||a.userId===r.author)fail("FORBIDDEN");
   if(r.state!=="simulation_pending")fail("STATE_CONFLICT");
   if(outcome!=="synthetic-success"&&outcome!=="uncertain")fail("INVALID_OUTCOME");
-  if(outcome==="synthetic-success"){await current(r);await check(bearer,a);}
+  if(outcome==="synthetic-success"){if(db.prepare("SELECT 1 FROM audit WHERE digest=? AND operation=\'writer_started\'").get(r.digest))fail("WRITER_REQUIRES_EVIDENCE");await current(r);await check(bearer,a);}
   else await check(bearer,a);
   return transition(r,"simulation_pending",outcome==="synthetic-success"?"simulation_complete":"reconciliation_required",a.userId);
+ }
+ async function executeWriter({bearer,proposalDigest}={}){
+  if(typeof readCanonicalSnapshot!=="function"||typeof fixtureFilename!=="string"||!isAbsolute(fixtureFilename)||!fixtureFilename.endsWith(".sqlite")||fixtureFilename===filename)fail("FIXTURE_CONFIGURATION_REQUIRED");
+  const a=await auth(bearer),r=row(proposalDigest);
+  if(a.userId!==r.reviewer||a.userId===r.author)fail("FORBIDDEN");
+  if(r.state!=="approved")fail("STATE_CONFLICT");
+  const d=await current(r);
+  const gate=createReviewGate({verifySession:async b=>{await check(b,a);return {...a,role:"administrator",aal:"aal2",active:true,sessionValid:true};},readSnapshot:async path=>{if(path!==r.path)fail("INVALID_PLAN");return readCanonicalSnapshot({revision:r.base_sha,path});},readHead});
+  const plan=await gate.prepare({bearer,raw:JSON.stringify({path:r.path,baseSha:r.base_sha,content:d.content})});
+  if(plan.digest!==r.plan_digest||plan.path!==r.path||plan.baseSha!==r.base_sha)fail("PLAN_MISMATCH");
+  await current(r);await check(bearer,a);
+  tx(()=>{if(db.prepare("UPDATE proposals SET state='simulation_pending' WHERE digest=? AND state='approved'").run(r.digest).changes!==1)fail("STATE_CONFLICT");log(r.digest,"simulation_pending",a.userId);log(r.digest,"writer_started",a.userId);});
+  let remote;
+  const record=op=>tx(()=>{if(get(r.digest)?.state!=="simulation_pending")fail("STATE_CONFLICT");log(r.digest,op,a.userId);});
+  const verify=async()=>{await check(bearer,a);await current(r);};
+  const effect=async(name,fn)=>{await verify();record("before_"+name);const v=await fn();record("after_"+name);return v;};
+  try{
+   remote=createFixtureRemote({filename:fixtureFilename,baseSha:r.base_sha,planDigest:r.plan_digest,path:r.path,content:plan.content,fault:fixtureFault});
+   const writer=createGithubWriter({request:remote.request,installationToken:"ghs_SYNTHETIC_TEST_ONLY"});
+   const baseTree=await effect("base_tree",()=>writer.baseTree(plan));
+   const tree=await effect("tree",()=>writer.createTree(plan,baseTree));
+   const commit=await effect("commit",()=>writer.createCommit(plan,tree));
+   const ref=await effect("ref",()=>writer.createRef(plan,commit));
+   const pr=await effect("pr",()=>writer.createDraftPR(plan,commit));
+   await verify();
+   const result=transition(r,"simulation_pending","simulation_complete",a.userId);
+   return {...result,kind:"synthetic-draft-pr",commitSha:commit,ref,prNumber:pr};
+  }catch{
+   // A fixture effect may have succeeded before acknowledgement. Never repeat or undo it.
+   try{transition(r,"simulation_pending","reconciliation_required",a.userId);}catch{}
+   fail("RECONCILIATION_REQUIRED");
+  }finally{remote?.close();}
+ }
+ async function observeWriter({bearer,proposalDigest}={}){
+  const a=await auth(bearer),r=row(proposalDigest);
+  if(a.userId!==r.reviewer||a.userId===r.author)fail("FORBIDDEN");
+  if(!["simulation_pending","simulation_complete","reconciliation_required"].includes(r.state)||!db.prepare("SELECT 1 FROM audit WHERE digest=? AND operation='writer_started'").get(r.digest))fail("STATE_CONFLICT");
+  if(typeof fixtureFilename!=="string")fail("FIXTURE_CONFIGURATION_REQUIRED");
+  // Observe the fixture, not the live GitHub API, without mutating either ledger.
+  const effects=observeFixture(fixtureFilename,r.plan_digest);
+  await check(bearer,a);
+  return {digest:r.digest,state:r.state,observedStages:effects.map(x=>x.stage),fixtureEffects:effects,...flags};
  }
  async function inspect({bearer,proposalDigest}={}){
   const a=await auth(bearer),r=row(proposalDigest);
   if(r.state!=="submitted"&&a.userId!==r.author&&a.userId!==r.reviewer)fail("FORBIDDEN");
   return {digest:r.digest,planDigest:r.plan_digest,contentDigest:r.content_digest,baseSha:r.base_sha,state:r.state,path:r.path,version:r.version,events:db.prepare("SELECT seq,operation,ts FROM audit WHERE digest=? ORDER BY seq").all(r.digest),...flags};
  }
- return Object.freeze({submit,review,beginSimulation,finishSimulation,inspect,close:()=>db.close()});
+ return Object.freeze({submit,review,beginSimulation,finishSimulation,executeWriter,observeWriter,inspect,close:()=>db.close()});
 }
 module.exports={createJournal};
