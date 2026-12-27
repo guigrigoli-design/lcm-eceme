@@ -61,7 +61,7 @@
    finally{if(token===epoch){busy=false;sync();}}
   }
   approve.onclick=()=>decide("approve");reject.onclick=()=>decide("reject");sync();
-  return Object.freeze({clear:()=>{input.value="";clear();},destroy:()=>{clear();section.remove();}});
+  return Object.freeze({selectDigest:id=>{clear();input.value=digest.test(id||"")?id:"";sync();},clear:()=>{input.value="";clear();},destroy:()=>{clear();section.remove();}});
  }
  const api=Object.freeze({mount});
  if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.LCMDevPublicationReview=api;

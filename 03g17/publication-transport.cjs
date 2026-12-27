@@ -41,11 +41,24 @@ function createPublicationTransport(c){
   if(!exact(json,["status","digest"])||json.status!==expected||json.digest!==p.digest)fail("PUBLICATION_STORE_UNCONFIRMED");
   return {digest:json.digest,state:json.status,...flags};
  }
- async function submit(input){
-  if(!exact(input,["bearer","request","approvedDigest"])||!DIG.test(input.approvedDigest||"")||!exact(input.request,["id","expectedVersion","expectedContentDigest"])||!UUID.test(input.request.id||"")||!Number.isInteger(input.request.expectedVersion)||input.request.expectedVersion<1||input.request.expectedVersion>20||!DIG.test(input.request.expectedContentDigest||""))fail("INVALID_REQUEST");
-  const {bearer:b,request:r,approvedDigest}=input,a=await auth(b);await head();
+ function validRequest(r){return exact(r,["id","expectedVersion","expectedContentDigest"])&&UUID.test(r.id||"")&&Number.isInteger(r.expectedVersion)&&r.expectedVersion>=1&&r.expectedVersion<=20&&DIG.test(r.expectedContentDigest||"");}
+ async function prepared(b,a,r){
+  await head();
   const p=await config.prepare({bearer:b,request:{...r}});
-  if(!p||p.kind!=="lcm-pilot-review-proposal-v1"||p.synthetic!==true||Object.entries(flags).some(([k,v])=>p[k]!==v)||p.proposalDigest!==approvedDigest||!DIG.test(p.reviewPlanDigest||"")||p.draftId!==r.id||p.version!==r.expectedVersion||p.contentDigest!==r.expectedContentDigest||!paths.has(p.path)||p.canonicalRevision!==config.canonicalRevision||!SHA.test(p.historicalRevision||"")||!DIG.test(p.historicalDigest||""))fail("INVALID_PROPOSAL");
+  if(!p||p.kind!=="lcm-pilot-review-proposal-v1"||p.synthetic!==true||Object.entries(flags).some(([k,v])=>p[k]!==v)||!DIG.test(p.proposalDigest||"")||!DIG.test(p.reviewPlanDigest||"")||p.draftId!==r.id||p.version!==r.expectedVersion||p.contentDigest!==r.expectedContentDigest||!paths.has(p.path)||p.canonicalRevision!==config.canonicalRevision||!SHA.test(p.historicalRevision||"")||!DIG.test(p.historicalDigest||"")||!Array.isArray(p.changes)||p.changes.length<1||p.changes.length>20||p.changes.some(c=>!exact(c,["index","operation","fields"])||!Number.isInteger(c.index)||c.index<0||!["append","update"].includes(c.operation)||!Array.isArray(c.fields)||c.fields.length<1||c.fields.some(f=>typeof f!=="string")))fail("INVALID_PROPOSAL");
+  await check(b,a);await head();await check(b,a);
+  return p;
+ }
+ async function prepareProposal(input){
+  if(!exact(input,["bearer","request"])||!validRequest(input.request))fail("INVALID_REQUEST");
+  const a=await auth(input.bearer),p=await prepared(input.bearer,a,input.request);
+  return {draftId:p.draftId,version:p.version,contentDigest:p.contentDigest,path:p.path,canonicalRevision:p.canonicalRevision,proposalDigest:p.proposalDigest,reviewPlanDigest:p.reviewPlanDigest,changes:p.changes,...flags};
+ }
+ async function submit(input){
+  if(!exact(input,["bearer","request","approvedDigest"])||!DIG.test(input.approvedDigest||"")||!validRequest(input.request))fail("INVALID_REQUEST");
+  const {bearer:b,request:r,approvedDigest}=input,a=await auth(b);
+  const p=await prepared(b,a,r);
+  if(p.proposalDigest!==approvedDigest)fail("INVALID_PROPOSAL");
   return rpc(b,a,"submit",{digest:p.proposalDigest,planDigest:p.reviewPlanDigest,draftId:p.draftId,version:p.version,contentDigest:p.contentDigest,path:p.path,historicalRevision:p.historicalRevision,historicalDigest:p.historicalDigest},"submitted");
  }
  // Verified inspection: the canonical gate is rerun for the reviewer, not trusted browser data.
@@ -80,6 +93,6 @@ function createPublicationTransport(c){
   if(config.now()-input.confirmation.issued>300)fail("INSPECTION_EXPIRED");
   return rpc(input.bearer,a,"review",{digest:v.digest,planDigest:v.planDigest,decision:input.decision},input.decision==="approve"?"approved":"rejected");
  }
- return Object.freeze({submit,inspect,review});
+ return Object.freeze({prepareProposal,submit,inspect,review});
 }
 module.exports={createPublicationTransport};

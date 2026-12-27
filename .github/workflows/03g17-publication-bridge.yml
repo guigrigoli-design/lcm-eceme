@@ -30,7 +30,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test 03g17/publication-transport.test.cjs 03g17/publication-review-ui.test.cjs
+      - run: node --test 03g17/publication-transport.test.cjs 03g17/publication-review-ui.test.cjs 03g17/publication-submission-ui.test.cjs
       - name: Disposable PostgreSQL bridge test
         env:
           PGPASSWORD: synthetic-local-fixture-only
