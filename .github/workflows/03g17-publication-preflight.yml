@@ -1,0 +1,20 @@
+name: LCM 03G.17A publication preflight (read-only)
+on:
+  push:
+    branches: ['dev/03g17-publication-preflight']
+    paths: ['03g17/**', '.github/workflows/03g17-publication-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Local fail-closed tests
+        run: node 03g17/preflight.cjs --self-test
+      - name: Inspect immutable Git baselines
+        run: node 03g17/preflight.cjs --inspect
