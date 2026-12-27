@@ -1,0 +1,51 @@
+name: LCM 03G.17J composed private review
+on:
+  push:
+    branches: ['dev/03g17-publication-preflight']
+    paths: ['03g17/publication-compose*','03g17/publication-review-ui.js','.github/workflows/03g17-publication-composed.yml']
+permissions:
+  contents: read
+jobs:
+  private-review:
+    if: github.repository == 'guigrigoli-design/lcm-eceme' && github.repository_id == '1137151282'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: '792fe1c1e430b355a6667c0c3324b8bb05e9c3c8'
+          path: reference
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Materialize exact previous synthetic sandbox source
+        run: |
+          set -eu
+          for pair in "source:52ec60d855f08564db9512d34c5edcb61cff3d1c" "stage:57a997f165762295dbe2ca97a23afa4d3e3d5c4b"; do
+            label="${pair%%:*}"
+            revision="${pair#*:}"
+            d="$RUNNER_TEMP/lcm-review-$label"
+            git init --quiet "$d"
+            git -C "$d" fetch --no-tags --depth=1 https://github.com/guigrigoli-design/lcm-content-sandbox.git "$revision"
+            git -C "$d" checkout --quiet --detach FETCH_HEAD
+            test "$(git -C "$d" rev-parse HEAD)" = "$revision"
+          done
+          echo "LCM_TEST_SANDBOX_SOURCE=$RUNNER_TEMP/lcm-review-source" >> "$GITHUB_ENV"
+          echo "LCM_TEST_SANDBOX_STAGE=$RUNNER_TEMP/lcm-review-stage" >> "$GITHUB_ENV"
+          echo "LCM_TEST_HOST_GIT=1" >> "$GITHUB_ENV"
+          echo "LCM_PUBLICATION_TEST_ONLY=1" >> "$GITHUB_ENV"
+          echo "LCM_PUBLICATION_REFERENCE=$GITHUB_WORKSPACE/reference" >> "$GITHUB_ENV"
+      - name: Verify dual-gate composed routes
+        working-directory: reference
+        run: node --test ../03g17/publication-composed.test.cjs
+      - name: Install pinned browser dependencies
+        working-directory: reference
+        run: npm ci --ignore-scripts --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Chromium real browser with synthetic data and intercepted network
+        working-directory: reference
+        run: node ../03g17/publication-composed-browser.cjs
