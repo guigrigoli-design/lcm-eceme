@@ -52,6 +52,7 @@
                 <button type="button" @click="navigateTo(key)" class="text-left lg:text-center min-h-[44px] lg:min-h-0 px-3 lg:px-2 py-2 lg:py-1 transition hover:text-[#c5a059]" :class="view === key ? 'tab-active' : ''" :aria-current="view === key ? 'page' : null" x-text="label"></button>
             </template>
             <button type="button" @click="navigateTo('researcher_login')" class="bg-[#c5a059] text-[#1e3a2c] min-h-[44px] lg:min-h-0 px-3 py-2 lg:py-1 rounded lg:ml-2 font-bold" :aria-current="view === 'researcher_area' || view === 'researcher_login' ? 'page' : null" x-text="uiLabels[lang]?.researcherArea || '...'"></button>
+            <a href="https://lcm-eceme-admin-prod.guigrigoli.workers.dev/" referrerpolicy="no-referrer" class="min-h-[44px] lg:min-h-0 px-3 py-2 lg:py-1 rounded lg:ml-1 border border-[#c5a059] text-[#c5a059] hover:bg-[#c5a059] hover:text-[#1e3a2c] font-bold text-center" x-text="lang === 'en' ? 'Administrative Center' : 'Central Administrativa'">Central Administrativa</a>
         </div>
     </nav>
 
