@@ -1,0 +1,180 @@
+{
+  "package": "03G.17G",
+  "date": "2026-12-27",
+  "environment": "DEV",
+  "migration": {
+    "version": "20261227161243",
+    "name": "lcm_dev_publication_candidate_03g17g"
+  },
+  "source": {
+    "path": "03g17/postgres-journal.sql",
+    "blob": "ec07f818bed86f1095a279eadd3aeabefcfcbaa3",
+    "test_blob": "89943a8a2210544aedf8753ee45bc368df682096"
+  },
+  "preflight": {
+    "candidate_exists": false,
+    "drafts": 12,
+    "versions": 13,
+    "archive_events": 14,
+    "users": 3,
+    "profiles": 3,
+    "invites": 2,
+    "tables": [
+      {
+        "rls": true,
+        "table": "archive_events",
+        "schema": "lcm_dev_drafts"
+      },
+      {
+        "rls": true,
+        "table": "drafts",
+        "schema": "lcm_dev_drafts"
+      },
+      {
+        "rls": true,
+        "table": "versions",
+        "schema": "lcm_dev_drafts"
+      },
+      {
+        "rls": true,
+        "table": "lcm_access_audit",
+        "schema": "public"
+      },
+      {
+        "rls": true,
+        "table": "lcm_invite_attempts",
+        "schema": "public"
+      },
+      {
+        "rls": true,
+        "table": "lcm_profiles",
+        "schema": "public"
+      }
+    ]
+  },
+  "postflight": {
+    "candidate_exists": true,
+    "drafts": 12,
+    "versions": 13,
+    "archive_events": 14,
+    "users": 3,
+    "profiles": 3,
+    "invites": 2,
+    "tables": [
+      {
+        "rls": true,
+        "table": "archive_events",
+        "schema": "lcm_dev_drafts"
+      },
+      {
+        "rls": true,
+        "table": "drafts",
+        "schema": "lcm_dev_drafts"
+      },
+      {
+        "rls": true,
+        "table": "versions",
+        "schema": "lcm_dev_drafts"
+      },
+      {
+        "rls": true,
+        "table": "lcm_access_audit",
+        "schema": "public"
+      },
+      {
+        "rls": true,
+        "table": "lcm_invite_attempts",
+        "schema": "public"
+      },
+      {
+        "rls": true,
+        "table": "lcm_profiles",
+        "schema": "public"
+      }
+    ]
+  },
+  "candidate": {
+    "proposals": 0,
+    "audit_rows": 0,
+    "tables": [
+      {
+        "rls": true,
+        "name": "audit",
+        "policies": 0
+      },
+      {
+        "rls": true,
+        "name": "proposals",
+        "policies": 0
+      }
+    ],
+    "privileges": [
+      {
+        "role": "authenticated",
+        "schema_use": false,
+        "table_grants": 0,
+        "schema_create": false,
+        "function_grants": 0,
+        "sequence_grants": 0
+      },
+      {
+        "role": "anon",
+        "schema_use": false,
+        "table_grants": 0,
+        "schema_create": false,
+        "function_grants": 0,
+        "sequence_grants": 0
+      },
+      {
+        "role": "service_role",
+        "schema_use": false,
+        "table_grants": 0,
+        "schema_create": false,
+        "function_grants": 0,
+        "sequence_grants": 0
+      }
+    ],
+    "security_definer_functions": 0,
+    "audit_triggers": 1
+  },
+  "contract": {
+    "status": "executed_without_sql_error",
+    "mode": "real DEV PostgreSQL transaction rolled back",
+    "fixture_role_creation_omitted": true,
+    "committed_synthetic_rows": 0,
+    "limitations": [
+      "Identity checks at server adapter not yet implemented",
+      "No cross-transaction committed proposal tested",
+      "No PROD or runtime deployment",
+      "Identity sequence may contain gaps after rollback"
+    ]
+  },
+  "issues": {
+    "checks": [
+      {
+        "type": "security",
+        "status": "complete"
+      },
+      {
+        "type": "performance",
+        "status": "complete"
+      },
+      {
+        "type": "health",
+        "status": "complete"
+      }
+    ],
+    "findings": [
+      {
+        "id": "auth_leaked_password_protection",
+        "title": "Leaked Password Protection Disabled",
+        "severity": "warning",
+        "docs_url": "https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection"
+      }
+    ]
+  },
+  "production_write": false,
+  "merge": false,
+  "publishing": false,
+  "decision": "Private candidate schema installed only in DEV; no API role privileges. Runtime integration remains gated."
+}
