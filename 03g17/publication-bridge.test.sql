@@ -35,17 +35,27 @@ begin
 end $$;
 select set_config('fixture.jwt','{"sub":"11111111-1111-4111-8111-111111111111","session_id":"44444444-4444-4444-8444-444444444444","aal":"aal2","valid":"true"}',false);
 select public.fixture_call(jsonb_build_object('op','submit','digest',repeat('e',64),'planDigest',repeat('f',64),'draftId','33333333-3333-4333-8333-333333333333','version',1,'contentDigest',encode(sha256(convert_to('[]','UTF8')),'hex'),'path','data_news.json','historicalRevision',repeat('c',40),'historicalDigest',repeat('b',64)),'submitted');
-select public.fixture_call(jsonb_build_object('op','review','digest',repeat('e',64),'decision','approve'),'forbidden');
+select public.fixture_call(jsonb_build_object('op','inspect','digest',repeat('e',64)),'inspected');
+select public.fixture_call(jsonb_build_object('op','review','digest',repeat('e',64),'decision','approve','planDigest',repeat('f',64)),'forbidden');
 select set_config('fixture.jwt','{"sub":"22222222-2222-4222-8222-222222222222","session_id":"55555555-5555-4555-8555-555555555555","aal":"aal1","valid":"true"}',false);
-select public.fixture_call(jsonb_build_object('op','review','digest',repeat('e',64),'decision','approve'),'forbidden');
+select public.fixture_call(jsonb_build_object('op','review','digest',repeat('e',64),'decision','approve','planDigest',repeat('f',64)),'forbidden');
 select set_config('fixture.jwt','{"sub":"22222222-2222-4222-8222-222222222222","session_id":"55555555-5555-4555-8555-555555555555","aal":"aal2","valid":"true"}',false);
-select public.fixture_call(jsonb_build_object('op','review','digest',repeat('e',64),'decision','approve'),'forbidden',false);
+select public.fixture_call(jsonb_build_object('op','review','digest',repeat('e',64),'decision','approve','planDigest',repeat('f',64)),'forbidden',false);
+select public.fixture_call(jsonb_build_object('op','inspect','digest',repeat('e',64)),'inspected');
+select public.fixture_call(jsonb_build_object('op','review','digest',repeat('e',64),'decision','approve','planDigest',repeat('0',64)),'conflict');
 update lcm_dev_drafts.drafts set archived=true;
-select public.fixture_call(jsonb_build_object('op','review','digest',repeat('e',64),'decision','approve'),'stale');
+select public.fixture_call(jsonb_build_object('op','review','digest',repeat('e',64),'decision','approve','planDigest',repeat('f',64)),'stale');
 update lcm_dev_drafts.drafts set archived=false;
-select public.fixture_call(jsonb_build_object('op','review','digest',repeat('e',64),'decision','approve'),'approved');
-select public.fixture_call(jsonb_build_object('op','review','digest',repeat('e',64),'decision','approve'),'conflict');
+select public.fixture_call(jsonb_build_object('op','review','digest',repeat('e',64),'decision','approve','planDigest',repeat('f',64)),'approved');
+select public.fixture_call(jsonb_build_object('op','review','digest',repeat('e',64),'decision','approve','planDigest',repeat('f',64)),'conflict');
 do $$ begin
  if (select count(*) from lcm_publication_candidate.proposals where state='approved')<>1 or (select count(*) from lcm_publication_candidate.audit)<>2 then raise exception 'unexpected persistence'; end if;
+end $$;
+select public.fixture_call(jsonb_build_object('op','inspect','digest',repeat('e',64)),'inspected');
+insert into public.lcm_profiles values ('66666666-6666-4666-8666-666666666666','administrator',true);
+select set_config('fixture.jwt','{"sub":"66666666-6666-4666-8666-666666666666","session_id":"77777777-7777-4777-8777-777777777777","aal":"aal2","valid":"true"}',false);
+select public.fixture_call(jsonb_build_object('op','inspect','digest',repeat('e',64)),'forbidden');
+do $$ begin
+ if (select count(*) from lcm_publication_candidate.audit)<>2 then raise exception 'inspection changed audit'; end if;
 end $$;
 select 'PUBLICATION_BRIDGE_CONTRACT_OK';
