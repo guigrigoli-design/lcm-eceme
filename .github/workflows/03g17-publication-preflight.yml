@@ -14,9 +14,14 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
       - name: Local fail-closed tests
         run: node 03g17/preflight.cjs --self-test
       - name: Inspect immutable Git baselines
         run: node 03g17/preflight.cjs --inspect
       - name: Synthetic news and events proposal pilot
         run: node --test 03g17/pilot.test.cjs
+      - name: Persistent isolated journal tests
+        run: node --test 03g17/journal.test.cjs
