@@ -1,0 +1,37 @@
+name: LCM 03G.17H isolated publication bridge
+on:
+  push:
+    branches: ['dev/03g17-publication-preflight']
+    paths: ['03g17/publication-*', '.github/workflows/03g17-publication-bridge.yml']
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: synthetic-local-fixture-only
+          POSTGRES_DB: lcm_fixture
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d lcm_fixture"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test 03g17/publication-transport.test.cjs
+      - name: Disposable PostgreSQL bridge test
+        env:
+          PGPASSWORD: synthetic-local-fixture-only
+        run: psql -h 127.0.0.1 -U postgres -d lcm_fixture -v ON_ERROR_STOP=1 -f 03g17/publication-bridge.test.sql
