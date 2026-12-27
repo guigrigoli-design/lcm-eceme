@@ -1,4 +1,4 @@
-name: LCM 03G.17A publication preflight (read-only)
+name: LCM 03G.17 publication preflight and synthetic pilot
 on:
   push:
     branches: ['dev/03g17-publication-preflight']
@@ -18,3 +18,5 @@ jobs:
         run: node 03g17/preflight.cjs --self-test
       - name: Inspect immutable Git baselines
         run: node 03g17/preflight.cjs --inspect
+      - name: Synthetic news and events proposal pilot
+        run: node --test 03g17/pilot.test.cjs
