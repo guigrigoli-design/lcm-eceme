@@ -1,0 +1,18 @@
+"use strict";
+const {test}=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),{execFileSync}=require("node:child_process");
+const {createCanonicalReader,REVISION,PINS}=require("./publication-canonical-reader.cjs");
+const source=p=>process.env.LCM_CANONICAL_FIXTURE_DIR?fs.readFileSync(path.join(process.env.LCM_CANONICAL_FIXTURE_DIR,p)):execFileSync("git",["show",REVISION+":"+p]);
+const prefix="https://api.github.com/repos/guigrigoli-design/lcm-eceme";
+function fixture(){
+ const calls=[],identity={id:1137151282,full_name:"guigrigoli-design/lcm-eceme",private:false,default_branch:"main"},head={ref:"refs/heads/main",object:{type:"commit",sha:REVISION}};
+ const file=p=>{const b=source(p);return {type:"file",path:p,sha:PINS[p],size:b.length,encoding:"base64",content:b.toString("base64")};};
+ const f={calls,identity,head,mutate:x=>x};
+ f.request=async(url,opt)=>{assert.equal(opt.method,"GET");assert.equal(opt.redirect,"manual");assert.equal(opt.cache,"no-store");assert.equal(opt.headers.Authorization,undefined);assert.ok(url.startsWith(prefix));calls.push(url);if(url===prefix)return Response.json(f.identity);if(url===prefix+"/git/ref/heads/main")return Response.json(f.head);const m=/\/contents\/(.+)\?ref=([a-f0-9]{40})$/.exec(url);assert.ok(m);assert.equal(m[2],REVISION);return Response.json(f.mutate(file(m[1])));};
+ return f;
+}
+test("actual canonical blob bytes, asset inventory/order and immutable cache",async()=>{const f=fixture(),r=createCanonicalReader(f);assert.equal(await r.readHead(),REVISION);const a=await r.readCanonicalSnapshot({revision:REVISION,path:"data_news.json"});assert.equal(a.rows.length,2);assert.equal(a.assets.length,56);assert.deepEqual(a.assets,JSON.parse(source("scripts/public-assets.json")).filter(x=>/^[a-z0-9_-]+\.png$/.test(x)));a.rows.length=0;a.assets.length=0;const b=await r.readCanonicalSnapshot({revision:REVISION,path:"data_news.json"});assert.equal(b.rows.length,2);assert.equal(b.assets.length,56);assert.equal((await r.readCanonicalSnapshot({revision:REVISION,path:"data_events.json"})).rows.length,1);assert.equal(f.calls.filter(x=>x.includes("/contents/")).length,3);});
+test("head never cached; moved main detected",async()=>{const f=fixture(),r=createCanonicalReader(f);assert.equal(await r.readHead(),REVISION);f.head.object.sha="0".repeat(40);assert.equal(await r.readHead(),"0".repeat(40));assert.equal(f.calls.filter(x=>x.endsWith("/git/ref/heads/main")).length,2);});
+test("repository identity must match",async()=>{const f=fixture();f.identity.id=1;await assert.rejects(createCanonicalReader(f).readHead(),/REPOSITORY_MISMATCH/);});
+test("wrong revision and arbitrary paths never request",async()=>{const f=fixture(),r=createCanonicalReader(f);await assert.rejects(r.readCanonicalSnapshot({revision:"0".repeat(40),path:"data_news.json"}),/STALE_BASE/);await assert.rejects(r.readCanonicalSnapshot({revision:REVISION,path:"../../.git/config"}),/MODULE_NOT_IN_PILOT/);assert.equal(f.calls.length,0);});
+for(const [name,mutate] of [["changed bytes",x=>({...x,content:Buffer.from("[]").toString("base64"),size:2})],["wrong sha",x=>({...x,sha:"0".repeat(40)})],["wrong path",x=>({...x,path:"wrong.json"})],["wrong encoding",x=>({...x,encoding:"utf8"})]])test(name,async()=>{const f=fixture();f.mutate=mutate;await assert.rejects(createCanonicalReader(f).readCanonicalSnapshot({revision:REVISION,path:"data_news.json"}),/BLOB_MISMATCH/);});
+for(const status of [301,403,429,500])test("HTTP "+status+" fails closed",async()=>{let count=0;const r=createCanonicalReader({request:async()=>{count++;return new Response("",{status});}});await assert.rejects(r.readHead(),/READ_UNCONFIRMED/);assert.equal(count,1);});

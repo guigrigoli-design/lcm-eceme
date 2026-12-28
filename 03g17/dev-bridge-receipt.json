@@ -1,0 +1,184 @@
+{
+  "package": "03G.17L",
+  "environment": "DEV",
+  "migration": {
+    "version": "20261228030925",
+    "name": "lcm_dev_publication_bridge_03g17l"
+  },
+  "bridgeBlob": "e68b14335cede3203064c4a8951dadc37968288d",
+  "before": {
+    "private_bridge_exists": false,
+    "public_bridge_exists": false,
+    "session_check_exists": true,
+    "hmac_exists": true,
+    "vault_exists": true,
+    "proposals": 0,
+    "audit": 0,
+    "drafts": 12,
+    "versions": 13,
+    "archive_events": 14,
+    "users": 3,
+    "profiles": 3,
+    "active_admins": 1,
+    "invites": 2
+  },
+  "after": {
+    "private_bridge_exists": true,
+    "public_bridge_exists": true,
+    "session_check_exists": true,
+    "hmac_exists": true,
+    "vault_exists": true,
+    "proposals": 0,
+    "audit": 0,
+    "drafts": 12,
+    "versions": 13,
+    "archive_events": 14,
+    "users": 3,
+    "profiles": 3,
+    "active_admins": 1,
+    "invites": 2
+  },
+  "functionPrivileges": [
+    {
+      "schema": "lcm_publication_candidate",
+      "name": "invoke",
+      "security_definer": true,
+      "settings": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "service_execute": false,
+      "public_execute": false
+    },
+    {
+      "schema": "public",
+      "name": "lcm_dev_publication_v1",
+      "security_definer": false,
+      "settings": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "service_execute": false,
+      "public_execute": false
+    }
+  ],
+  "denialTest": {
+    "ownerWithoutIdentity": "forbidden",
+    "roles": [
+      "anon",
+      "authenticated",
+      "service_role"
+    ],
+    "result": "executed_without_SQL_error",
+    "testTransaction": "rollback"
+  },
+  "publicationSecretPreflightCount": 0,
+  "advisors": [
+    {
+      "type": "security",
+      "status": "complete"
+    },
+    {
+      "type": "performance",
+      "status": "complete"
+    },
+    {
+      "type": "health",
+      "status": "complete"
+    }
+  ],
+  "advisoryWarningIds": [
+    "auth_leaked_password_protection"
+  ],
+  "canonical": {
+    "repo": "guigrigoli-design/lcm-eceme",
+    "id": 1137151282,
+    "visibility": "public",
+    "main": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+    "source": "49557aac3534b23d14f2f552bec2f67c8ac8eaf2",
+    "verifiedFiles": [
+      {
+        "path": "scripts/public-assets.json",
+        "main": "658c55a07aac0876aecb549aa5acf158366324d2",
+        "source": "658c55a07aac0876aecb549aa5acf158366324d2",
+        "equal": true,
+        "count": 79
+      },
+      {
+        "path": "data_coordinators.json",
+        "main": "9e04d0f14a5d5588c6cfe8775063a24d4df86eb5",
+        "source": "9e04d0f14a5d5588c6cfe8775063a24d4df86eb5",
+        "equal": true
+      },
+      {
+        "path": "data_news.json",
+        "main": "232d8dcf9978b2290093e2a97a3af857eb9e6fd3",
+        "source": "232d8dcf9978b2290093e2a97a3af857eb9e6fd3",
+        "equal": true,
+        "count": 2
+      },
+      {
+        "path": "data_researchers.json",
+        "main": "811ca60d94990cb6dd118d6c1b6b8ced5b73766c",
+        "source": "811ca60d94990cb6dd118d6c1b6b8ced5b73766c",
+        "equal": true
+      },
+      {
+        "path": "data_domains.json",
+        "main": "b19817a4c65c4ea8fb3490ca24764c6560458a51",
+        "source": "b19817a4c65c4ea8fb3490ca24764c6560458a51",
+        "equal": true
+      },
+      {
+        "path": "data_ic.json",
+        "main": "43acb8a9a12255a24aaa32ae7f98b044e9e373b4",
+        "source": "43acb8a9a12255a24aaa32ae7f98b044e9e373b4",
+        "equal": true
+      },
+      {
+        "path": "data_emeriti.json",
+        "main": "f893fb00c0bc3e973f2d0c6ade7a76fd09447551",
+        "source": "f893fb00c0bc3e973f2d0c6ade7a76fd09447551",
+        "equal": true
+      },
+      {
+        "path": "data_publications.json",
+        "main": "6125fe2fe2e16b63b16cd2db698960af0cc524ee",
+        "source": "6125fe2fe2e16b63b16cd2db698960af0cc524ee",
+        "equal": true,
+        "count": 65,
+        "domains": {
+          "1": 24,
+          "2": 19,
+          "3": 22
+        }
+      },
+      {
+        "path": "data_theses.json",
+        "main": "2374de46d3ed83d7e0e7b441b5551975c46bc0b6",
+        "source": "2374de46d3ed83d7e0e7b441b5551975c46bc0b6",
+        "equal": true
+      },
+      {
+        "path": "data_intro.json",
+        "main": "1bd1ed7b0a8572f80a4b4aecb50905a3b903cc22",
+        "source": "1bd1ed7b0a8572f80a4b4aecb50905a3b903cc22",
+        "equal": true
+      },
+      {
+        "path": "data_events.json",
+        "main": "94554661d28955df71544d034280fcb503fa7593",
+        "source": "94554661d28955df71544d034280fcb503fa7593",
+        "equal": true,
+        "count": 1
+      }
+    ]
+  },
+  "productionWrite": false,
+  "workerDeployment": false,
+  "newCredential": false,
+  "grant": false,
+  "publicationEnabled": false
+}

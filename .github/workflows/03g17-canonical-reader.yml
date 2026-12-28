@@ -1,0 +1,23 @@
+name: LCM 03G.17L canonical read-only adapter
+on:
+  push:
+    branches: ['dev/03g17-publication-preflight']
+    paths: ['03g17/publication-canonical-reader*','.github/workflows/03g17-canonical-reader.yml']
+permissions:
+  contents: read
+jobs:
+  canonical-reader:
+    if: github.repository == 'guigrigoli-design/lcm-eceme' && github.repository_id == '1137151282'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test 03g17/publication-canonical-reader.test.cjs
+      - name: Read public GitHub API without credentials or writes
+        run: node 03g17/publication-canonical-reader-live.cjs
