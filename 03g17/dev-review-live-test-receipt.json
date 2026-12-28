@@ -1,0 +1,72 @@
+{
+  "package": "03G.17Q",
+  "date": "2026-12-28",
+  "scope": "DEV only; real authenticated UI",
+  "version": "d56ef1c7-e324-4864-9fd5-1cb80db019bc",
+  "liveChecks": {
+    "institutionalSession": "authorized administrator, Central loaded",
+    "mfa": "authenticated session observed; challenge completion not directly observed",
+    "inventory": {
+      "researchers": 43,
+      "publications": 65,
+      "domains": [
+        {
+          "researchers": 15,
+          "publications": 24
+        },
+        {
+          "researchers": 14,
+          "publications": 19
+        },
+        {
+          "researchers": 14,
+          "publications": 22
+        }
+      ]
+    },
+    "draft": "created, persisted, listed after reconnect, archived",
+    "draftId": "59e2dea4-7aaf-483b-9a3d-049894bd5fdb",
+    "draftVersion": 1,
+    "prepareFirst": "Sessão inválida. Dados e rascunhos removidos da interface.",
+    "prepareRetry": "Preparação não confirmada. Atualize a lista de rascunhos e selecione a versão vigente.",
+    "submission": "not reached",
+    "selfReview": "not reached",
+    "independentReview": "not reached",
+    "production": "not modified"
+  },
+  "db": {
+    "baseline": {
+      "drafts": 12,
+      "versions": 13,
+      "archives": 14,
+      "proposals": 0,
+      "audit": 0,
+      "users": 3,
+      "admins": 1,
+      "invites": 2
+    },
+    "final": {
+      "drafts": 13,
+      "versions": 14,
+      "archives": 15,
+      "proposals": 0,
+      "audit": 0,
+      "users": 3,
+      "admins": 1,
+      "invites": 2
+    }
+  },
+  "diagnostic": {
+    "canonicalMain": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+    "canonicalHeadMatches": true,
+    "edgeLogsInitialWindow": {
+      "authUser200": 31,
+      "adminSessionValid200": 30,
+      "draftRpc200": 3,
+      "publicationRpc": 0
+    },
+    "rootCause": "not established; preparation is read-only and fails before submission; inspect DEV Worker route/transport and canonical reader error mapping",
+    "security": "no bypass, no direct simulated writes, no publish"
+  },
+  "status": "PARTIALLY_ACCEPTED_BLOCKED_PROPOSAL_PREPARATION"
+}
