@@ -1,0 +1,53 @@
+{
+  "package": "03G.17O",
+  "status": "UPLOADED_DEV_REVIEW_CANDIDATE_NOT_PROMOTED",
+  "date": "2026-12-28",
+  "worker": "lcm-eceme-dev",
+  "candidateCommit": "4f5e93e648cf34f3814d86fba306259dbc667211",
+  "triggerBranch": "integration/03g9a-dev-functional",
+  "triggerCommit": "053c68c53d05cde5b5fb79d49afce46fc0f3c362",
+  "ci": {
+    "run": 52253376636,
+    "job": 161589653340,
+    "conclusion": "success",
+    "runtimeAndUploadGuardTests": 7,
+    "syntheticAndRealShapeDryRun": "success",
+    "secretsFileFlagVerified": true
+  },
+  "cloudflare": {
+    "buildId": "f446e8a4-f1c4-450c-81d6-75cd7a03ef17",
+    "buildStatus": "Ready",
+    "uploadedVersion": "d56ef1c7-e324-4864-9fd5-1cb80db019bc",
+    "candidateTraffic": 0,
+    "activeVersionPrefix": "a160a295",
+    "activeTraffic": 100,
+    "previewDisabled": true,
+    "uploadCommand": "wrangler versions upload --strict --keep-vars --secrets-file [protected temporary file]",
+    "modeIfPromoted": "explicit-dev-review-only-v1",
+    "runtimePublicationEnabled": false,
+    "existingBuildTokenUnchanged": true,
+    "buildSettingsBranchUnchanged": true
+  },
+  "secret": {
+    "vaultName": "lcm_dev_publication_hmac_v1",
+    "runtimeBinding": "LCM_DEV_PUBLICATION_HMAC_SECRET",
+    "transferredToEncryptedDevBuild": true,
+    "temporaryBuildSecretRemoved": true,
+    "rawValuePrinted": false,
+    "rawValueInRepository": false,
+    "rawValueInWorkflowLogs": false,
+    "uploadAccepted": true
+  },
+  "unchanged": {
+    "prod": true,
+    "publicPortal": true,
+    "users": true,
+    "invites": true,
+    "activeDevTraffic": true
+  },
+  "limitations": [
+    "No live HTTP verification of new runtime or second real MFA admin yet.",
+    "Operational trigger branch advanced to one-shot launcher; it fails closed without the temporary build secret.",
+    "Upload result and dashboard verified; no direct execution of the candidate before separate promotion."
+  ]
+}
