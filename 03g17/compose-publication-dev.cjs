@@ -12,10 +12,11 @@ function wire(s){
  s=once(s,'const handler=createDevAccessHttp(', 'const publicationFactory=runtimeFactory({mode:cfg[6],secret:cfg[7],draftSecret:cfg[5],authOrigin:AUTH,publishableKey:cfg[0],request,now});\n     const handler=createDevAccessHttp(');
  return once(s,'draftSecret:cfg[5]},access:', 'draftSecret:cfg[5],...(publicationFactory?{publicationFactory}:{})},access:');
 }
-function compose({operational,reference,stage}){
+function compose({operational,reference,stage,key="sb_publishable_BUILD_PLACEHOLDER_ONLY",real=false}){
+ assert.equal(typeof real,"boolean");assert(real?/^sb_publishable_[A-Za-z0-9_-]{20,}$/.test(key)&&!/SYNTHETIC|PLACEHOLDER/i.test(key):key==="sb_publishable_BUILD_PLACEHOLDER_ONLY","DEV_KEY_MODE_MISMATCH");
  assert.equal(git(operational,"rev-parse","HEAD"),OP);assert.equal(git(reference,"rev-parse","HEAD"),REF);
  for(const r of [operational,reference])assert.equal(git(r,"status","--porcelain","--untracked-files=no"),"","TRACKED_CHANGES");
- const old=require(path.join(operational,"scripts/compose-protected-dev.cjs")).compose({privateStage:stage,key:"sb_publishable_BUILD_PLACEHOLDER_ONLY"});
+ const old=require(path.join(operational,"scripts/compose-protected-dev.cjs")).compose({privateStage:stage,key});
  const dest=old.privateDirectory,assets=path.join(dest,"dist-auth-preview");
  const read=p=>fs.readFileSync(p,"utf8"),patch=(p,f)=>fs.writeFileSync(p,f(read(p)),{mode:0o600});
  const write=(p,b)=>{const f=path.join(dest,p);fs.mkdirSync(path.dirname(f),{recursive:true,mode:0o700});fs.writeFileSync(f,b,{flag:"wx",mode:0o600});};
@@ -37,9 +38,10 @@ function compose({operational,reference,stage}){
   const cfg=JSON.parse(read(path.join(dest,"wrangler.dev.json")));
   assert.equal(cfg.name,"lcm-eceme-dev");assert.equal(cfg.preview_urls,false);assert(!cfg.route&&!cfg.routes&&!cfg.account_id&&!cfg.env);
   // The isolated build explicitly disables runtime review; no real key or HMAC included.
-  cfg.vars={...cfg.vars,LCM_DEV_PUBLICATION_MODE:"disabled"};
+  cfg.vars={...cfg.vars,LCM_DEV_PUBLICATION_MODE:real?require("./publication-runtime.cjs").ENABLE:"disabled"};
+ if(real){cfg.keep_vars=true;cfg.secrets={required:["LCM_ACCESS_ALLOWED_EMAIL","LCM_ACCESS_AUDIENCE","LCM_ACCESS_TEAM_ORIGIN","LCM_DEV_PUBLISHABLE_KEY","LCM_DEV_SNAPSHOT_DIGEST","LCM_DEV_DRAFT_HMAC_SECRET","LCM_DEV_PUBLICATION_HMAC_SECRET"]};}
   write("wrangler.publication-dev.json",JSON.stringify(cfg,null,2)+"\n");
-  const receipt={status:"DEV_PUBLICATION_PRIVATE_COMPOSED_NOT_UPLOADED",worker:old.worker,snapshotDigest:old.snapshotDigest,publicDigest:old.publicDigest,syntheticKey:true,reviewEnabled:false,publicationEnabled:false,invitesEnabled:false,profileWritesEnabled:false,paths:pub.paths};
+  const receipt={status:"DEV_PUBLICATION_PRIVATE_COMPOSED_NOT_UPLOADED",worker:old.worker,snapshotDigest:old.snapshotDigest,publicDigest:old.publicDigest,syntheticKey:!real,reviewEnabled:false,reviewEnabledIfPromoted:real,publicationEnabled:false,invitesEnabled:false,profileWritesEnabled:false,paths:pub.paths};
   write("publication-composition-receipt.json",JSON.stringify(receipt,null,2)+"\n");
   return {...receipt,privateDirectory:dest};
  }catch(e){fs.rmSync(dest,{recursive:true,force:true});throw e;}

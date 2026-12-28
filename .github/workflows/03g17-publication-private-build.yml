@@ -2,7 +2,7 @@ name: LCM 03G.17M private DEV publication build
 on:
   push:
     branches: ['dev/03g17-publication-preflight']
-    paths: ['03g17/publication-runtime*','03g17/compose-publication-dev.cjs','03g17/publication-private-check.cjs','.github/workflows/03g17-publication-private-build.yml']
+    paths: ['03g17/publication-runtime*','03g17/compose-publication-dev.cjs','03g17/cloudflare-publication-dev*','03g17/publication-private-check.cjs','.github/workflows/03g17-publication-private-build.yml']
 permissions:
   contents: read
 jobs:
@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: '22'
       - name: Runtime fail closed tests
-        run: node --test 03g17/publication-runtime.test.cjs
+        run: node --test 03g17/publication-runtime.test.cjs 03g17/cloudflare-publication-dev.test.cjs
       - name: Reconstruct pinned historical DEV baseline
         env:
           LCM_DEV_PUBLICATION_BUILD: explicit-private-synthetic-only
@@ -55,3 +55,10 @@ jobs:
           result=$(node -p 'require(process.argv[1]).privateDirectory' "$TMPDIR/result.json")
           node 03g17/publication-private-check.cjs "$result"
           npm exec --yes --package=wrangler@4.171.1 -- wrangler deploy --dry-run --config "$result/wrangler.publication-dev.json" --name lcm-eceme-dev --outdir "$TMPDIR/bundle"
+          # Exercise the real configuration using a fabricated publishable key, never upload.
+          node -e 'const m=require("./03g17/compose-publication-dev.cjs");console.log("LCM_REAL_SHAPE "+JSON.stringify(m.compose({operational:process.argv[1],reference:process.argv[2],stage:process.argv[3],key:"sb_publishable_"+"x".repeat(32),real:true})))' "$RUNNER_TEMP/lcm-dev-op" "$RUNNER_TEMP/lcm-dev-ref" "$stage" > "$TMPDIR/real.log"
+          grep '^LCM_REAL_SHAPE ' "$TMPDIR/real.log" | sed 's/^LCM_REAL_SHAPE //' > "$TMPDIR/real.json"
+          real=$(node -p 'require(process.argv[1]).privateDirectory' "$TMPDIR/real.json")
+          node -e 'require("./03g17/cloudflare-publication-dev.cjs").validateConfig(require(process.argv[1]));console.log("DEV_REVIEW_UPLOAD_CONFIG_OK")' "$real/wrangler.publication-dev.json"
+          npm exec --yes --package=wrangler@4.171.1 -- wrangler deploy --dry-run --config "$real/wrangler.publication-dev.json" --name lcm-eceme-dev --outdir "$TMPDIR/real-bundle"
+          npm exec --yes --package=wrangler@4.171.1 -- wrangler versions upload --help | grep -F -- '--secrets-file'
