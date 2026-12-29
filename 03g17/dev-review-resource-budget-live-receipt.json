@@ -1,0 +1,66 @@
+{
+  "package": "03G.17T",
+  "date": "2026-12-29",
+  "timezone": "America/New_York",
+  "scope": "authenticated live review pilot in protected DEV",
+  "worker": "lcm-eceme-dev",
+  "version": "9b15a4f4-9ac3-4620-92a6-6dab3eaed843",
+  "canonicalHeadBeforeAndAfter": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+  "observations": {
+    "cloudflareAccess": true,
+    "administratorSessionAndMfa": true,
+    "snapshotLoaded": true,
+    "draftSaved": true,
+    "prepareSucceeded": true,
+    "explicitConfirmationRequired": true,
+    "submitSucceeded": true,
+    "inspectComparisonVerified": true,
+    "authorDecisionBlocked": true,
+    "archiveSucceeded": true,
+    "archivedDraftIneligible": true,
+    "noPublication": true
+  },
+  "test": {
+    "path": "data_news.json",
+    "draftId": "49316faf-98b4-4fe4-af70-587a8886c2a0",
+    "version": 1,
+    "digest": "cd5eea93cca2ceae740a144ceb9cb2174d07a805203dc958fd072383f968c3dd",
+    "planDigest": "7faff329a04868f4d718c4557e986e22453d8e1f03acaaa46ce9c587c27e03ab",
+    "change": "Single Portuguese title test marker; no change to English or Spanish",
+    "proposalState": "submitted",
+    "reviewerAssigned": false,
+    "auditOperations": [
+      "submitted"
+    ],
+    "archived": true
+  },
+  "before": {
+    "drafts": 13,
+    "activeDrafts": 0,
+    "versions": 14,
+    "archiveEvents": 15,
+    "proposals": 0,
+    "publicationAudit": 0,
+    "users": 3,
+    "activeAdmins": 1,
+    "inviteAttempts": 2
+  },
+  "after": {
+    "drafts": 14,
+    "activeDrafts": 0,
+    "versions": 15,
+    "archiveEvents": 16,
+    "proposals": 1,
+    "publicationAudit": 1,
+    "users": 3,
+    "activeAdmins": 1,
+    "inviteAttempts": 2
+  },
+  "limitations": [
+    "Only one live administrator: independent reviewer decision not tested live.",
+    "No direct subrequest measurement; preparation and submission successful in this live run.",
+    "Archived proposal retains submitted history; backend eligibility is false; UI author sees own-decision block."
+  ],
+  "productionModified": false,
+  "status": "LIVE_AUTHOR_PREPARE_SUBMIT_INSPECT_PASS_INDEPENDENT_REVIEW_PENDING"
+}
