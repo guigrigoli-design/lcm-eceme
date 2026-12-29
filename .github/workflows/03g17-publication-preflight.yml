@@ -1,0 +1,27 @@
+name: LCM 03G.17 publication preflight and synthetic pilot
+on:
+  push:
+    branches: ['dev/03g17-publication-preflight']
+    paths: ['03g17/**', '.github/workflows/03g17-publication-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Local fail-closed tests
+        run: node 03g17/preflight.cjs --self-test
+      - name: Inspect immutable Git baselines
+        run: node 03g17/preflight.cjs --inspect
+      - name: Synthetic news and events proposal pilot
+        run: node --test 03g17/pilot.test.cjs
+      - name: Persistent isolated journal tests
+        run: node --test 03g17/journal.test.cjs

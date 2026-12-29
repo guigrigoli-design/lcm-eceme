@@ -1,0 +1,39 @@
+{
+  "package": "03G.17S",
+  "date": "2026-12-28",
+  "timezone": "America/New_York",
+  "candidateCommit": "4d963d9cee879139af375eafd21324a09245548f",
+  "triggerCommit": "c268f6c1d23e0e5726c1bcf060220b9ebcb97782",
+  "githubActions": [
+    {
+      "id": 52450800889,
+      "result": "success"
+    },
+    {
+      "id": 52450800868,
+      "result": "success"
+    },
+    {
+      "id": 52450800850,
+      "result": "success"
+    }
+  ],
+  "cloudflare": {
+    "worker": "lcm-eceme-dev",
+    "buildId": "93c5f3bf-bd7b-41ea-b236-4b97b3fd1e03",
+    "versionId": "9b15a4f4-9ac3-4620-92a6-6dab3eaed843",
+    "buildResult": "success",
+    "status": "Ready",
+    "uploadOnly": true,
+    "previewUrls": false,
+    "trafficPercent": 0,
+    "activeVersionPrefix": "d56ef1c7",
+    "activeTrafficPercent": 100,
+    "requiredExistingSecretNamesConfirmed": 7,
+    "temporaryUploadSecretUsed": false
+  },
+  "devDatabaseModified": false,
+  "productionModified": false,
+  "liveReviewValidationPending": true,
+  "status": "UPLOADED_NO_PROMOTION"
+}

@@ -1,0 +1,31 @@
+{
+  "package": "03G.17U.2",
+  "date": "2026-12-29",
+  "canonicalRevision": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+  "observedIncident": "CANONICAL_READ_UNCONFIRMED; root cause unproven",
+  "embeddedPublicBlobs": 3,
+  "verification": "exact bytes from pinned Git blobs; verified on reader creation and independent CI fixture",
+  "liveHeadChecks": {
+    "prepare": 3,
+    "submit": 4
+  },
+  "modeledExternalCalls": {
+    "prepare": 33,
+    "submit": 41,
+    "previousPrepare": 35,
+    "previousSubmit": 43,
+    "excludesColdIdentityAndAccess": true
+  },
+  "diagnosticCategories": [
+    "CANONICAL_RATE_LIMITED",
+    "CANONICAL_UPSTREAM_UNAVAILABLE",
+    "CANONICAL_READ_UNCONFIRMED"
+  ],
+  "localTestsPassed": 74,
+  "automaticRetry": false,
+  "staleFallback": false,
+  "productionModified": false,
+  "devDatabaseModified": false,
+  "devWorkerModified": false,
+  "status": "LOCAL_VALIDATION_COMPLETE_PENDING_CI"
+}

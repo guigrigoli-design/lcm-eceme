@@ -1,0 +1,39 @@
+{
+  "package": "03G.17U.3",
+  "date": "2026-12-29",
+  "scope": "DEV only, no production writes",
+  "candidateCommit": "9ad74be9eaa70ece32883cc038affedbdaffcebf",
+  "version": "8f08b9c2",
+  "authorAuth": {
+    "cloudflareAccess": true,
+    "applicationMfa": true
+  },
+  "submission": {
+    "draftId": "cb39f45e-e89e-4bcf-ad48-0ef6574a5a8e",
+    "digest": "64d3367913efa136c6ecef9ce929508418426eb3f23831dc5814b19adbf60a02",
+    "canonical": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+    "prepared": true,
+    "submitted": true,
+    "verifiedInDatabase": true,
+    "archived": true,
+    "publication": false,
+    "subsequentInspect": "CANONICAL_RATE_LIMITED; no automatic retry"
+  },
+  "after": {
+    "drafts": 16,
+    "activeDrafts": 0,
+    "versions": 17,
+    "archiveEvents": 20,
+    "proposals": 3,
+    "publicationAudit": 3,
+    "administrators": 1,
+    "reviewerProfile": 0,
+    "reviewerVerifiedMfa": 0,
+    "authUsers": 4,
+    "inviteAttempts": 2,
+    "restriction": "lcm_single_administrator unchanged"
+  },
+  "temporaryGrantApplied": false,
+  "productionModified": false,
+  "status": "AUTHOR_SUBMISSION_HOMOLOGATED_INDEPENDENT_REVIEW_PENDING_RATE_LIMIT"
+}

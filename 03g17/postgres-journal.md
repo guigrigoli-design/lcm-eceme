@@ -1,0 +1,11 @@
+# 03G.17E — Preparo PostgreSQL e bloqueio de disponibilidade DEV
+
+Em 27/12/2026 (consulta via conector), LCM-ECEME-DEV foi listado ACTIVE_HEALTHY; a consulta de catálogo e a listagem de tabelas expiraram. A consulta de issues retornou as três coberturas indisponíveis, informando hibernação. LCM-ECEME-PROD foi listado INACTIVE e confirmado por get_project. Não houve leitura de dados de PROD nem confirmação do impacto no portal/central. Nenhum projeto foi alterado, reativado ou migrado.
+
+Candidato: schema lcm_publication_candidate, tabelas de propostas e auditoria, RLS sem políticas permissivas, nenhuma permissão de schema/tabela/função para public, anon, authenticated ou service_role. Funções SECURITY INVOKER restritas ao proprietário no ensaio, sem credencial de runtime. A lógica transacional registra eventos e transições de estado, garante unicidade por proposta/plano/rascunho-versão, separação autor/revisor, rejeição terminal e reconciliação sem retry. Triggers bloqueiam UPDATE, DELETE e TRUNCATE ordinários de auditoria; o proprietário do esquema pode alterar a estrutura, portanto não é registro inviolável. O SQL não usa auth.users nem toca tabelas existentes e não é uma migração ativada. Falha se o schema já existir. Nenhum acesso de cliente é habilitado.
+
+Os UUIDs são parâmetros internos, não identidade verificada: antes de um adaptador DEV, validar o esquema real, a autenticação e AAL2, perfis ativos, sessão, versão, conteúdo, revisão e permissões do runtime. A operação de avanço não é publicação e não comprova efeito remoto; o equivalente real precisa ligar evidência durável e autorização verificada. O proprietário é apenas ator de testes, não deve ser utilizado pelo aplicativo.
+
+Teste PostgreSQL 17 em serviço descartável GitHub Actions (roles sintéticos, sem credenciais Supabase). Verifica controle de privilégios e RLS, transições válidas, duplicidade, autoaprovação, rejeição, operações incertas, proteção do audit, e negação real a authenticated. Não é evidência da configuração ou de autenticação DEV.
+
+Pré-requisito: restabelecer disponibilidade do DEV e verificar o catálogo real e os advisors antes de alterar schema; confirmar estado PROD e recuperação operacional separadamente. Não migrar PROD ou conceder privilégios sem homologação e autorização próprias.

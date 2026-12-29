@@ -1,0 +1,31 @@
+{
+  "package": "03G.17U.2",
+  "date": "2026-12-29",
+  "candidateCommit": "9ad74be9eaa70ece32883cc038affedbdaffcebf",
+  "triggerCommit": "9a76fd55672d326ee9fdc33a218a94d516b7bb66",
+  "githubActions": {
+    "quality": 52456234141,
+    "canonicalReadOnlyLivePublic": 52456234132,
+    "preflight": 52456234163,
+    "isolatedBridge": 52456234136,
+    "privateBuild": 52456234178,
+    "composedReview": 52456234134,
+    "all": "success"
+  },
+  "cloudflare": {
+    "worker": "lcm-eceme-dev",
+    "versionIdPrefix": "8f08b9c2",
+    "observedAt": "2026-12-29T05:28:12Z",
+    "status": "Ready",
+    "uploadOnly": true,
+    "trafficPercent": 0,
+    "activeVersionPrefix": "9b15a4f4",
+    "activeTrafficPercent": 100,
+    "evidence": "Cloudflare Deployments dashboard; new version Ready and no traffic allocation; previous version 100%."
+  },
+  "productionModified": false,
+  "devDatabaseModified": false,
+  "liveReviewValidationPending": true,
+  "priorFailureRootCauseConfirmed": false,
+  "status": "UPLOADED_NO_PROMOTION"
+}

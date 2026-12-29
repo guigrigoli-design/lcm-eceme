@@ -1,0 +1,41 @@
+{
+  "package": "03G.17U.3",
+  "date": "2026-12-29",
+  "candidateCommit": "9ad74be9eaa70ece32883cc038affedbdaffcebf",
+  "worker": "lcm-eceme-dev",
+  "version": "8f08b9c2",
+  "trafficPercent": 100,
+  "rollbackVersion": "9b15a4f4",
+  "liveTests": {
+    "prepare": {
+      "passed": true,
+      "path": "data_news.json",
+      "digest": "3ffef5c43897974ef91e37826b20f124bd64570728d95620146d53f32378bd1d",
+      "submitted": false
+    },
+    "inspect": {
+      "passed": true,
+      "proposal": "cd5eea93cca2ceae740a144ceb9cb2174d07a805203dc958fd072383f968c3dd",
+      "canonical": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+      "comparisonVerified": true,
+      "authorDecisionBlocked": true
+    },
+    "resubmission": "pending_session_expired",
+    "reviewerMfa": "pending",
+    "independentDecision": "pending"
+  },
+  "database": {
+    "administratorCount": 1,
+    "restriction": "lcm_single_administrator unchanged",
+    "reviewerProfileCount": 0,
+    "authUsers": 4,
+    "inviteAttempts": 2,
+    "proposals": 2,
+    "activeSyntheticDraft": "cb39f45e-e89e-4bcf-ad48-0ef6574a5a8e",
+    "archiveEvents": 19,
+    "cleanupPending": "Reactivated through UI; must rearchive through authenticated UI. No false audit event inserted."
+  },
+  "productionModified": false,
+  "temporaryGrantApplied": false,
+  "status": "PARTIAL_LIVE_PASS_AUTH_REQUIRED"
+}

@@ -1,0 +1,38 @@
+{
+  "package": "03G.17U.1",
+  "date": "2026-12-29",
+  "scope": "DEV only",
+  "status": "BLOCKED_REVIEWER_CREDENTIAL_RECOVERY",
+  "checkedAtUtc": "2026-12-29T22:59:04.178654Z",
+  "baseline": {
+    "authUsers": 4,
+    "administrators": 1,
+    "reviewerExists": true,
+    "reviewerProfiles": 0,
+    "reviewerMfaFactors": 0,
+    "reviewerSessions": 0,
+    "reviewerSignedIn": false,
+    "singleAdministratorIndex": "CREATE UNIQUE INDEX lcm_single_administrator ON public.lcm_profiles USING btree ((1)) WHERE (role = 'administrator'::text)",
+    "edgeFunctions": [
+      {
+        "name": "lcm-invite",
+        "version": 6,
+        "verifyJwt": true
+      }
+    ]
+  },
+  "recovery": {
+    "authorized": true,
+    "completed": false,
+    "reason": "The dashboard exposes email-based recovery for the synthetic account, but the email uses an example domain. The connector lacks an Auth admin password-update method. No recovery email, credential, privileged helper, profile, or MFA enrollment was created.",
+    "supportedMethod": "Supabase Auth Admin updateUserById, executed securely in an authorized server-side context, without recording the password or service credentials.",
+    "next": "Resolve reviewer credential access before creating an individualized temporary DEV entitlement, verify MFA and independent decision, archive test artifacts, revoke entitlement and verify original index."
+  },
+  "mutations": {
+    "devDatabase": false,
+    "devEdgeFunctions": false,
+    "prod": false,
+    "invites": false
+  },
+  "relatedEvidence": "03g17/dev-canonical-auth-live-receipt.json"
+}

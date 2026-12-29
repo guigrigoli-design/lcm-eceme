@@ -1,0 +1,67 @@
+{
+  "package": "03G.17N",
+  "status": "DEV_DATABASE_REVIEW_GATE_PROVISIONED_WORKER_NOT_ACTIVATED",
+  "date": "2026-12-27",
+  "migration": {
+    "version": "20261228033602",
+    "name": "lcm_dev_publication_review_permissions_03g17n",
+    "project": "LCM-ECEME-DEV"
+  },
+  "secret": {
+    "createdInVault": true,
+    "randomBytes": 32,
+    "formatVerified": true,
+    "distinctFromDraftSecret": true,
+    "valueExported": false,
+    "workerBindingProvisioned": false
+  },
+  "permissions": {
+    "authenticated": [
+      "USAGE lcm_publication_candidate",
+      "EXECUTE lcm_publication_candidate.invoke(text,text)",
+      "EXECUTE public.lcm_dev_publication_v1(text,text)"
+    ],
+    "anon": false,
+    "public": false,
+    "serviceRoleBridge": false,
+    "tableAccessAuthenticated": false,
+    "otherInternalFunctions": false,
+    "schemaCreateAuthenticated": false
+  },
+  "tests": {
+    "negativeRoles": "DEV_PUBLICATION_NEGATIVE_ROLE_TESTS_OK",
+    "crypto": "DEV_PUBLICATION_HMAC_DB_TESTS_OK",
+    "validSignature": "not_found (nonexistent proposal)",
+    "invalidSignature": "forbidden",
+    "expiredSignature": "forbidden",
+    "differentSession": "forbidden",
+    "aal1": "forbidden",
+    "method": "DB transaction, SQL-local claim simulation using eligible existing DEV session; rolled back, no real login or token issued"
+  },
+  "counts": {
+    "drafts": 12,
+    "versions": 13,
+    "archiveEvents": 14,
+    "users": 3,
+    "profiles": 3,
+    "activeAdmins": 1,
+    "inviteAttempts": 2,
+    "proposals": 0,
+    "audit": 0
+  },
+  "advisors": {
+    "newFindings": 0,
+    "existingWarn": "auth_leaked_password_protection",
+    "privateRlsNoPolicyInfo": 5,
+    "preexistingServiceRoleVaultSelect": true
+  },
+  "workerUploaded": false,
+  "workerActivated": false,
+  "publicationEnabled": false,
+  "prodChanged": false,
+  "publicPortalChanged": false,
+  "limitations": [
+    "Worker requires same dedicated secret installed through secure channel; no raw secret in git, CI or chat.",
+    "Live HTTP and two distinct real MFA admins not tested."
+  ]
+}

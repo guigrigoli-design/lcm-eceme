@@ -1,0 +1,11 @@
+# 03G.17C — Journal persistente de homologação isolada
+
+Utiliza SQLite local (Node 24) com transações BEGIN IMMEDIATE, WAL, synchronous FULL, unicidade por digest da proposta, digest do plano e par rascunho/versão. Registra a transição de estado e o evento de auditoria na mesma transação; triggers bloqueiam UPDATE e DELETE dos eventos via SQL comum. Não constitui registro inviolável contra quem controla o arquivo, esquema ou processo.
+
+A submissão recalcula a proposta via piloto 03G.17B e confere autor, versão, hash e base. Um administrador sintético distinto do autor, com sessão válida e AAL2, pode consultar metadados e decidir aprovar ou rejeitar. A aprovação revalida a versão e o conteúdo do rascunho e a revisão canônica. Rejeição é terminal. A simulação exige o mesmo revisor e autorização atual. O registro de intenção é persistido antes do encerramento experimental; estado pendente ou incerto não permite novo início. Resultado incerto permanece em reconciliação requerida.
+
+Estados: submitted → approved → simulation_pending → simulation_complete OU reconciliation_required; submitted → rejected. A confirmação da simulação não representa qualquer efeito GitHub. O piloto não usa tokens reais, API, Supabase, Cloudflare, rede ou dados institucionais; não faz merge, deploy ou publicação. A revisão é apenas um teste do contrato de segregação de identidades, não revisão editorial humana: ainda não há interface de diff, atribuição institucional de revisor ou autenticação real. Não há atomicidade distribuída entre as verificações externas e a transação local, nem recuperação de efeitos externos efetivos. A unicidade conservadora impede reutilização de versão mesmo após rejeição.
+
+Testes: `node --test 03g17/journal.test.cjs 03g17/pilot.test.cjs`. 18 novos casos, 26 do piloto. Cobrem reabertura de arquivo, concorrência entre duas conexões, duplicidade, MFA, autoaprovação, deriva de conteúdo/base, rejeição, estado incerto e proteção SQL dos eventos. O banco temporário é criado e excluído pelos testes. 
+
+Próxima etapa: integrar o journal com o writer já existente por transporte falso em testes, validar recibos e conciliação de efeitos por leitura, sem GitHub App ou PROD. A adaptação ao armazenamento remoto e a revisão humana efetiva exigem nova homologação.

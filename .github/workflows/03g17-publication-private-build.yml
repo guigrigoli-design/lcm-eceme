@@ -1,0 +1,64 @@
+name: LCM 03G.17M private DEV publication build
+on:
+  push:
+    branches: ['dev/03g17-publication-preflight']
+    paths: ['03g17/publication-runtime*','03g17/compose-publication-dev.cjs','03g17/cloudflare-publication-dev*','03g17/publication-private-check.cjs','.github/workflows/03g17-publication-private-build.yml']
+permissions:
+  contents: read
+jobs:
+  private-build:
+    if: github.repository == 'guigrigoli-design/lcm-eceme' && github.repository_id == '1137151282'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Runtime fail closed tests
+        run: node --test 03g17/publication-runtime.test.cjs 03g17/cloudflare-publication-dev.test.cjs
+      - name: Reconstruct pinned historical DEV baseline
+        env:
+          LCM_DEV_PUBLICATION_BUILD: explicit-private-synthetic-only
+        run: |
+          set -eu
+          umask 077
+          base=1d04d278528f770bf098d28b4e778600e14f3c6b
+          op=49557aac3534b23d14f2f552bec2f67c8ac8eaf2
+          ref=792fe1c1e430b355a6667c0c3324b8bb05e9c3c8
+          source=52ec60d855f08564db9512d34c5edcb61cff3d1c
+          stage_rev=57a997f165762295dbe2ca97a23afa4d3e3d5c4b
+          git worktree add --detach "$RUNNER_TEMP/lcm-dev-main" "$base"
+          git worktree add --detach "$RUNNER_TEMP/lcm-dev-op" "$op"
+          git worktree add --detach "$RUNNER_TEMP/lcm-dev-ref" "$ref"
+          if ! git show-ref --quiet --verify refs/heads/main; then git branch main "$base"; fi
+          test "$(git rev-parse refs/heads/main)" = "$base"
+          d="$RUNNER_TEMP/lcm-dev-stage"
+          git init --quiet "$d"
+          git -C "$d" fetch --no-tags --depth=1 https://github.com/guigrigoli-design/lcm-content-sandbox.git "$stage_rev"
+          git -C "$d" checkout --quiet --detach FETCH_HEAD
+          test "$(git -C "$d" rev-parse HEAD)" = "$stage_rev"
+          git -C "$d" fetch --no-tags --depth=1 https://github.com/guigrigoli-design/lcm-content-sandbox.git "$source"
+          npm ci --prefix "$RUNNER_TEMP/lcm-dev-op" --ignore-scripts --no-audit --no-fund
+          export TMPDIR="$RUNNER_TEMP/lcm-dev-publication-private"
+          mkdir -m 700 "$TMPDIR"
+          trap 'rm -rf "$TMPDIR"' EXIT
+          node "$d/tools/migration/prepare-migration-package.cjs" "$RUNNER_TEMP/lcm-dev-main" > "$TMPDIR/migration.json"
+          migration=$(node -p 'require(process.argv[1]).outputDirectory' "$TMPDIR/migration.json")
+          node "$d/tools/migration/stage-dev-release.cjs" "$RUNNER_TEMP/lcm-dev-main" "$migration" > "$TMPDIR/stage.json"
+          stage=$(node -p 'require(process.argv[1]).privateDirectory' "$TMPDIR/stage.json")
+          node 03g17/compose-publication-dev.cjs "$RUNNER_TEMP/lcm-dev-op" "$RUNNER_TEMP/lcm-dev-ref" "$stage" > "$TMPDIR/compose.log"
+          grep '^LCM_DEV_PUBLICATION_RESULT ' "$TMPDIR/compose.log" | sed 's/^LCM_DEV_PUBLICATION_RESULT //' > "$TMPDIR/result.json"
+          result=$(node -p 'require(process.argv[1]).privateDirectory' "$TMPDIR/result.json")
+          node 03g17/publication-private-check.cjs "$result"
+          npm exec --yes --package=wrangler@4.171.1 -- wrangler deploy --dry-run --config "$result/wrangler.publication-dev.json" --name lcm-eceme-dev --outdir "$TMPDIR/bundle"
+          # Exercise the real configuration using a fabricated publishable key, never upload.
+          node -e 'const m=require("./03g17/compose-publication-dev.cjs");console.log("LCM_REAL_SHAPE "+JSON.stringify(m.compose({operational:process.argv[1],reference:process.argv[2],stage:process.argv[3],key:"sb_publishable_"+"x".repeat(32),real:true})))' "$RUNNER_TEMP/lcm-dev-op" "$RUNNER_TEMP/lcm-dev-ref" "$stage" > "$TMPDIR/real.log"
+          grep '^LCM_REAL_SHAPE ' "$TMPDIR/real.log" | sed 's/^LCM_REAL_SHAPE //' > "$TMPDIR/real.json"
+          real=$(node -p 'require(process.argv[1]).privateDirectory' "$TMPDIR/real.json")
+          node -e 'require("./03g17/cloudflare-publication-dev.cjs").validateConfig(require(process.argv[1]));console.log("DEV_REVIEW_UPLOAD_CONFIG_OK")' "$real/wrangler.publication-dev.json"
+          npm exec --yes --package=wrangler@4.171.1 -- wrangler deploy --dry-run --config "$real/wrangler.publication-dev.json" --name lcm-eceme-dev --outdir "$TMPDIR/real-bundle"
+          npm exec --yes --package=wrangler@4.171.1 -- wrangler versions upload --help | grep -F -- '--secrets-file'

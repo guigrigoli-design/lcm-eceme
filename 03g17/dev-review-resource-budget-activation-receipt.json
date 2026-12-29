@@ -1,0 +1,28 @@
+{
+  "package": "03G.17T",
+  "date": "2026-12-28",
+  "timezone": "America/New_York",
+  "scope": "protected DEV only, review pilot remains controlled",
+  "worker": "lcm-eceme-dev",
+  "version": "9b15a4f4-9ac3-4620-92a6-6dab3eaed843",
+  "previousVersionPrefix": "d56ef1c7",
+  "activeTrafficPercent": 100,
+  "previousTrafficPercent": 0,
+  "cloudflareAccess": "passed",
+  "institutionalLogin": "credentials accepted; six-digit MFA challenge displayed; MFA not yet validated",
+  "databaseBaselineAndAfterActivation": {
+    "drafts": 13,
+    "activeDrafts": 0,
+    "versions": 14,
+    "archiveEvents": 15,
+    "proposals": 0,
+    "publicationAudit": 0,
+    "users": 3,
+    "activeAdmins": 1,
+    "inviteAttempts": 2
+  },
+  "devDatabaseModified": false,
+  "productionModified": false,
+  "liveReviewValidationPending": true,
+  "status": "DEV_ACTIVATED_PENDING_MFA_AND_LIVE_PILOT"
+}

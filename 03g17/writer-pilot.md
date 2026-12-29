@@ -1,0 +1,11 @@
+# 03G.17D — Integração isolada do journal com o writer GitHub
+
+O journal SQLite 03G.17C agora pode executar o writer existente (`createGithubWriter`) exclusivamente com uma implementação local de transporte. Não há fetch de rede, instalação de GitHub App, token real, alteração do portal, push em main, merge ou deploy. A string de token é um marcador sintético fixo. O estado remoto simulado é persistido em um segundo arquivo SQLite, separado do journal nas fixtures de teste.
+
+Apenas o revisor distinto do autor pode iniciar o fluxo após aprovação. O gate é executado novamente com o rascunho atual, a base canônica e a sessão do revisor; o digest do plano deve ser exatamente o aprovado. Uma transação reclama a execução antes dos efeitos. Antes de cada efeito são revalidados sessão, conteúdo e base; eventos antes/depois são registrados. O fake transport aceita apenas a leitura da árvore-base e POSTs de árvore (um único arquivo permitido), commit (um único pai), ref content-review/<digest> e pull request draft para a base main. Não há endpoints de merge, push em main, force update, delete ou publicação. SHA e número da PR são fictícios.
+
+Falhas antes ou depois dos efeitos não provocam retry. O journal mantém reconciliação requerida; a observação somente leitura da segunda base mostra os efeitos que o simulador efetivamente registrou, inclusive quando não houve confirmação ao caller. Nenhuma resolução automática ou promoção ocorre. A observação não prova integridade de um sistema externo nem equivale a reconciliação GitHub real. Não há garantia transacional distribuída entre as duas bases; arquivos e interfaces são exclusivamente de testes, sem infraestrutura PROD. A trilha não é inviolável contra administrador com controle do esquema/arquivos.
+
+Testes: 10 novos casos de integração somados aos 18 do journal e 26 do piloto (54). Incluem execução positiva, comparação da base e branch, PR draft, reabertura de ambas as bases, falhas depois de cada efeito, falha antes da ref, concorrência, deriva e acesso indevido.
+
+Próxima etapa sugerida: candidato ao armazenamento remoto transacional em DEV e verificação das condições de implantação para GitHub App restrito, sem usar nem alterar PROD. A revisão humana, política de proteção de branch real e configuração efetiva de permissões ainda exigem verificação própria.
