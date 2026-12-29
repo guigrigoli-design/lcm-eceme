@@ -1,0 +1,46 @@
+{
+  "package": "03G.17U.1",
+  "date": "2026-12-29",
+  "scope": "DEV only",
+  "status": "TEMPORARY_INDIVIDUAL_LEASE_REAUTHENTICATION_REQUIRED",
+  "reviewer": "37b6b743-b91e-48db-91e5-3735108a5d7f",
+  "observations": {
+    "verifiedTotp": true,
+    "initialAal2": true,
+    "firstPromotionInvalidatedPreviousSession": true,
+    "trigger": "lcm_profile_session_cutoff / lcm_private.invalidate_profile_sessions",
+    "firstExceptionRolledBack": true,
+    "testDraftsRearchived": true
+  },
+  "lease": {
+    "verifiedAtUtc": "2026-12-29T23:37:28.256124Z",
+    "expiresAtUtc": "2026-12-30T00:07:00Z",
+    "administrators": 2,
+    "otherAdministrators": 1,
+    "exceptionIndex": "lcm_single_administrator_03g17u_dev_exception",
+    "sessionValidityFunction": "lcm_private.profile_session_valid()",
+    "originalFunctionMd5": "67d6d9be52758289d9fac3982f8549b3",
+    "leaseFunctionMd5": "3a0a016dd7790e5be692102aee937ab5",
+    "aclUnchanged": true,
+    "serverSideAfterExpiry": "profile/session/administrative operations denied for this UUID; role and index require explicit restoration",
+    "roleChangeTriggerPreserved": true
+  },
+  "baseline": {
+    "authUsers": 4,
+    "activeDrafts": 0,
+    "inviteAttempts": 2,
+    "prodModified": false
+  },
+  "rollback": {
+    "scope": "DEV project only after browser review, or immediately upon interruption/expiry",
+    "steps": [
+      "Archive only synthetic drafts if reactivated.",
+      "Revoke individualized reviewer profile/admin role while retaining auth user.",
+      "Recreate exact original lcm_single_administrator index and remove temporary exception index in one transaction.",
+      "Restore exact original lcm_private.profile_session_valid() definition, verify MD5 and ACL.",
+      "Sign out reviewer and verify original restrictions, preserved users, no publication."
+    ],
+    "originalFunctionDefinition": "CREATE OR REPLACE FUNCTION lcm_private.profile_session_valid()\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\n select exists (\n   select 1 from public.lcm_profiles p\n   join auth.sessions s on s.user_id=p.user_id\n   where p.user_id=(select auth.uid()) and p.active\n   and s.id::text=(select auth.jwt()->>'session_id')\n   and s.created_at>p.session_valid_after\n   and (s.not_after is null or s.not_after>now())\n );\n$function$\n"
+  },
+  "decisionsExecuted": false
+}
