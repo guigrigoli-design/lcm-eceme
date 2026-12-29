@@ -1,5 +1,5 @@
 "use strict";
-// Server-only public GitHub read adapter, no credentials, writes, arbitrary URLs or deploy.
+// Server-only GitHub read adapter; credential confined to the pinned repository GET requests.
 const {createHash}=require("node:crypto");
 const ORIGIN="https://api.github.com/repos/guigrigoli-design/lcm-eceme";
 const REVISION="bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015";
@@ -8,8 +8,9 @@ const PINS=Object.freeze({"data_news.json":"232d8dcf9978b2290093e2a97a3af857eb9e
 const sha=/^[a-f0-9]{40}$/;
 const fail=c=>{throw Error(c);};
 const blob=b=>createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex");
-function createCanonicalReader({request,embedded}={}){
- if(typeof request!=="function")fail("CANONICAL_READER_CONFIGURATION_REQUIRED");
+const fineGrainedToken=v=>typeof v==="string"&&/^github_pat_[A-Za-z0-9_]{40,244}$/.test(v);
+function createCanonicalReader({request,embedded,readToken}={}){
+ if(typeof request!=="function"||(readToken!==undefined&&!fineGrainedToken(readToken)))fail("CANONICAL_READER_CONFIGURATION_REQUIRED");
  const cache=new Map();let identity=null;
  if(embedded!==undefined){
   if(!embedded||typeof embedded!=="object"||Object.keys(embedded).length!==Object.keys(PINS).length)fail("CANONICAL_BLOB_MISMATCH");
@@ -23,8 +24,9 @@ function createCanonicalReader({request,embedded}={}){
   if(!Array.isArray(data))fail("CANONICAL_BLOB_MISMATCH");return data;
  }
  async function get(suffix,max=1000000){
-  let r;try{r=await request(ORIGIN+suffix,{method:"GET",headers:{Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","User-Agent":"LCM-DEV-canonical-reader","Cache-Control":"no-cache"},redirect:"manual",cache:"no-store",signal:AbortSignal.timeout(8000)});}catch{fail("CANONICAL_READ_UNCONFIRMED");}
-  if(!r?.redirected&&(r?.status===429||(r?.status===403&&r.headers?.get("x-ratelimit-remaining")==="0")))fail("CANONICAL_RATE_LIMITED");
+  let r;try{r=await request(ORIGIN+suffix,{method:"GET",headers:{Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","User-Agent":"LCM-DEV-canonical-reader","Cache-Control":"no-cache",...(readToken===undefined?{}:{Authorization:"Bearer "+readToken})},redirect:"manual",cache:"no-store",signal:AbortSignal.timeout(8000)});}catch{fail("CANONICAL_READ_UNCONFIRMED");}
+  if(!r?.redirected&&(r?.status===429||(r?.status===403&&(r.headers?.get("x-ratelimit-remaining")==="0"||Boolean(r.headers?.get("retry-after"))))))fail("CANONICAL_RATE_LIMITED");
+  if(!r?.redirected&&readToken!==undefined&&(r?.status===401||r?.status===403))fail("CANONICAL_AUTH_UNCONFIRMED");
   if(!r?.redirected&&r?.status>=500&&r.status<=599)fail("CANONICAL_UPSTREAM_UNAVAILABLE");
   if(r?.status!==200||r.redirected||!r.body||!/^application\/json(?:;|$)/i.test(r.headers.get("content-type")||""))fail("CANONICAL_READ_UNCONFIRMED");
   try{
@@ -65,4 +67,4 @@ function createCanonicalReader({request,embedded}={}){
  }
  return Object.freeze({readHead,readCanonicalSnapshot});
 }
-module.exports={createCanonicalReader,REVISION,PINS};
+module.exports={createCanonicalReader,REVISION,PINS,fineGrainedToken};

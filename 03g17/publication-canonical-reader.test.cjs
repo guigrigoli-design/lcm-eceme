@@ -32,3 +32,27 @@ test("embedded data cannot substitute for live repository identity or head check
  const f=fixture(),r=createCanonicalReader({...f,embedded});f.identity.id=7;await assert.rejects(r.readHead(),/REPOSITORY_MISMATCH/);
  let calls=0;const a=createCanonicalReader({embedded,request:async url=>{calls++;return url===prefix?Response.json(fixture().identity):new Response("",{status:429});}});await assert.rejects(a.readHead(),/RATE_LIMITED/);assert.equal(calls,2);
 });
+
+test("authenticated reader sends synthetic fine-grained token only to fixed canonical GET routes, never URL, output or redirects",async()=>{
+ const token="github_pat_"+"Z".repeat(82),calls=[],f=fixture();
+ const r=createCanonicalReader({readToken:token,embedded,request:async(url,opt)=>{
+  assert.equal(opt.headers.Authorization,"Bearer "+token);
+  assert.equal(opt.method,"GET");assert.equal(opt.redirect,"manual");assert.equal(opt.cache,"no-store");
+  assert(!url.includes(token));assert([prefix,prefix+"/git/ref/heads/main"].includes(url));calls.push(url);
+  return Response.json(url===prefix?f.identity:f.head);
+ }});
+ assert.equal(await r.readHead(),REVISION);
+ assert.equal((await r.readCanonicalSnapshot({revision:REVISION,path:"data_news.json"})).rows.length,2);
+ f.head.object.sha="0".repeat(40);assert.equal(await r.readHead(),"0".repeat(40));
+ assert.equal(calls.length,3);assert(!JSON.stringify(r).includes(token));
+});
+test("credential config rejects classic tokens, invalid values and header injection",()=>{
+ for(const readToken of ["","ghp_"+"x".repeat(36),"github_pat_short","github_pat_"+ "x".repeat(50)+"\r\nX-Evil: 1",null])assert.throws(()=>createCanonicalReader({request:()=>{},readToken}),/CONFIGURATION_REQUIRED/);
+});
+test("authenticated failures never retry anonymously, forward redirects or leak credential",async()=>{
+ const readToken="github_pat_"+"S".repeat(82);
+ for(const [status,headers,expected] of [[401,{},"CANONICAL_AUTH_UNCONFIRMED"],[403,{},"CANONICAL_AUTH_UNCONFIRMED"],[403,{"x-ratelimit-remaining":"0"},"CANONICAL_RATE_LIMITED"],[403,{"retry-after":"60"},"CANONICAL_RATE_LIMITED"],[429,{},"CANONICAL_RATE_LIMITED"],[302,{location:"https://example.org/"},"CANONICAL_READ_UNCONFIRMED"]]){
+  let n=0;const r=createCanonicalReader({readToken,request:async(url,opt)=>{n++;assert.equal(url,prefix);assert.equal(opt.headers.Authorization,"Bearer "+readToken);return new Response("",{status,headers});}});
+  await assert.rejects(r.readHead(),e=>e.message===expected&&!e.message.includes(readToken));assert.equal(n,1);
+ }
+});

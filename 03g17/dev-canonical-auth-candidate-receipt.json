@@ -1,0 +1,20 @@
+{
+  "package": "03G.17U.4",
+  "scope": "DEV only",
+  "basis": "4a144f1811d37825edb0274879c05dd5ac351b5f",
+  "local_tests": {
+    "passed": 79,
+    "failed": 0,
+    "suites": 7
+  },
+  "canonical_reader": {
+    "binding": "LCM_DEV_CANONICAL_GITHUB_READ_TOKEN",
+    "scheme": "fine-grained GitHub token, 30 days, contents and metadata read-only",
+    "fail_closed": true,
+    "redirects": false,
+    "worker_only": true
+  },
+  "status": "candidate tested locally; credential provisioning and deployment not yet performed",
+  "prod_changed": false,
+  "temporary_reviewer_privileges_granted": false
+}
