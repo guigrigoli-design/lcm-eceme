@@ -1,0 +1,33 @@
+{
+  "package": "03G.17U",
+  "date": "2026-12-29",
+  "timezone": "America/New_York",
+  "scope": "DEV-only reviewer account authorized by user; no production changes",
+  "project": "myfgimscxvczmkhxunij",
+  "reviewer": {
+    "id": "37b6b743-b91e-48db-91e5-3735108a5d7f",
+    "email": "lcm-reviewer-03g17u@example.com",
+    "synthetic": true,
+    "authCreated": true,
+    "emailConfirmed": true,
+    "emailSent": false,
+    "profileCreated": false,
+    "administratorGranted": false
+  },
+  "guard": {
+    "name": "lcm_single_administrator",
+    "definition": "CREATE UNIQUE INDEX lcm_single_administrator ON public.lcm_profiles USING btree ((1)) WHERE (role = 'administrator'::text)",
+    "observedError": "23505",
+    "unchanged": true
+  },
+  "after": {
+    "users": 4,
+    "profiles": 3,
+    "administrators": 1,
+    "activeAdmins": 1,
+    "inviteAttempts": 2
+  },
+  "nextGate": "Explicit decision on temporary DEV-only exception restricted to exact synthetic reviewer UUID, restore single-administrator invariant after independent review. No broad weakening, changes to existing accounts, or PROD.",
+  "status": "REVIEWER_AUTH_CREATED_UNPRIVILEGED_SCHEMA_GUARD_BLOCKED",
+  "productionModified": false
+}
