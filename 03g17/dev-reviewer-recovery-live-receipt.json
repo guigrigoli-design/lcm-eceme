@@ -1,0 +1,41 @@
+{
+  "package": "03G.17U.1",
+  "date": "2026-12-29",
+  "scope": "Supabase DEV only",
+  "status": "RECOVERY_LINK_GENERATED_HELPER_REMOVED_PASSWORD_PENDING",
+  "target": "37b6b743-b91e-48db-91e5-3735108a5d7f",
+  "approval": "individualized temporary recovery authorized",
+  "sourceReview": "js/auth-dev-page.js and js/lcm-auth.js on dev/03g17-publication-preflight",
+  "helper": {
+    "name": "lcm-03g17u-reviewer-recovery-tmp",
+    "version": 1,
+    "sha256": "a4c146ea2aba8d0bcb0b440fbfbac82d15e1e60e399e467fd3ad36ab1309b8cc",
+    "auth": "Supabase dashboard default secret key exact-match in handler, no key in source; new helper only uses custom authentication",
+    "hardExpiryUtc": "2026-12-29T23:19:00Z",
+    "authAdminMethod": "generateLink recovery",
+    "unauthenticatedStatus": 403,
+    "authenticatedStatus": 200,
+    "redirectAllowedAndChecked": "https://lcm-eceme-dev.guigrigoli.workers.dev/auth-dev",
+    "deleted": true,
+    "postDeleteOnlyExistingFunction": "lcm-invite v6 (verify_jwt true)",
+    "passwordOrTokenRecorded": false
+  },
+  "database": {
+    "checkedAtUtc": "2026-12-29T23:07:47.005436Z",
+    "authUsers": 4,
+    "administrators": 1,
+    "temporaryReviewerProfile": {
+      "role": "researcher",
+      "active": true,
+      "domain": null,
+      "reason": "existing password-recovery page requires own active profile; no administrator privileges granted"
+    },
+    "mfaFactors": 0,
+    "singleAdministratorIndex": "CREATE UNIQUE INDEX lcm_single_administrator ON public.lcm_profiles USING btree ((1)) WHERE (role = 'administrator'::text)",
+    "inviteAttempts": 2
+  },
+  "prodModified": false,
+  "invitesModified": false,
+  "publicationPerformed": false,
+  "pending": "Owner defines new password on DEV recovery page; authenticate, enroll and verify MFA; perform scoped independent review; revoke temporary profile and privileges; verify original index and preserve existing users."
+}
