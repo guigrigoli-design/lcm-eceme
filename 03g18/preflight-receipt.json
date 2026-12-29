@@ -1,0 +1,63 @@
+{
+  "package": "03G.18A",
+  "date": "2026-12-29",
+  "status": "SYNTHETIC_PREFLIGHT_PASSED_REAL_RELEASE_BLOCKED",
+  "source": {
+    "branch": "dev/03g17-publication-preflight",
+    "sha": "dd659697825d71cb91a5d9769c45823e4a5114f9",
+    "main_observed": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+    "canonical_dependencies_verified_by_git_blob": {
+      "js/content-safety.js": "84f1d1a275ba86bc79a9a6464b2c7511b32ae274",
+      "tools/content-review/gate.cjs": "97ad041101881dac5d40f190fe9072dbf5eb2013"
+    }
+  },
+  "dev_read_only": {
+    "checked_at_utc": "2026-12-29T23:45:34.922461Z",
+    "auth_users": 4,
+    "administrator_profiles": 1,
+    "active_drafts": 0,
+    "approved_proposals": 1,
+    "rejected_proposals": 1,
+    "active_approved_proposals": 0,
+    "single_administrator_index_restored": true,
+    "invite_attempt_records": 2,
+    "writes": 0
+  },
+  "github_ruleset_read_only": {
+    "id": 29071390,
+    "active": true,
+    "bypass_actors": 0,
+    "required_approvals": 0,
+    "dismiss_stale_reviews": true,
+    "require_last_push_approval": false,
+    "strict_required_status_checks_policy": false,
+    "required_checks": ["core", "browser"],
+    "required_check_integration_id": 15368,
+    "legacy_branch_protection_read": "403_FORBIDDEN",
+    "effective_protection_fully_verified": false,
+    "candidate_blockers": [
+      "INDEPENDENT_GITHUB_APPROVAL_REQUIRED",
+      "LAST_PUSH_APPROVAL_REQUIRED",
+      "UP_TO_DATE_BRANCH_REQUIRED"
+    ],
+    "modified": false
+  },
+  "local_rehearsal": {
+    "command": "node --test 03g18/release-preflight.test.cjs",
+    "tests": 56,
+    "passed": 56,
+    "failed": 0,
+    "stages": ["draft_pr", "merge", "upload", "promote", "rollback", "verify_rollback"],
+    "all_external_effects_disabled": true,
+    "real_sandbox_tested": false,
+    "production_authority_confirmed": false
+  },
+  "release": {
+    "main_merge": false,
+    "worker_upload": false,
+    "traffic_promotion": false,
+    "real_rollback": false,
+    "production_publication": false,
+    "invites_reactivated": false
+  }
+}

@@ -1,0 +1,19 @@
+name: LCM 03G.18A synthetic release rehearsal
+on:
+  push:
+    branches: ['dev/03g18-release-preflight']
+    paths: ['03g18/**', '.github/workflows/03g18-release-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  synthetic-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test 03g18/release-preflight.test.cjs
