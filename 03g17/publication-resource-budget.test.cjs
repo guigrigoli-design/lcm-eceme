@@ -34,3 +34,11 @@ test("review raw reader rejects stale, archived, corrupt and nonpilot drafts",as
 test("session revocation after source read still prevents proposal and write",async()=>{
  const f=fixture(),service=f.service(async x=>{const row=await f.store.loadForReview(x);f.revoke();return row;});await assert.rejects(service.prepareProposal(f.input),/FORBIDDEN/);assert.equal(f.stats().writes,0);
 });
+test("valid stored hash cannot bypass canonical editorial schema",async()=>{
+ const f=fixture();f.record.content=JSON.stringify([{title:"invalid",desc:"invalid",image:"invalid"}]);f.record.contentDigest=hash(f.record.content);f.input.request.expectedContentDigest=f.record.contentDigest;
+ await assert.rejects(f.service().prepareProposal(f.input),/INVALID_CONTENT/);assert.equal(f.stats().writes,0);
+});
+test("two independent signed reads detect version drift",async()=>{
+ const f=fixture(),service=f.service(async x=>{const row=await f.store.loadForReview(x);f.record.version=2;return row;});
+ await assert.rejects(service.prepareProposal(f.input),/STALE_DRAFT/);assert.equal(f.stats().reads,2);assert.equal(f.stats().writes,0);
+});

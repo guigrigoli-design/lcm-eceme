@@ -17,7 +17,7 @@
     "reviewSpecificPreparationSubrequests": 35,
     "reviewSpecificSubmissionSubrequests": 43,
     "coldOverheadAllowance": 4,
-    "localNodeTestsPassed": 66,
+    "localNodeTestsPassed": 68,
     "noLivePublicationOrSubmission": true
   },
   "changes": [
