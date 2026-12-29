@@ -48,7 +48,7 @@ function createPilot({mode,policy,verifySession,readDraft,readHistoricalSnapshot
   const a=await auth(bearer),r=request(raw);
   await head();
   const d=await draft(r,a),snap=await snapshots(d);
-  const gate=createReviewGate({verifySession:async b=>{const current=await auth(b);if(!same(a,current))fail("FORBIDDEN");return current;},readSnapshot:async path=>{if(path!==d.path)fail("MODULE_NOT_IN_PILOT");return clone(snap);},readHead});
+  const gate=createReviewGate({verifySession:async b=>{const current=await auth(b);if(!same(a,current))fail("FORBIDDEN");return current;},readSnapshot:async path=>{if(path!==d.path)fail("MODULE_NOT_IN_PILOT");return clone(snap);}}); // Fresh head checked before draft read and after all validations.
   const plan=await gate.prepare({bearer,raw:JSON.stringify({path:d.path,baseSha:p.canonicalRevision,content:d.content})});
   if(!same(d,await draft(r,a)))fail("STALE_DRAFT");
   if(!same(snap,await snapshots(d)))fail("REBASE_CONFLICT");

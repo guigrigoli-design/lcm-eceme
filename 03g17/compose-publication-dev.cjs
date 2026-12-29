@@ -33,7 +33,7 @@ function compose({operational,reference,stage,key="sb_publishable_BUILD_PLACEHOL
   const safety=read(path.join(__dirname,"../js/content-safety.js"));assert.equal(blob(Buffer.from(safety)),"84f1d1a275ba86bc79a9a6464b2c7511b32ae274");
   write("03g17/canonical-gate.cjs",once(gate,'require("../../js/content-safety.js")','require("./canonical-safety.js")'));
   write("03g17/canonical-safety.js",safety);
-  for(const p of ["pilot.cjs","publication-transport.cjs","publication-service.cjs","publication-canonical-reader.cjs","publication-runtime.cjs"]){
+  for(const p of ["pilot.cjs","publication-transport.cjs","publication-service.cjs","publication-canonical-reader.cjs","publication-canonical-reader-pins.cjs","publication-runtime.cjs"]){
    let s=read(path.join(__dirname,p));if(["pilot.cjs","publication-transport.cjs"].includes(p))s=once(s,'require("../tools/content-review/gate.cjs")','require("./canonical-gate.cjs")');write("03g17/"+p,s);
   }
   const cfg=JSON.parse(read(path.join(dest,"wrangler.dev.json")));

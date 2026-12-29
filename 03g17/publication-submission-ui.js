@@ -31,6 +31,8 @@
    }catch(e){if(t===epoch){
     const code=e?.code||e?.message;
     const msg={
+     CANONICAL_RATE_LIMITED:"O GitHub atingiu o limite de consultas. Aguarde antes de tentar novamente.",
+     CANONICAL_UPSTREAM_UNAVAILABLE:"A base canônica está temporariamente indisponível. Tente novamente mais tarde.",
      CANONICAL_READ_UNCONFIRMED:"Não foi possível confirmar a leitura da base canônica. Tente novamente mais tarde.",
      CANONICAL_REPOSITORY_MISMATCH:"Identidade da base canônica não confirmada.",
      CANONICAL_BLOB_MISMATCH:"Integridade da base canônica não confirmada.",

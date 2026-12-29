@@ -47,7 +47,7 @@
    if(busy||!digest.test(input.value||""))return;
    clear();const id=input.value,token=epoch;busy=true;status.textContent="Consultando proposta…";sync();
    try{const v=await client.inspect({proposalDigest:id});if(token!==epoch)return;if(!valid(v,id))throw Error("INVALID_VIEW");view=JSON.parse(JSON.stringify(v));display(view);status.textContent="Comparação verificada.";}
-   catch{if(token===epoch){view=null;details.replaceChildren();status.textContent="Não foi possível consultar a proposta. Verifique o identificador e a sessão.";}}
+   catch(e){if(token===epoch){view=null;details.replaceChildren();const code=e?.code||e?.message;status.textContent=code==="CANONICAL_RATE_LIMITED"?"O GitHub atingiu o limite de consultas. Aguarde antes de tentar novamente.":code==="CANONICAL_UPSTREAM_UNAVAILABLE"?"A base canônica está temporariamente indisponível. Tente novamente mais tarde.":"Não foi possível consultar a proposta. Verifique o identificador e a sessão.";}}
    finally{if(token===epoch){busy=false;sync();}}
   };
   async function decide(decision){

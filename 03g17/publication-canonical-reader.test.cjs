@@ -15,4 +15,20 @@ test("head never cached; moved main detected",async()=>{const f=fixture(),r=crea
 test("repository identity must match",async()=>{const f=fixture();f.identity.id=1;await assert.rejects(createCanonicalReader(f).readHead(),/REPOSITORY_MISMATCH/);});
 test("wrong revision and arbitrary paths never request",async()=>{const f=fixture(),r=createCanonicalReader(f);await assert.rejects(r.readCanonicalSnapshot({revision:"0".repeat(40),path:"data_news.json"}),/STALE_BASE/);await assert.rejects(r.readCanonicalSnapshot({revision:REVISION,path:"../../.git/config"}),/MODULE_NOT_IN_PILOT/);assert.equal(f.calls.length,0);});
 for(const [name,mutate] of [["changed bytes",x=>({...x,content:Buffer.from("[]").toString("base64"),size:2})],["wrong sha",x=>({...x,sha:"0".repeat(40)})],["wrong path",x=>({...x,path:"wrong.json"})],["wrong encoding",x=>({...x,encoding:"utf8"})]])test(name,async()=>{const f=fixture();f.mutate=mutate;await assert.rejects(createCanonicalReader(f).readCanonicalSnapshot({revision:REVISION,path:"data_news.json"}),/BLOB_MISMATCH/);});
-for(const status of [301,403,429,500])test("HTTP "+status+" fails closed",async()=>{let count=0;const r=createCanonicalReader({request:async()=>{count++;return new Response("",{status});}});await assert.rejects(r.readHead(),/READ_UNCONFIRMED/);assert.equal(count,1);});
+for(const [status,headers,expected] of [[301,{},/READ_UNCONFIRMED/],[403,{},/READ_UNCONFIRMED/],[403,{"x-ratelimit-remaining":"0"},/RATE_LIMITED/],[429,{},/RATE_LIMITED/],[500,{},/UPSTREAM_UNAVAILABLE/],[503,{},/UPSTREAM_UNAVAILABLE/]])test("HTTP "+status+" fails closed with bounded diagnostic",async()=>{let count=0;const r=createCanonicalReader({request:async()=>{count++;return new Response("",{status,headers});}});await assert.rejects(r.readHead(),expected);assert.equal(count,1);});
+const embedded=require("./publication-canonical-reader-pins.cjs");
+test("embedded immutable bytes match every canonical Git blob exactly; no content endpoint requests",async()=>{
+ for(const p of Object.keys(PINS))assert.deepEqual(Buffer.from(embedded[p],"base64"),source(p));
+ const f=fixture(),r=createCanonicalReader({...f,embedded});
+ assert.equal(await r.readHead(),REVISION);
+ for(const p of ["data_news.json","data_events.json"]){const snap=await r.readCanonicalSnapshot({revision:REVISION,path:p});assert.deepEqual(snap.rows,JSON.parse(source(p)));assert.equal(snap.assets.length,56);}
+ assert.equal(await r.readHead(),REVISION);assert.deepEqual(f.calls,[prefix,prefix+"/git/ref/heads/main",prefix+"/git/ref/heads/main"]);
+ f.head.object.sha="0".repeat(40);assert.equal(await r.readHead(),"0".repeat(40));
+});
+test("corrupt or incomplete embedded data fails before any external requests",()=>{
+ const f=fixture();for(const p of [{...embedded,"data_news.json":"W10="},{...embedded,"data_news.json":null},{"data_news.json":embedded["data_news.json"]},{...embedded,"extra":"W10="}])assert.throws(()=>createCanonicalReader({...f,embedded:p}),/BLOB_MISMATCH/);assert.equal(f.calls.length,0);
+});
+test("embedded data cannot substitute for live repository identity or head checks",async()=>{
+ const f=fixture(),r=createCanonicalReader({...f,embedded});f.identity.id=7;await assert.rejects(r.readHead(),/REPOSITORY_MISMATCH/);
+ let calls=0;const a=createCanonicalReader({embedded,request:async url=>{calls++;return url===prefix?Response.json(fixture().identity):new Response("",{status:429});}});await assert.rejects(a.readHead(),/RATE_LIMITED/);assert.equal(calls,2);
+});

@@ -43,7 +43,7 @@ function createPublicationTransport(c){
  }
  function validRequest(r){return exact(r,["id","expectedVersion","expectedContentDigest"])&&UUID.test(r.id||"")&&Number.isInteger(r.expectedVersion)&&r.expectedVersion>=1&&r.expectedVersion<=20&&DIG.test(r.expectedContentDigest||"");}
  async function prepared(b,a,r){
-  await head();
+  // The trusted pilot performs initial and final fresh head checks. Independently verify again below.
   const p=await config.prepare({bearer:b,request:{...r}});
   if(!p||p.kind!=="lcm-pilot-review-proposal-v1"||p.synthetic!==true||Object.entries(flags).some(([k,v])=>p[k]!==v)||!DIG.test(p.proposalDigest||"")||!DIG.test(p.reviewPlanDigest||"")||p.draftId!==r.id||p.version!==r.expectedVersion||p.contentDigest!==r.expectedContentDigest||!paths.has(p.path)||p.canonicalRevision!==config.canonicalRevision||!SHA.test(p.historicalRevision||"")||!DIG.test(p.historicalDigest||"")||!Array.isArray(p.changes)||p.changes.length<1||p.changes.length>20||p.changes.some(c=>!exact(c,["index","operation","fields"])||!Number.isInteger(c.index)||c.index<0||!["append","update"].includes(c.operation)||!Array.isArray(c.fields)||c.fields.length<1||c.fields.some(f=>typeof f!=="string")))fail("INVALID_PROPOSAL");
   await check(b,a);await head();await check(b,a);
@@ -69,7 +69,7 @@ function createPublicationTransport(c){
   const snap=await config.readCanonicalSnapshot({revision:r.baseSha,path:r.path});
   if(!snap||snap.sha!==r.baseSha)fail("STALE_BASE");
   const baseline=structuredClone(snap);
-  const gate=createReviewGate({verifySession:async token=>{await check(token,a);return {...a,role:"administrator",aal:"aal2",active:true,sessionValid:true};},readSnapshot:async path=>{if(path!==r.path)fail("INVALID_INSPECTION");return structuredClone(baseline);},readHead:config.readHead});
+  const gate=createReviewGate({verifySession:async token=>{await check(token,a);return {...a,role:"administrator",aal:"aal2",active:true,sessionValid:true};},readSnapshot:async path=>{if(path!==r.path)fail("INVALID_INSPECTION");return structuredClone(baseline);}}); // RPC already checked head; independently check again after comparison.
   const plan=await gate.prepare({bearer:b,raw:JSON.stringify({path:r.path,baseSha:r.baseSha,content:r.content})});
   if(plan.digest!==r.planDigest)fail("PLAN_MISMATCH");
   const after=JSON.parse(plan.content);

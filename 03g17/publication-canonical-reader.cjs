@@ -8,11 +8,24 @@ const PINS=Object.freeze({"data_news.json":"232d8dcf9978b2290093e2a97a3af857eb9e
 const sha=/^[a-f0-9]{40}$/;
 const fail=c=>{throw Error(c);};
 const blob=b=>createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex");
-function createCanonicalReader({request}={}){
+function createCanonicalReader({request,embedded}={}){
  if(typeof request!=="function")fail("CANONICAL_READER_CONFIGURATION_REQUIRED");
  const cache=new Map();let identity=null;
+ if(embedded!==undefined){
+  if(!embedded||typeof embedded!=="object"||Object.keys(embedded).length!==Object.keys(PINS).length)fail("CANONICAL_BLOB_MISMATCH");
+  for(const p of Object.keys(PINS)){if(!Object.hasOwn(embedded,p))fail("CANONICAL_BLOB_MISMATCH");cache.set(p,decode(p,embedded[p]));}
+ }
+ function decode(path,encoded,size){
+  if(typeof encoded!=="string"||encoded.length>700000||!(/^[A-Za-z0-9+/]+={0,2}$/).test(encoded)||encoded.length%4!==0)fail("CANONICAL_BLOB_MISMATCH");
+  const b=Buffer.from(encoded,"base64");
+  if(b.toString("base64")!==encoded||b.length<1||b.length>500000||(size!==undefined&&b.length!==size)||blob(b)!==PINS[path])fail("CANONICAL_BLOB_MISMATCH");
+  let data;try{data=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(b));}catch{fail("CANONICAL_BLOB_MISMATCH");}
+  if(!Array.isArray(data))fail("CANONICAL_BLOB_MISMATCH");return data;
+ }
  async function get(suffix,max=1000000){
   let r;try{r=await request(ORIGIN+suffix,{method:"GET",headers:{Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","User-Agent":"LCM-DEV-canonical-reader","Cache-Control":"no-cache"},redirect:"manual",cache:"no-store",signal:AbortSignal.timeout(8000)});}catch{fail("CANONICAL_READ_UNCONFIRMED");}
+  if(!r?.redirected&&(r?.status===429||(r?.status===403&&r.headers?.get("x-ratelimit-remaining")==="0")))fail("CANONICAL_RATE_LIMITED");
+  if(!r?.redirected&&r?.status>=500&&r.status<=599)fail("CANONICAL_UPSTREAM_UNAVAILABLE");
   if(r?.status!==200||r.redirected||!r.body||!/^application\/json(?:;|$)/i.test(r.headers.get("content-type")||""))fail("CANONICAL_READ_UNCONFIRMED");
   try{
    const reader=r.body.getReader(),decoder=new TextDecoder("utf-8",{fatal:true});let raw="",n=0;
@@ -37,12 +50,7 @@ function createCanonicalReader({request}={}){
   if(!cache.has(path)){
    const r=await get("/contents/"+path+"?ref="+REVISION);
    if(r?.type!=="file"||r.path!==path||r.sha!==PINS[path]||r.encoding!=="base64"||!Number.isInteger(r.size)||r.size<1||r.size>500000||typeof r.content!=="string")fail("CANONICAL_BLOB_MISMATCH");
-   const encoded=r.content.replace(/[\r\n]/g,"");
-   if(!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded)||encoded.length%4!==0)fail("CANONICAL_BLOB_MISMATCH");
-   const b=Buffer.from(encoded,"base64");
-   if(b.toString("base64")!==encoded||b.length!==r.size||blob(b)!==PINS[path])fail("CANONICAL_BLOB_MISMATCH");
-   let data;try{data=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(b));}catch{fail("CANONICAL_BLOB_MISMATCH");}
-   if(!Array.isArray(data))fail("CANONICAL_BLOB_MISMATCH");cache.set(path,data);
+   cache.set(path,decode(path,r.content.replace(/[\r\n]/g,""),r.size));
   }
   return structuredClone(cache.get(path));
  }
