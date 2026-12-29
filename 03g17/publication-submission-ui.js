@@ -28,7 +28,22 @@
     proposal=JSON.parse(JSON.stringify(p));el("p","Base canônica: "+p.canonicalRevision,details);el("p","Proposta: "+p.proposalDigest,details);
     const list=el("ul",undefined,details);for(const c of p.changes)el("li",(c.operation==="append"?"Inclusão":"Alteração")+" · Registro "+(c.index+1)+" · "+c.fields.join(", "),list);
     status.textContent="Proposta preparada. Confira a versão antes de submeter.";
-   }catch{if(t===epoch){status.textContent="Preparação não confirmada. Atualize a lista de rascunhos e selecione a versão vigente.";draft=null;}}
+   }catch(e){if(t===epoch){
+    const code=e?.code||e?.message;
+    const msg={
+     CANONICAL_READ_UNCONFIRMED:"Não foi possível confirmar a leitura da base canônica. Tente novamente mais tarde.",
+     CANONICAL_REPOSITORY_MISMATCH:"Identidade da base canônica não confirmada.",
+     CANONICAL_BLOB_MISMATCH:"Integridade da base canônica não confirmada.",
+     CANONICAL_ASSET_MISMATCH:"Inventário de imagens da base canônica não confirmado.",
+     STALE_BASE:"A revisão canônica mudou. A homologação deve ser atualizada.",
+     REBASE_CONFLICT:"O rascunho não coincide com a revisão canônica; é necessária conciliação.",
+     DRAFT_UNAVAILABLE:"Rascunho indisponível. Atualize a lista e selecione a versão vigente.",
+     STALE_DRAFT:"A versão do rascunho mudou. Atualize a lista.",
+     DRAFT_STORE_UNCONFIRMED:"Não foi possível confirmar a leitura segura do rascunho.",
+     SERVICE_UNCONFIRMED:"Serviço de preparação não confirmado."
+    };
+    status.textContent=Object.hasOwn(msg,code)?msg[code]:"Preparação não confirmada. Atualize a lista de rascunhos e selecione a versão vigente.";draft=null;
+   }}
    finally{if(t===epoch){busy=false;sync();}}
   };
   ack.onchange=sync;

@@ -1,0 +1,35 @@
+{
+  "package": "03G.17R",
+  "date": "2026-12-28",
+  "scope": "DEV review-only source candidate; no deployment",
+  "incident": "03G.17Q",
+  "observations": {
+    "workerPlan": "Free",
+    "workerObservability": "disabled; historical Worker logs unavailable",
+    "canonicalHead": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+    "historicalToCanonicalNewsEventsAndAssetManifest": "parsed JSON equal",
+    "rootCauseEstablished": false,
+    "credibleCause": "redundant nested authorization and historical editorial revalidation can exhaust the 50 external subrequests per invocation limit"
+  },
+  "regression": {
+    "method": "real pinned draft-store source composed with publication service; mocked network and four historical editorial verification calls, two external calls per verifier; excludes cold Access/identity/blob overhead and models it separately",
+    "normalLoadPreparationSubrequests": 55,
+    "reviewSpecificPreparationSubrequests": 35,
+    "reviewSpecificSubmissionSubrequests": 43,
+    "coldOverheadAllowance": 4,
+    "localNodeTestsPassed": 66,
+    "noLivePublicationOrSubmission": true
+  },
+  "changes": [
+    "Internal review-specific authenticated draft load; same signed RPC, integrity, ownership and expiry checks; allowed news/events only.",
+    "Two reads of the stored draft and independent canonical editorial validation preserved; normal user-facing draft load retains full original editorial validation.",
+    "Remove duplicated wrapper session checks around the already authenticated store; retain pilot and transport end checks and signed RPC validation.",
+    "Cache only completed verified immutable canonical data, never outstanding I/O promises or main head.",
+    "Map canonical errors to bounded, non-sensitive UI diagnostics.",
+    "Run resource-budget regressions in composed CI."
+  ],
+  "status": "LOCAL_TESTED_CANDIDATE_PENDING_CI_AND_LIVE_VALIDATION",
+  "productionModified": false,
+  "devDatabaseModified": false,
+  "devWorkerModified": false
+}

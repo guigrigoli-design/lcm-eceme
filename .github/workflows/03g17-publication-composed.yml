@@ -2,7 +2,7 @@ name: LCM 03G.17J composed private review
 on:
   push:
     branches: ['dev/03g17-publication-preflight']
-    paths: ['03g17/publication-compose*','03g17/publication-review-ui.js','.github/workflows/03g17-publication-composed.yml']
+    paths: ['03g17/publication-compose*','03g17/publication-review-ui.js','03g17/publication-resource-budget.test.cjs','03g17/publication-service.cjs','03g17/publication-submission-ui*','.github/workflows/03g17-publication-composed.yml']
 permissions:
   contents: read
 jobs:
@@ -42,7 +42,7 @@ jobs:
           echo "LCM_PUBLICATION_REFERENCE=$GITHUB_WORKSPACE/reference" >> "$GITHUB_ENV"
       - name: Verify dual-gate composed routes
         working-directory: reference
-        run: node --test ../03g17/publication-composed.test.cjs
+        run: node --test ../03g17/publication-composed.test.cjs ../03g17/publication-resource-budget.test.cjs ../03g17/publication-submission-ui.test.cjs
       - name: Install pinned browser dependencies
         working-directory: reference
         run: npm ci --ignore-scripts --no-audit --no-fund && npx playwright install --with-deps chromium

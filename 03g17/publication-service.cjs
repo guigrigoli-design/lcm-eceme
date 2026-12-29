@@ -14,8 +14,8 @@ function createPublicationService({mode,authOrigin,publishableKey,secret,verifyS
   const verify=async token=>{const a=await verifySession(token);if(!valid(a)||!same(actor,a))fail("FORBIDDEN");return a;};
   const pilot=createPilot({mode:"synthetic-rehearsal",policy,verifySession:verify,readHead,readHistoricalSnapshot,readCanonicalSnapshot,
    readDraft:async({id,actorId})=>{
-    if(actorId!==actor.userId)fail("FORBIDDEN");await verify(bearer);
-    const d=await loadDraft({bearer,id});await verify(bearer);
+    if(actorId!==actor.userId)fail("FORBIDDEN");
+    const d=await loadDraft({bearer,id});
     if(d?.status!=="found"||d.id!==id||d.stale!==false||d.archived!==false)fail("DRAFT_UNAVAILABLE");
     return {id:d.id,actorId:actor.userId,path:d.path,version:d.version,baseRevision:d.baseRevision,snapshotDigest:d.snapshotDigest,contentDigest:d.contentDigest,content:d.content,archived:d.archived};
    }});

@@ -23,6 +23,7 @@ function compose({operational,reference,stage,key="sb_publishable_BUILD_PLACEHOL
  try{
   assert.equal(old.worker,"lcm-eceme-dev");assert.equal(old.snapshotDigest,"431f3a5f9ce5f716cd8a83d1d4db19557ee4010043f5ce36970b3e12a164e943");
   require(path.join(reference,"03g9c/dev-drafts/integrate.cjs")).integrate(dest);
+  patch(path.join(dest,"tools/content-review/dev-draft-store.cjs"),s=>pub.server(s,"tools/content-review/dev-draft-store.cjs"));
   for(const p of pub.serverPaths)patch(path.join(dest,p),s=>p==="tools/dev-worker/runtime.cjs"?wire(pub.server(s,p)):pub.server(s,p));
   for(const p of pub.browserPaths)patch(path.join(assets,p),s=>pub.browser(s,p));
   for(const p of ["publication-review-ui.js","publication-submission-ui.js"])write("dist-auth-preview/lcm-admin/"+p,read(path.join(__dirname,p)));

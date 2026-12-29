@@ -11,13 +11,23 @@ function server(s,p){
  if(p==="tools/content-review/admin-http.cjs"){
   const entries=Object.entries(routes).map(([op,[route,keys]])=>JSON.stringify("/api/admin/"+route)+":"+JSON.stringify([op,keys])).join(",\n ");
   s=once(s,'"/api/admin/snapshot":["snapshot",[]],','"/api/admin/snapshot":["snapshot",[]],\n '+entries+',');
-  return once(s,"DRAFT_WRITES_DISABLED:403,","DRAFT_WRITES_DISABLED:403,PUBLICATION_REVIEW_DISABLED:403,DRAFT_UNAVAILABLE:409,STALE_DRAFT:409,UNVERIFIED_HISTORY:409,REBASE_CONFLICT:409,MODULE_NOT_IN_PILOT:400,CORRUPT_DRAFT:409,REVIEW_NOT_CONFIRMED:403,INVALID_INSPECTION:409,INSPECTION_EXPIRED:409,PLAN_MISMATCH:409,PUBLICATION_STORE_UNCONFIRMED:503,CONFLICT:409,NOT_FOUND:404,STALE:409,INVALID:400,");
+  return once(s,"DRAFT_WRITES_DISABLED:403,","DRAFT_WRITES_DISABLED:403,PUBLICATION_REVIEW_DISABLED:403,DRAFT_UNAVAILABLE:409,STALE_DRAFT:409,CANONICAL_READ_UNCONFIRMED:503,CANONICAL_REPOSITORY_MISMATCH:503,CANONICAL_BLOB_MISMATCH:503,CANONICAL_ASSET_MISMATCH:503,UNVERIFIED_HISTORY:409,REBASE_CONFLICT:409,MODULE_NOT_IN_PILOT:400,CORRUPT_DRAFT:409,REVIEW_NOT_CONFIRMED:403,INVALID_INSPECTION:409,INSPECTION_EXPIRED:409,PLAN_MISMATCH:409,PUBLICATION_STORE_UNCONFIRMED:503,CONFLICT:409,NOT_FOUND:404,STALE:409,INVALID:400,");
+ }
+ if(p==="tools/content-review/dev-draft-store.cjs"){
+  // Internal read only. The publication pilot independently checks schema, rows,
+  // assets, canonical baseline, content digest and both draft versions. The
+  // normal browser draft load continues through the full editorial validator.
+  s=once(s,' async function load({bearer,id}={}){',' async function readStored({bearer,id},a){');
+  s=once(s,'  const a=await actor(bearer);if(!UUID.test(id||""))fail("INVALID_ENVELOPE");','  if(!UUID.test(id||""))fail("INVALID_ENVELOPE");');
+  s=once(s,'  const v=await validate(bearer,a,envelope(r.path,r.content));if(v.content!==r.content||v.contentDigest!==r.contentDigest||v.path!==r.path)fail("DRAFT_STORE_UNCONFIRMED");\n  return {...flag,status:"found",...m,content:r.content};','  return {...flag,status:"found",...m,content:r.content};\n }\n async function load({bearer,id}={}){\n  const a=await actor(bearer),r=await readStored({bearer,id},a);if(r.status!=="found")return r;\n  const v=await validate(bearer,a,envelope(r.path,r.content));if(v.content!==r.content||v.contentDigest!==r.contentDigest||v.path!==r.path)fail("DRAFT_STORE_UNCONFIRMED");\n  return r;');
+  s=once(s,' return Object.freeze({save,list,load,archive});',' async function loadForReview(input){\n  const a=await actor(input?.bearer),r=await readStored(input,a);if(r.status!=="found")return r;\n  if(!["data_news.json","data_events.json"].includes(r.path))fail("MODULE_NOT_IN_PILOT");\n  return r;\n }\n return Object.freeze({save,list,load,archive,loadForReview});');
+  return s;
  }
  if(p==="tools/content-review/dev-admin-http.cjs"){
   s=once(s,before,after);
   s=once(s,'...(Object.hasOwn(config,"draftSecret")?["draftSecret"]:[])','...(Object.hasOwn(config,"draftSecret")?["draftSecret"]:[]),...(Object.hasOwn(config,"publicationFactory")?["publicationFactory"]:[])');
   // The normal Worker never supplies this dependency. Even a new environment variable cannot enable review.
-  s=once(s,' const handler=createAdminHandler(', ' const publication=typeof config.publicationFactory==="function"?config.publicationFactory({verifySession,loadDraft:x=>{if(!store)fail("DRAFT_WRITES_DISABLED");return store.load(x);},historicalRevision:baseline.baseRevision,historicalDigest:baseline.snapshotDigest,readHistoricalSnapshot:async({revision,digest,path})=>{if(revision!==baseline.baseRevision||digest!==baseline.snapshotDigest||!["data_news.json","data_events.json"].includes(path))fail("UNVERIFIED_HISTORY");const s=baseline.read();const bucket=path==="data_news.json"?"news":"events";return {baseRevision:revision,snapshotDigest:digest,rows:s.data[bucket],assets:s.assets.news};}}):null;\n const handler=createAdminHandler(');
+  s=once(s,' const handler=createAdminHandler(', ' const publication=typeof config.publicationFactory==="function"?config.publicationFactory({verifySession,loadDraft:x=>{if(!store)fail("DRAFT_WRITES_DISABLED");return store.loadForReview(x);},historicalRevision:baseline.baseRevision,historicalDigest:baseline.snapshotDigest,readHistoricalSnapshot:async({revision,digest,path})=>{if(revision!==baseline.baseRevision||digest!==baseline.snapshotDigest||!["data_news.json","data_events.json"].includes(path))fail("UNVERIFIED_HISTORY");const s=baseline.read();const bucket=path==="data_news.json"?"news":"events";return {baseRevision:revision,snapshotDigest:digest,rows:s.data[bucket],assets:s.assets.news};}}):null;\n const handler=createAdminHandler(');
   const dispatch=`  if(op==="publicationPrepare"||op==="publicationSubmit"||op==="publicationInspect"||op==="publicationReview"){
    if(!publication)fail("PUBLICATION_REVIEW_DISABLED");
    if(op==="publicationPrepare"||op==="publicationSubmit"){

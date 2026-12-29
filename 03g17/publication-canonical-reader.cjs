@@ -21,8 +21,9 @@ function createCanonicalReader({request}={}){
   }catch{fail("CANONICAL_READ_UNCONFIRMED");}
  }
  async function verifyIdentity(){
-  if(!identity)identity=(async()=>{const r=await get("");if(r?.id!==REPOSITORY_ID||r.full_name!=="guigrigoli-design/lcm-eceme"||r.private!==false||r.default_branch!=="main")fail("CANONICAL_REPOSITORY_MISMATCH");return true;})().catch(e=>{identity=null;throw e;});
-  return identity;
+  if(identity)return true;
+  const r=await get("");if(r?.id!==REPOSITORY_ID||r.full_name!=="guigrigoli-design/lcm-eceme"||r.private!==false||r.default_branch!=="main")fail("CANONICAL_REPOSITORY_MISMATCH");
+  identity=true;return true;
  }
  async function readHead(){
   await verifyIdentity();const r=await get("/git/ref/heads/main",32768);
@@ -33,7 +34,7 @@ function createCanonicalReader({request}={}){
  async function pinned(path){
   if(!Object.hasOwn(PINS,path))fail("MODULE_NOT_IN_PILOT");
   await verifyIdentity();
-  if(!cache.has(path))cache.set(path,(async()=>{
+  if(!cache.has(path)){
    const r=await get("/contents/"+path+"?ref="+REVISION);
    if(r?.type!=="file"||r.path!==path||r.sha!==PINS[path]||r.encoding!=="base64"||!Number.isInteger(r.size)||r.size<1||r.size>500000||typeof r.content!=="string")fail("CANONICAL_BLOB_MISMATCH");
    const encoded=r.content.replace(/[\r\n]/g,"");
@@ -41,9 +42,9 @@ function createCanonicalReader({request}={}){
    const b=Buffer.from(encoded,"base64");
    if(b.toString("base64")!==encoded||b.length!==r.size||blob(b)!==PINS[path])fail("CANONICAL_BLOB_MISMATCH");
    let data;try{data=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(b));}catch{fail("CANONICAL_BLOB_MISMATCH");}
-   if(!Array.isArray(data))fail("CANONICAL_BLOB_MISMATCH");return data;
-  })().catch(e=>{cache.delete(path);throw e;}));
-  return structuredClone(await cache.get(path));
+   if(!Array.isArray(data))fail("CANONICAL_BLOB_MISMATCH");cache.set(path,data);
+  }
+  return structuredClone(cache.get(path));
  }
  async function readCanonicalSnapshot({revision,path}={}){
   if(revision!==REVISION)fail("STALE_BASE");
