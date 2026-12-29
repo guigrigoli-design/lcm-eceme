@@ -1,0 +1,48 @@
+{
+  "package": "03G.17U.1",
+  "date": "2026-12-29",
+  "scope": "protected DEV only; no PROD writes",
+  "sourceCommit": "4d963d9cee879139af375eafd21324a09245548f",
+  "reviewerUuid": "37b6b743-b91e-48db-91e5-3735108a5d7f",
+  "exception": {
+    "transactionalTest": true,
+    "administratorsDuringTest": 2,
+    "originalAdminPreserved": 1,
+    "isolatedReviewer": 1,
+    "rolledBack": true,
+    "originalIndexVerified": true,
+    "reviewerProfilesAfter": 0,
+    "temporaryIndexAfter": 0
+  },
+  "liveAuthorTests": {
+    "approvalCandidate": {
+      "digest": "c438eff75140d5639dcebc44ffa9367eea4268dc6cedeacfc77bb083b7b9ce6d",
+      "draft": "acd70147-f463-4912-97c4-1d93ca78febb",
+      "submitted": true,
+      "archived": true
+    },
+    "rejectionCandidate": {
+      "digest": "e3a145c99059d4667e2f6cf353d83588ea2aecc928c5fb6ff2f7455ba093509e",
+      "draft": "cb39f45e-e89e-4bcf-ad48-0ef6574a5a8e",
+      "submitted": false,
+      "archived": true,
+      "diagnostic": "CANONICAL_READ_UNCONFIRMED after uncertain submission; no repeat beyond one attempt"
+    }
+  },
+  "after": {
+    "drafts": 16,
+    "activeDrafts": 0,
+    "versions": 17,
+    "archiveEvents": 18,
+    "proposals": 2,
+    "publicationAudit": 2,
+    "users": 4,
+    "activeAdmins": 1,
+    "inviteAttempts": 2
+  },
+  "mainUnchanged": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+  "reviewerMfaConfigured": false,
+  "independentDecisionTested": false,
+  "productionModified": false,
+  "status": "EXCEPTION_TRANSACTION_VERIFIED_ROLLED_BACK_LIVE_REVIEW_BLOCKED_CANONICAL_READ"
+}
