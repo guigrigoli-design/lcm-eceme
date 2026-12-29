@@ -1,0 +1,75 @@
+{
+  "package": "03G.17U.4",
+  "date": "2026-12-29",
+  "scope": "DEV only",
+  "candidate": "6ff491d545b7a941bcf44507beb579ed84c657fc",
+  "integrationTrigger": "507d97ae5b3053d221113faa400110fc379dce3b",
+  "canonicalMainBeforeAndAfter": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+  "validation": {
+    "localPassed": 79,
+    "localFailed": 0,
+    "githubActionsPassed": 6,
+    "githubRunIds": [
+      52570549252,
+      52570549337,
+      52570549491,
+      52570549528,
+      52570549250,
+      52570549560
+    ]
+  },
+  "credential": {
+    "name": "LCM DEV canonical read 03G.17U.4",
+    "githubId": 25792052,
+    "expires": "2027-01-28",
+    "selectedRepo": "guigrigoli-design/lcm-eceme",
+    "repoPermissions": [
+      "Contents read-only",
+      "Metadata read-only"
+    ],
+    "accountPermissions": 0,
+    "publicReadAccessInherent": true,
+    "binding": "LCM_DEV_CANONICAL_GITHUB_READ_TOKEN",
+    "cloudflareSecretEncrypted": true,
+    "secretVersion": "13eea1ec",
+    "secretNeverRecorded": true
+  },
+  "worker": {
+    "name": "lcm-eceme-dev",
+    "previous": "8f08b9c2",
+    "newVersion": "6ae7e594-afa5-48d1-810e-1d6bc71e25bc",
+    "buildId": "972343ab-51e7-4073-a659-83f8d87a2a95",
+    "versionUploadResult": "NO_PROMOTION",
+    "uploadVerifiedBeforePromotion": true,
+    "trafficPercent": 100
+  },
+  "liveReview": {
+    "proposal": "64d3367913efa136c6ecef9ce929508418426eb3f23831dc5814b19adbf60a02",
+    "draft": "cb39f45e-e89e-4bcf-ad48-0ef6574a5a8e",
+    "version": 1,
+    "plan": "90c43663ca8087700d85ccdff295756d37cb70d6871aad26186e43d0375de44a",
+    "response": "Comparação verificada.",
+    "authorSelfDecision": "O autor não pode decidir sobre a própria proposta.",
+    "dbState": "submitted",
+    "reviewerAbsent": true,
+    "publicationPerformed": false,
+    "comparisonType": "existing synthetic DEV news proposal, read-only"
+  },
+  "devDatabaseAfter": {
+    "authUsers": 4,
+    "activeAdmins": 1,
+    "reviewerProfiles": 0,
+    "reviewerMfaFactors": 0,
+    "singleAdministratorIndex": 1,
+    "drafts": 16,
+    "activeDrafts": 0,
+    "versions": 17,
+    "proposals": 3,
+    "auditRows": 3,
+    "inviteAttempts": 2
+  },
+  "prodModified": false,
+  "devDatabaseModified": false,
+  "status": "LIVE_CANONICAL_READ_AND_SELF_REVIEW_DENIAL_VERIFIED",
+  "next": "Authenticate and enroll independent reviewer; individualized DEV-only privileges for approved UUID only after tester credentials and MFA path are confirmed; then run and document independent review and restore original restriction."
+}
