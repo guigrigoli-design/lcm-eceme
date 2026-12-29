@@ -1,0 +1,81 @@
+{
+  "package": "03G.17U.1",
+  "date": "2026-12-29",
+  "scope": "DEV ONLY",
+  "status": "LIVE_INDEPENDENT_APPROVAL_AND_REJECTION_VERIFIED_TEMPORARY_ACCESS_REVOKED",
+  "reviewer": "37b6b743-b91e-48db-91e5-3735108a5d7f",
+  "authentication": {
+    "passwordRecoveryCompleted": true,
+    "totpVerified": true,
+    "aal2ReauthenticatedAfterRoleCutoff": true,
+    "roleChangeSessionInvalidationObserved": true,
+    "temporaryLeaseEndedBeforeExpiry": true,
+    "reviewerSessionClosed": true
+  },
+  "tests": [
+    {
+      "decision": "rejected",
+      "proposal": "64d3367913efa136c6ecef9ce929508418426eb3f23831dc5814b19adbf60a02",
+      "draft": "cb39f45e-e89e-4bcf-ad48-0ef6574a5a8e",
+      "plan": "90c43663ca8087700d85ccdff295756d37cb70d6871aad26186e43d0375de44a",
+      "version": 1,
+      "canonicalComparisonVerified": true,
+      "reviewerDistinctFromAuthor": true,
+      "uiMessage": "Proposta rejeitada. Nenhum conteúdo foi publicado. Consulte novamente para ver o histórico.",
+      "auditAtUtc": "2026-12-29T23:39:08.309987Z",
+      "draftArchived": true
+    },
+    {
+      "decision": "approved",
+      "proposal": "c438eff75140d5639dcebc44ffa9367eea4268dc6cedeacfc77bb083b7b9ce6d",
+      "draft": "acd70147-f463-4912-97c4-1d93ca78febb",
+      "plan": "a4abca10bb3246b6f99b2d8793b8ad6e613471c673f056cd0b07e55b39aa250d",
+      "version": 1,
+      "canonicalComparisonVerified": true,
+      "reviewerDistinctFromAuthor": true,
+      "uiMessage": "Proposta aprovada. Nenhum conteúdo foi publicado. Consulte novamente para ver o histórico.",
+      "auditAtUtc": "2026-12-29T23:39:43.113012Z",
+      "draftArchived": true
+    }
+  ],
+  "previousSelfReviewDenialVerifiedBy": "03g17/dev-canonical-auth-live-receipt.json",
+  "restoration": {
+    "verifiedAtUtc": "2026-12-29T23:43:06.263758Z",
+    "authUsers": 4,
+    "activeAdministrators": 1,
+    "reviewerAuthUserPreserved": true,
+    "reviewerProfiles": 0,
+    "reviewerSessions": 0,
+    "reviewerVerifiedMfaFactors": 1,
+    "singleAdministratorIndex": "CREATE UNIQUE INDEX lcm_single_administrator ON public.lcm_profiles USING btree ((1)) WHERE (role = 'administrator'::text)",
+    "exceptionIndexes": 0,
+    "originalProfileSessionFunctionMd5": "67d6d9be52758289d9fac3982f8549b3",
+    "functionAcl": "{postgres=X/postgres,authenticated=X/postgres}",
+    "temporaryRecoveryHelperRemoved": true,
+    "existingInviteFunction": {
+      "name": "lcm-invite",
+      "version": 6,
+      "verifyJwt": true
+    },
+    "inviteAttempts": 2,
+    "drafts": 16,
+    "activeDrafts": 0,
+    "versions": 17,
+    "proposals": 3,
+    "publicationAuditRows": 5,
+    "untestedExistingProposalPreserved": true
+  },
+  "canonicalMain": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+  "prodModified": false,
+  "publicationPerformed": false,
+  "notes": [
+    "Only synthetic proposals were decided; the approval is a test state, not an authorization to publish.",
+    "Reviewer credential and verified MFA are retained with no active profile or session; the existing Auth user was not deleted.",
+    "The initial promotion correctly invalidated the pre-existing session. A scoped server-side time limit was used for the new login and completely removed once both decisions were verified."
+  ],
+  "relatedEvidence": [
+    "03g17/dev-reviewer-recovery-live-receipt.json",
+    "03g17/dev-reviewer-timed-lease-checkpoint.json",
+    "03g17/dev-canonical-auth-live-receipt.json"
+  ]
+}
