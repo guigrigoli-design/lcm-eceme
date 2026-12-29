@@ -1,0 +1,10 @@
+{
+  "package": "03G.17U.2",
+  "date": "2026-12-29",
+  "candidate": "9ad74be9eaa70ece32883cc038affedbdaffcebf",
+  "target": "lcm-eceme-dev",
+  "operation": "versions upload only; preserve seven existing secrets",
+  "promotion": false,
+  "productionModified": false,
+  "status": "TRIGGER_PREPARED_PENDING_CI"
+}
