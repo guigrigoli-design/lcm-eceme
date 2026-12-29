@@ -1,0 +1,32 @@
+{
+  "package": "03G.17U.4",
+  "date": "2026-12-29",
+  "candidate": "6ff491d545b7a941bcf44507beb579ed84c657fc",
+  "target": "lcm-eceme-dev",
+  "operation": "versions upload only; preserve eight runtime secrets",
+  "promotion": false,
+  "productionModified": false,
+  "localTests": {
+    "passed": 79,
+    "failed": 0
+  },
+  "githubActions": {
+    "successful": 6
+  },
+  "credential": {
+    "name": "LCM DEV canonical read 03G.17U.4",
+    "id": 25792052,
+    "expires": "2027-01-28",
+    "repository": "guigrigoli-design/lcm-eceme",
+    "permissions": [
+      "Contents: read-only",
+      "Metadata: read-only"
+    ],
+    "accountPermissions": 0,
+    "binding": "LCM_DEV_CANONICAL_GITHUB_READ_TOKEN",
+    "storage": "Cloudflare encrypted runtime secret, DEV only",
+    "secretVersion": "13eea1ec",
+    "trafficVersionAtSave": "8f08b9c2"
+  },
+  "status": "CANDIDATE_TESTED_AND_SECRET_SAVED_PENDING_VERSION_UPLOAD"
+}

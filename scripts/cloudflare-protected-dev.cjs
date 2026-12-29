@@ -1,7 +1,7 @@
 "use strict";
-// 03G.17U.2 one-purpose launcher for the existing protected DEV build; no PROD, no deploy.
+// 03G.17U.4 one-purpose launcher for the existing protected DEV build; no PROD, no deploy.
 const assert=require("node:assert/strict"),fs=require("node:fs"),os=require("node:os"),path=require("node:path"),{execFileSync}=require("node:child_process");
-const PIN="9ad74be9eaa70ece32883cc038affedbdaffcebf",BRANCH="integration/03g9a-dev-functional";
+const PIN="6ff491d545b7a941bcf44507beb579ed84c657fc",BRANCH="integration/03g9a-dev-functional";
 function main(env){
  assert(process.argv.length===3&&process.argv[2]==="--upload","UPLOAD_COMMAND_REQUIRED");
  assert.equal(env.WORKERS_CI,"1","PRIVATE_CLOUDFLARE_BUILD_REQUIRED");assert.equal(env.WORKERS_CI_BRANCH,BRANCH,"DEV_BRANCH_REQUIRED");
