@@ -1,0 +1,93 @@
+{
+  "package": "03G.18B.5",
+  "local_date": "2026-12-29",
+  "timezone": "America/New_York",
+  "status": "OFFLINE_CI_PASSED_LIVE_CREDENTIAL_GATE_BLOCKED_NO_KEY_CREATED",
+  "prior_receipt_commit": "7b4b932573fdb4d72535322e42a10c4bef876bb7",
+  "source": {
+    "sandbox_repository": "guigrigoli-design/lcm-content-sandbox",
+    "repository_id": 1489289295,
+    "sandbox_main_before": "fe1188dea41866db08af7be0b0d0e63a57c7a0de",
+    "sandbox_main_after": "fe1188dea41866db08af7be0b0d0e63a57c7a0de",
+    "institutional_main_after": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+    "branch": "dev/03g18b5-app-probe",
+    "script_commit": "32201545ae1125e0d5a4b6fda2d42661e7a506d9",
+    "candidate_commit": "557b7bc1fa888e95f62a1a9b905ae8cf74f2ec74",
+    "script_blob": "2eee73a6072db08a32c7584ba5f15bc5cafaf0f1",
+    "workflow_blob": "e24724ed147ee5ddefd60a495948254ea9bdff68",
+    "trigger_commit": "96d899cf6d87294f9f42ab57ce261b4a45172e96",
+    "source_verified": true
+  },
+  "environment": {
+    "name": "lcm-app-probe-03g18b5",
+    "id": 32615033568,
+    "settings": "https://github.com/guigrigoli-design/lcm-content-sandbox/settings/environments/32615033568/edit",
+    "only_selected_branch": "dev/03g18b5-app-probe",
+    "matched_branches": 1,
+    "allowed_tags": 0,
+    "required_reviewer": "guigrigoli-design",
+    "prevent_self_review": true,
+    "administrative_bypass": false,
+    "secrets": 0,
+    "configuration_read_back_verified": true
+  },
+  "tests": {
+    "local_fixture": "PASS: credential-free, local unregistered RSA fixture; YAML parse and Python compile",
+    "remote_fixture_run": {
+      "id": 52682978549,
+      "conclusion": "success",
+      "offline_job": 163041303499,
+      "live_job": "skipped",
+      "verified_log_marker": "offline_fixtures_passed; mode offline_fixture; network false; credentials false; rsa_fixture_sign_verified true"
+    },
+    "existing_ci": {
+      "id": 52682978671,
+      "conclusion": "success",
+      "sandbox_core": "success",
+      "sandbox_journal": "success"
+    },
+    "live_run": {
+      "id": 52683115630,
+      "head": "96d899cf6d87294f9f42ab57ce261b4a45172e96",
+      "actor": "guigrigoli-design",
+      "offline_job": {
+        "id": 163041764729,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      "credential_job": {
+        "id": 163041821874,
+        "status": "waiting",
+        "conclusion": null
+      },
+      "url": "https://github.com/guigrigoli-design/lcm-content-sandbox/actions/runs/52683115630",
+      "ui": "View pending deployments; Review needed, no self-approval control available to same actor",
+      "second_collaborators": 0,
+      "collaborator_invites": 0
+    }
+  },
+  "scope": {
+    "private_app_still_installed_sandbox_only": true,
+    "real_key_created": false,
+    "real_secret_created": false,
+    "real_installation_token_created": false,
+    "live_API_calls_with_app": false,
+    "institutional_write_attempt": false,
+    "app_pr_created_live": false,
+    "main_merges": 0,
+    "existing_branch_rules_changed": false,
+    "cloudflare_changes": 0,
+    "supabase_writes": 0,
+    "site_invite_changes": 0,
+    "github_collaborator_invites": 0,
+    "production_publication": false
+  },
+  "decision": "Do not create a credential while no independent reviewer can approve the gated job. Need user designation and explicit authorization for a trusted GitHub collaborator limited to sandbox, or separately approved alternative isolated execution route, never treat owner self-approval as independent review.",
+  "limitations": [
+    "All authorization and negative cases in preflight are simulated and explicitly marked offline_fixture. No real token was issued, no live App write or denial observed.",
+    "No direct write attempt to institutional repository is planned; test asks GitHub to deny out-of-scope token issuance without institutional transport.",
+    "The protected-main negative probe uses an empty commit with identical tree; if unexpectedly accepted, stop and report rather than force-restore the branch.",
+    "Environment reviewers are run-approval controls, not independent substantive PR review. Existing approvals=0 in main protection remains unchanged.",
+    "Cloudflare independent candidate preview remains pending."
+  ]
+}
