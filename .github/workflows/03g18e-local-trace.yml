@@ -1,0 +1,20 @@
+name: LCM 03G.18E local byte trace
+on:
+  push:
+    branches: ['dev/03g18e-local-trace']
+    paths: ['03g18e/**', '.github/workflows/03g18e-local-trace.yml']
+permissions:
+  contents: read
+jobs:
+  local-trace-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test 03g18e/trace-rehearsal.test.cjs 03g18c/release-readiness.test.cjs 03g18/release-preflight.test.cjs 03g18b/worker-fixture.test.mjs
+      - run: node 03g18e/trace-rehearsal.cjs --verify 03g18e/local-trace-receipt.json
