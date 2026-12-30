@@ -1,0 +1,111 @@
+{
+  "package": "03G.18D",
+  "date": "2026-12-30",
+  "record_type": "BROWSER_OBSERVED_SYNTHETIC_PRIVATE_PREVIEW",
+  "status": "PRIVATE_PREVIEW_VERIFIED_SYNTHETIC_ONLY",
+  "previous_readiness_receipt": {
+    "commit": "fb4b5675fddfaff99bae8cf03a578bb2d77476d3",
+    "path": "03g18c/readiness-receipt.json",
+    "blob": "6372f1fecf85b6b2ee08c6292ce2d8d703885990"
+  },
+  "scope": {
+    "worker": "lcm-release-sandbox",
+    "data": "FICTITIOUS_ONLY",
+    "actual_lcm_dev_modified": false,
+    "actual_lcm_prod_modified": false,
+    "supabase_writes": 0,
+    "invites_modified": false,
+    "users_modified": false,
+    "main_merge": false,
+    "traffic_promotion": false,
+    "authorization_issued": false,
+    "publication_enabled": false
+  },
+  "configuration_observed": {
+    "access_policy": {
+      "id": "667f5aa2-30e5-4bcc-8acc-f0d04ce79dee",
+      "name": "Cloudflare Workers Preview URLs",
+      "type": "Worker",
+      "traffic": "Previews only",
+      "action": "Allow",
+      "rule": "Cloudflare account members",
+      "session_duration": "1 hour"
+    },
+    "preview_urls_enabled": true,
+    "normal_worker_url_enabled": true,
+    "custom_domains_or_routes_observed": false
+  },
+  "tests": [
+    {
+      "id": "negative_unauthenticated_preview",
+      "status": "PASS_LOGIN_REQUIRED",
+      "requested_url": "https://41158c47-lcm-release-sandbox.guigrigoli.workers.dev/health",
+      "observed": "Redirected to Cloudflare Access login with heading Log in to lcm-release-sandbox - Cloudflare Workers; no candidate payload shown before sign-in.",
+      "limitation": "Not a separate unauthorized-account test."
+    },
+    {
+      "id": "authenticated_candidate",
+      "status": "PASS",
+      "url": "https://41158c47-lcm-release-sandbox.guigrigoli.workers.dev/health",
+      "method": "Cloudflare identity provider via existing authenticated account session",
+      "observed_body": {
+        "environment": "synthetic-release-sandbox",
+        "version": "candidate-v2",
+        "content": "FICTITIOUS_ONLY",
+        "production": false
+      },
+      "source": {
+        "path": "03g18b/worker-v2.mjs",
+        "blob": "780e69f07052b056842a6d8ac8107f68f263b2c0"
+      },
+      "matches_expected_fixture_body": true
+    },
+    {
+      "id": "normal_baseline_after_preview",
+      "status": "PASS",
+      "url": "https://lcm-release-sandbox.guigrigoli.workers.dev/health",
+      "method": "Reload existing normal endpoint in browser",
+      "observed_body": {
+        "environment": "synthetic-release-sandbox",
+        "version": "baseline-v1",
+        "content": "FICTITIOUS_ONLY",
+        "production": false
+      },
+      "source": {
+        "path": "03g18b/worker-v1.mjs",
+        "blob": "529665177e9d4d3b3ac20b1a2cd9b17041f6b2dd"
+      },
+      "matches_expected_fixture_body": true
+    },
+    {
+      "id": "deployments_readback",
+      "status": "PASS",
+      "active_version_id_prefix": "ab49ab34",
+      "traffic_percent": 100,
+      "candidate_version_id_prefix": "41158c47",
+      "candidate_status": "Ready",
+      "candidate_message": "03G.18B candidate-v2, no promotion",
+      "candidate_has_no_observed_traffic_allocation": true
+    },
+    {
+      "id": "canonical_main_refs",
+      "status": "PASS",
+      "institutional_main": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+      "content_sandbox_main": "fe1188dea41866db08af7be0b0d0e63a57c7a0de",
+      "compare_to_expected": "identical for both refs"
+    }
+  ],
+  "readiness_effect": {
+    "private_candidate_preview": "VERIFIED_SYNTHETIC_ONLY",
+    "private_preview_for_real_release": "REQUIRES_CANDIDATE_SPECIFIC_VALIDATION",
+    "remaining_blockers": "All other 03G.18C blockers remain; independent review, active approved proposal, operational app, actual merge denial, effective protections, artifact attestation, integrated reconciliation, and specific production authorization are not waived.",
+    "publication_status": "PUBLICATION_BLOCKED"
+  },
+  "limitations": [
+    "Only displayed endpoint bodies and deployment ID prefixes were observed; no full deployment UUID, response-header capture, independent remote code SHA-256, or byte-level signed provenance.",
+    "Cloudflare account-member policy was validated with a login wall and a successful authenticated session, not with a separately authenticated unauthorized identity.",
+    "Normal URL returned baseline content after preview sign-in; a separate clean-session test of unauthenticated normal URL was not performed.",
+    "No independent reviewer participated; synthetic technical verification is not an editorial approval.",
+    "Only sandbox preview settings changed; this receipt is not a release grant."
+  ]
+}
