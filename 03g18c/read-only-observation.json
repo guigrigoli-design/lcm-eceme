@@ -1,0 +1,240 @@
+{
+  "schema": "lcm-03g18c-read-only-observation-v1",
+  "source": "github-connector-and-supabase-dev-read-only",
+  "observed_at_utc": "2026-12-30T14:35:17.311Z",
+  "github": {
+    "institutional_main": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+    "sandbox_main": "fe1188dea41866db08af7be0b0d0e63a57c7a0de",
+    "candidate_head": "95b5961f2c522d5f007f72545c7245a42ce136b4",
+    "pr": {
+      "number": 148,
+      "head": "dev/03g18b5-app-proposal-52683115630-1",
+      "base": "main",
+      "head_sha": "64de761ebc621b44fd45154126d444b4c60d864a",
+      "draft": true,
+      "merged": false,
+      "state": "open",
+      "author": "ghost"
+    },
+    "jobs": [
+      {
+        "name": "offline-fixtures",
+        "id": 163041764729,
+        "conclusion": "success",
+        "status": "completed"
+      },
+      {
+        "name": "live-app-probe",
+        "id": 163041821874,
+        "conclusion": "success",
+        "status": "completed"
+      }
+    ],
+    "rulesets": [
+      {
+        "id": 29071390,
+        "name": "LCM - Main Protection",
+        "target": "branch",
+        "source_type": "Repository",
+        "source": "guigrigoli-design/lcm-eceme",
+        "enforcement": "active",
+        "conditions": {
+          "ref_name": {
+            "exclude": [],
+            "include": [
+              "~DEFAULT_BRANCH"
+            ]
+          }
+        },
+        "rules": [
+          {
+            "type": "deletion"
+          },
+          {
+            "type": "non_fast_forward"
+          },
+          {
+            "type": "pull_request",
+            "parameters": {
+              "required_approving_review_count": 0,
+              "dismiss_stale_reviews_on_push": true,
+              "required_reviewers": [],
+              "require_code_owner_review": false,
+              "require_last_push_approval": false,
+              "required_review_thread_resolution": true,
+              "require_extra_approval_for_unattributed_changes": true,
+              "allowed_merge_methods": [
+                "merge",
+                "squash",
+                "rebase"
+              ]
+            }
+          },
+          {
+            "type": "required_status_checks",
+            "parameters": {
+              "strict_required_status_checks_policy": false,
+              "do_not_enforce_on_create": false,
+              "required_status_checks": [
+                {
+                  "context": "core",
+                  "integration_id": 15368
+                },
+                {
+                  "context": "browser",
+                  "integration_id": 15368
+                }
+              ]
+            }
+          }
+        ],
+        "node_id": "RRS_lACqUmVwb3NpdG9yec5Dx40yzgG7mB4",
+        "created_at": "2026-12-08T21:31:52.113-05:00",
+        "updated_at": "2026-12-08T21:31:52.201-05:00",
+        "bypass_actors": [],
+        "current_user_can_bypass": "never",
+        "_links": {
+          "self": {
+            "href": "https://api.github.com/repos/guigrigoli-design/lcm-eceme/rulesets/29071390"
+          },
+          "html": {
+            "href": "https://github.com/guigrigoli-design/lcm-eceme/rules/29071390"
+          }
+        }
+      },
+      {
+        "id": 29073036,
+        "name": "LCM Sandbox - Main Protection",
+        "target": "branch",
+        "source_type": "Repository",
+        "source": "guigrigoli-design/lcm-content-sandbox",
+        "enforcement": "active",
+        "conditions": {
+          "ref_name": {
+            "exclude": [],
+            "include": [
+              "~DEFAULT_BRANCH"
+            ]
+          }
+        },
+        "rules": [
+          {
+            "type": "deletion"
+          },
+          {
+            "type": "non_fast_forward"
+          },
+          {
+            "type": "pull_request",
+            "parameters": {
+              "required_approving_review_count": 0,
+              "dismiss_stale_reviews_on_push": true,
+              "required_reviewers": [],
+              "require_code_owner_review": false,
+              "require_last_push_approval": false,
+              "required_review_thread_resolution": true,
+              "require_extra_approval_for_unattributed_changes": true,
+              "allowed_merge_methods": [
+                "merge",
+                "squash",
+                "rebase"
+              ]
+            }
+          },
+          {
+            "type": "required_status_checks",
+            "parameters": {
+              "strict_required_status_checks_policy": true,
+              "do_not_enforce_on_create": false,
+              "required_status_checks": [
+                {
+                  "context": "sandbox-core",
+                  "integration_id": 15368
+                },
+                {
+                  "context": "sandbox-journal",
+                  "integration_id": 15368
+                }
+              ]
+            }
+          }
+        ],
+        "node_id": "RRS_lACqUmVwb3NpdG9yec5YxMBPzgG7now",
+        "created_at": "2026-12-08T21:46:55.914-05:00",
+        "updated_at": "2026-12-08T22:00:21.414-05:00",
+        "bypass_actors": [],
+        "current_user_can_bypass": "never",
+        "_links": {
+          "self": {
+            "href": "https://api.github.com/repos/guigrigoli-design/lcm-content-sandbox/rulesets/29073036"
+          },
+          "html": {
+            "href": "https://github.com/guigrigoli-design/lcm-content-sandbox/rules/29073036"
+          }
+        }
+      },
+      {
+        "id": 29074589,
+        "name": "LCM Sandbox - Human Merge Only",
+        "target": "branch",
+        "source_type": "Repository",
+        "source": "guigrigoli-design/lcm-content-sandbox",
+        "enforcement": "active",
+        "conditions": {
+          "ref_name": {
+            "exclude": [],
+            "include": [
+              "~DEFAULT_BRANCH"
+            ]
+          }
+        },
+        "rules": [
+          {
+            "type": "update"
+          }
+        ],
+        "node_id": "RRS_lACqUmVwb3NpdG9yec5YxMBPzgG7pJ0",
+        "created_at": "2026-12-08T22:09:24.224-05:00",
+        "updated_at": "2026-12-08T22:10:44.492-05:00",
+        "bypass_actors": [
+          {
+            "actor_id": 247380401,
+            "actor_type": "User",
+            "bypass_mode": "pull_request"
+          }
+        ],
+        "current_user_can_bypass": "pull_requests_only",
+        "_links": {
+          "self": {
+            "href": "https://api.github.com/repos/guigrigoli-design/lcm-content-sandbox/rulesets/29074589"
+          },
+          "html": {
+            "href": "https://github.com/guigrigoli-design/lcm-content-sandbox/rules/29074589"
+          }
+        }
+      }
+    ]
+  },
+  "dev": {
+    "observed_at_utc": "2026-12-30 14:34:56.187957+00",
+    "auth_users": 4,
+    "active_administrators": 1,
+    "administrator_profiles": 1,
+    "drafts": 16,
+    "active_drafts": 0,
+    "approved_proposals": 1,
+    "rejected_proposals": 1,
+    "active_approved_proposals": 0,
+    "invite_attempt_records": 2,
+    "single_administrator_index": "CREATE UNIQUE INDEX lcm_single_administrator ON public.lcm_profiles USING btree ((1)) WHERE (role = 'administrator'::text)",
+    "project": "LCM-ECEME-DEV",
+    "access": "read_only"
+  },
+  "provenance": {
+    "institutional_main": "GitHub commit read",
+    "sandbox_main": "GitHub commit read",
+    "rulesets": "observed individual rulesets (not exhaustive)",
+    "dev": "aggregate SELECT only; no row content or user identifiers",
+    "cloudflare": "historical pinned receipt, no new Cloudflare observation"
+  }
+}

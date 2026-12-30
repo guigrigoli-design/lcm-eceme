@@ -1,0 +1,176 @@
+{
+  "package": "03G.18C",
+  "date": "2026-12-30",
+  "generated_at_utc": "2026-12-30T14:38:39.045Z",
+  "source_observed_at_utc": "2026-12-30T14:35:17.311Z",
+  "local_tests": {
+    "command": "node --test 03g18c/release-readiness.test.cjs 03g18/release-preflight.test.cjs 03g18b/worker-fixture.test.mjs",
+    "total": 95,
+    "passed": 95,
+    "failed": 0,
+    "new_tests": 27
+  },
+  "report": {
+    "schema": "lcm-03g18c-readiness-report-v1",
+    "base": "95b5961f2c522d5f007f72545c7245a42ce136b4",
+    "status": "PUBLICATION_BLOCKED",
+    "readOnly": true,
+    "historicalEvidenceIsNotAuthorization": true,
+    "authorizationIssued": false,
+    "publicationEnabled": false,
+    "githubWriteEnabled": false,
+    "mergeEnabled": false,
+    "deploymentEnabled": false,
+    "productionPromotionEnabled": false,
+    "checks": [
+      {
+        "id": "immutable_receipts",
+        "status": "VERIFIED",
+        "evidence": "5 pinned Git blobs"
+      },
+      {
+        "id": "read_only_observation",
+        "status": "VERIFIED",
+        "evidence": "DEV aggregate SELECT and GitHub reads; not an authenticated release grant"
+      },
+      {
+        "id": "observation_freshness",
+        "status": "VERIFIED",
+        "evidence": "15-minute maximum age; no future timestamp beyond 60 seconds"
+      },
+      {
+        "id": "dev_editorial_review_technical",
+        "status": "HISTORICAL_PASS",
+        "evidence": "03G.17U.1 distinct actor, MFA, approve/reject; synthetic drafts archived"
+      },
+      {
+        "id": "dev_single_admin_restored",
+        "status": "VERIFIED",
+        "evidence": "single active administrator and original unique index"
+      },
+      {
+        "id": "dev_preservation_counts",
+        "status": "VERIFIED",
+        "evidence": "auth users, drafts, invite-attempt counts compared to 03G.17U.1; not user-by-user attestation"
+      },
+      {
+        "id": "no_active_approved_proposal",
+        "status": "VERIFIED",
+        "evidence": "historical approved test is not eligible; positive counts would still need proposal-specific evidence"
+      },
+      {
+        "id": "real_active_editorial_approval",
+        "status": "PENDING",
+        "evidence": "requires exact active draft/version, canonical base, plan digest, author and independent reviewer"
+      },
+      {
+        "id": "signed_synthetic_sequence",
+        "status": "HISTORICAL_PASS",
+        "evidence": "03G.18A six-stage simulation only"
+      },
+      {
+        "id": "canonical_heads",
+        "status": "VERIFIED",
+        "evidence": "both main branches and candidate base match pinned SHAs"
+      },
+      {
+        "id": "sandbox_app_authenticated_historical",
+        "status": "HISTORICAL_PASS",
+        "evidence": "scoped App, outside token denied, direct main update denied, draft PR created"
+      },
+      {
+        "id": "sandbox_pr_and_checks_preserved",
+        "status": "VERIFIED",
+        "evidence": "PR #148 remains draft/unmerged, probe CI success; ghost after App deletion is not fresh identity proof"
+      },
+      {
+        "id": "temporary_app_credential_closed",
+        "status": "HISTORICAL_PASS",
+        "evidence": "03G.18B.5 closure: App and installation absent, token revoked, secret removed; JWT replay and physical file erasure not verified"
+      },
+      {
+        "id": "operational_app",
+        "status": "PENDING",
+        "evidence": "experimental App deleted by authorization; future dedicated identity/authentication separately authorized"
+      },
+      {
+        "id": "app_merge_denial",
+        "status": "PENDING",
+        "evidence": "direct main update denial is not an actual negative test of the pull-request merge endpoint"
+      },
+      {
+        "id": "institutional_ruleset_read",
+        "status": "VERIFIED",
+        "evidence": "observed ruleset 29071390 (not full effective-protection inventory)"
+      },
+      {
+        "id": "institutional_candidate_policy",
+        "status": "BLOCKED",
+        "evidence": "existing 03G.18A assessor; at least one approval, last-push approval and strict checks"
+      },
+      {
+        "id": "sandbox_rulesets_observed",
+        "status": "VERIFIED",
+        "evidence": "strict sandbox checks and human-only PR update bypass; not real merge denial"
+      },
+      {
+        "id": "independent_github_review",
+        "status": "PENDING",
+        "evidence": "no substantive independent GitHub review on current release; owner technical approval is not equivalent"
+      },
+      {
+        "id": "effective_protection",
+        "status": "PENDING",
+        "evidence": "individual rulesets observed; complete effective enforcement has not been established"
+      },
+      {
+        "id": "isolated_worker_rollback_historical",
+        "status": "HISTORICAL_PASS",
+        "evidence": "manual isolated synthetic upload, promotion and rollback observed; no current Worker read"
+      },
+      {
+        "id": "private_candidate_preview",
+        "status": "PENDING",
+        "evidence": "prior dashboard preview displayed initial content, not candidate; private preview not verified"
+      },
+      {
+        "id": "artifact_attestation",
+        "status": "PENDING",
+        "evidence": "full deployment UUIDs, signed metadata and independent remote artifact SHA-256 not verified"
+      },
+      {
+        "id": "cross_system_reconciliation",
+        "status": "PENDING",
+        "evidence": "individual tests did not bind one approved proposal to PR, merged commit, build, preview and Worker deployment"
+      },
+      {
+        "id": "specific_production_authorization",
+        "status": "PENDING",
+        "evidence": "separate authorization required for each merge, upload, promotion and rollback; no such authorization in these receipts"
+      }
+    ],
+    "blockers": [
+      "ACTIVE_EDITORIAL_APPROVAL_REQUIRED",
+      "OPERATIONAL_APP_NOT_PROVISIONED",
+      "APP_MERGE_DENIAL_NOT_TESTED",
+      "INSTITUTIONAL_APPROVAL_POLICY_BLOCKED",
+      "INDEPENDENT_GITHUB_APPROVAL_REQUIRED",
+      "LAST_PUSH_APPROVAL_REQUIRED",
+      "UP_TO_DATE_BRANCH_REQUIRED",
+      "INDEPENDENT_GITHUB_REVIEW_REQUIRED",
+      "EFFECTIVE_PROTECTION_UNCONFIRMED",
+      "PRIVATE_PREVIEW_REQUIRED",
+      "DEPLOYMENT_ATTESTATION_REQUIRED",
+      "INTEGRATED_RELEASE_REHEARSAL_REQUIRED",
+      "PRODUCTION_AUTHORIZATION_REQUIRED"
+    ],
+    "observationSha256": "c16605276b6db65b308314750a9c533c8fb5410e252e7b5b30901885b9266615"
+  },
+  "scope": {
+    "supabase_writes": 0,
+    "cloudflare_operations": 0,
+    "production_changes": false,
+    "main_merge": false,
+    "authorization_issued": false
+  }
+}
