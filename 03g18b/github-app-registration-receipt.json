@@ -1,0 +1,73 @@
+{
+  "package": "03G.18B.3",
+  "local_date": "2026-12-29",
+  "timezone": "America/New_York",
+  "status": "DEDICATED_PRIVATE_APP_REGISTERED_NO_INSTALLATION_NO_CREDENTIALS",
+  "prior_receipt": "03g18b/cloudflare-live-rollback-receipt.json",
+  "prior_receipt_commit": "db1a1ab2890138419006031172f5087a874d3301",
+  "app": {
+    "name": "LCM Content Sandbox",
+    "slug": "lcm-content-sandbox",
+    "app_id": 6460608,
+    "owner": "guigrigoli-design",
+    "settings_url": "https://github.com/settings/apps/lcm-content-sandbox",
+    "homepage": "https://github.com/guigrigoli-design/lcm-content-sandbox",
+    "registration_success_observed": true,
+    "visibility": "private",
+    "visibility_evidence": "Advanced settings offers Make public; registration form Only on this account selected.",
+    "permissions": {
+      "repository": {
+        "contents": "write",
+        "pull_requests": "write",
+        "metadata": "read"
+      },
+      "extra_repository": "none",
+      "organization": "none",
+      "account": "none",
+      "enterprise": "none"
+    },
+    "permissions_evidence": "Saved permissions page shows 2 selected and 1 mandatory; expanded checks confirm both read/write and metadata read-only.",
+    "webhook_active": false,
+    "webhook_url_configured": false,
+    "callback_configured": false,
+    "oauth_on_install": false,
+    "device_flow": false,
+    "setup_url_configured": false,
+    "subscription_events_selected": 0,
+    "installations": 0,
+    "installation_evidence": "Install App page offers Install LCM Content Sandbox on this account, not an existing installation.",
+    "client_secrets": 0,
+    "key_pairs": 0,
+    "credential_evidence": "Credentials page displays Client secrets 0 and Key pairs 0.",
+    "future_allowed_repository": "guigrigoli-design/lcm-content-sandbox",
+    "repository_scope_enforced_by_installation": false
+  },
+  "scope": {
+    "institutional_repo_installation": false,
+    "github_app_installation_performed": false,
+    "private_key_generated": false,
+    "client_secret_generated": false,
+    "token_generated": false,
+    "main_merge": false,
+    "branch_protection_changed": false,
+    "cloudflare_changed": false,
+    "supabase_writes": 0,
+    "invites_changed": false,
+    "production_publication": false
+  },
+  "next_gate": {
+    "status": "PENDING",
+    "requirements": [
+      "Inspect sandbox protection and selected-repository installation flow before enabling",
+      "Separate approval for installation restricted to lcm-content-sandbox only with no bypass",
+      "Separate approved secure credential storage plan and key lifecycle before generating key",
+      "Exercise synthetic allow/deny and negative access tests before any institutional integration",
+      "Resolve actual independent pre-promotion preview and control PR review; do not infer from prior live rollback test"
+    ]
+  },
+  "limitations": [
+    "Registration permissions do not grant repository access until installation; the future repository-only scope is a design constraint, not yet demonstrated with an installation token.",
+    "No key generation, App-driven workflow, independent review or production deployment was executed.",
+    "Evidence is from authenticated GitHub UI observations; no API token-based attestation. Prior Cloudflare editor preview remains unconfirmed."
+  ]
+}
