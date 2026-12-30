@@ -1,0 +1,99 @@
+{
+  "package": "03G.18B.4",
+  "local_date": "2026-12-29",
+  "timezone": "America/New_York",
+  "status": "PRIVATE_APP_INSTALLED_SELECTED_SANDBOX_ONLY_NO_CREDENTIALS",
+  "prior_receipt_commit": "76ab85b0fabaaf3ecdfe24bd974ea1d0af426bdb",
+  "installation": {
+    "app_id": 6460608,
+    "installation_id": 199276429,
+    "owner": "guigrigoli-design",
+    "selected_repository_count": 1,
+    "selected_repository": "guigrigoli-design/lcm-content-sandbox",
+    "selected_repository_id": "1489289295",
+    "repository_visibility": "public",
+    "repository_classification": "synthetic-only per repository README; no production deployment",
+    "selection_mode": "Only select repositories",
+    "all_repositories_selected": false,
+    "permissions": {
+      "contents": "write",
+      "pull_requests": "write",
+      "metadata": "read"
+    },
+    "install_success_notice": true,
+    "installed_local_ui": "2026-12-29 23:51 EST",
+    "settings_url": "https://github.com/settings/installations/199276429",
+    "public_repository_readonly_note": "GitHub UI states selected-repository mode also includes public repositories read-only. No institutional repository selected for installation; deny-write and private resource tests not yet executed."
+  },
+  "rulesets_observed_before_installation": {
+    "human_merge_only": {
+      "id": 29074589,
+      "name": "LCM Sandbox - Human Merge Only",
+      "active": true,
+      "target": "default/main",
+      "restrict_updates": true,
+      "bypass": [
+        {
+          "actor": "guigrigoli-design",
+          "type": "User",
+          "mode": "pull requests only"
+        }
+      ],
+      "app_bypass": false
+    },
+    "main_protection": {
+      "id": 29073036,
+      "name": "LCM Sandbox - Main Protection",
+      "active": true,
+      "target": "default/main",
+      "bypass": [],
+      "restrict_deletions": true,
+      "block_force_pushes": true,
+      "require_pull_request": true,
+      "required_approvals": 0,
+      "dismiss_stale_approvals": true,
+      "require_conversation_resolution": true,
+      "require_up_to_date": true,
+      "required_checks": [
+        {
+          "name": "sandbox-core",
+          "source": "GitHub Actions"
+        },
+        {
+          "name": "sandbox-journal",
+          "source": "GitHub Actions"
+        }
+      ],
+      "app_bypass": false
+    }
+  },
+  "scope": {
+    "ruleset_changes": 0,
+    "github_app_installation_performed": true,
+    "private_key_generated": false,
+    "client_secret_generated": false,
+    "token_generated": false,
+    "institutional_repo_selected": false,
+    "main_merge": false,
+    "cloudflare_changed": false,
+    "supabase_writes": 0,
+    "invites_changed": false,
+    "production_publication": false
+  },
+  "limitations": [
+    "Installation scope confirmed via authenticated GitHub UI after submission; no installation token has been generated or tested.",
+    "Public repositories can be read using public access as stated by GitHub; no claim of denying reads of public institutional resources.",
+    "Both active sandbox rulesets were observed before installation; no writes to protection rules occurred.",
+    "Required approvals is zero. Human merge and independent review are distinct; the latter must be verified before any production gate.",
+    "Previous Cloudflare pre-promotion preview remains unconfirmed."
+  ],
+  "next_gate": {
+    "status": "PENDING",
+    "tasks": [
+      "Evaluate existing sandbox workflow and credential lifecycle; ensure no key in git, logs or public artifacts.",
+      "Obtain separate permission prior to generating/storing one ephemeral sandbox App key; no institution/production access and no bypass.",
+      "Run authenticated allow/deny tests, including protected-main updates, direct merge, out-of-scope repository writes and non-secret synthetic PR flow; revoke temporary key after test.",
+      "Verify independent review and actual candidate preview before production release."
+    ]
+  }
+}
