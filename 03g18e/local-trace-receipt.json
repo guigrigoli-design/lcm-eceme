@@ -1,0 +1,314 @@
+{
+  "bundle": {
+    "scope": {
+      "mode": "LOCAL_SYNTHETIC_ONLY",
+      "repository": "lcm-fixture/isolated-release",
+      "worker": "lcm-fixture-release",
+      "content": "FICTITIOUS_ONLY"
+    },
+    "flags": {
+      "publicationEnabled": false,
+      "authorizationIssued": false,
+      "githubWriteEnabled": false,
+      "mergeEnabled": false,
+      "uploadEnabled": false,
+      "promotionEnabled": false,
+      "rollbackEnabled": false
+    },
+    "releaseId": "20887975-829f-4756-8627-644b00dc4994",
+    "proposal": {
+      "releaseId": "20887975-829f-4756-8627-644b00dc4994",
+      "draftId": "00000000-0000-4000-8000-000000000020",
+      "version": 1,
+      "archived": false,
+      "state": "approved",
+      "author": "00000000-0000-4000-8000-000000000011",
+      "reviewer": "00000000-0000-4000-8000-000000000012",
+      "baseSha": "cda50271cfc6546ae4a1e4f9d70ac055a49370b0",
+      "raw": "W3sidGl0bGUiOnsicHQiOiJOb3TDrWNpYSBmaWN0w61jaWEgcmV2aXNhZGEg4oCUIE7Dg08gUFVCTElDQVIiLCJlbiI6Ik5vdMOtY2lhIGZpY3TDrWNpYSByZXZpc2FkYSDigJQgTsODTyBQVUJMSUNBUiIsImVzIjoiTm90w61jaWEgZmljdMOtY2lhIHJldmlzYWRhIOKAlCBOw4NPIFBVQkxJQ0FSIn0sImRlc2MiOnsicHQiOiJEZXNjcmnDp8OjbyBmaWN0w61jaWEiLCJlbiI6IkRlc2NyacOnw6NvIGZpY3TDrWNpYSIsImVzIjoiRGVzY3Jpw6fDo28gZmljdMOtY2lhIn0sImltYWdlIjoiYnJhc2FvLWxjbS5wbmcifV0=",
+      "rawSha256": "dfbb8e31082a7e1c50155dbee1b355f0ab7a9bd55bab2dcae78ccff71922c0f0",
+      "planSha256": "aa02c3abd8d6641a13e47156545514a15dc2cb0016ae355b9401ee47b851556a",
+      "approvedBytesSha256": "b92e083530ab66789ed7e3e328f1723c1f6ce870bab78357e2f18c454a2b817d",
+      "signature": "gvPcVqhD+7Es7+ryeO5FhZaJKkbAMLRlEDnUUxiAJvEvEkAxj2oH6klkCqLs3usxglTf+UuJpN7tomqd7y/RCA=="
+    },
+    "git": {
+      "base": {
+        "sha": "cda50271cfc6546ae4a1e4f9d70ac055a49370b0",
+        "raw": "dHJlZSBmYmE5MGUyMDY4MWVlN2ZiZDc5MGU3MzM0ZmU4YjViYmY0MmU1ZjQwCmF1dGhvciBMQ00gTG9jYWwgRml4dHVyZSA8Zml4dHVyZUBleGFtcGxlLmludmFsaWQ+IDE3OTg2MzIwMDAgKzAwMDAKY29tbWl0dGVyIExDTSBMb2NhbCBGaXh0dXJlIDxmaXh0dXJlQGV4YW1wbGUuaW52YWxpZD4gMTc5ODYzMjAwMCArMDAwMAoKU3ludGhldGljIGJhc2VsaW5lCg==",
+        "tree": "MTAwNjQ0IGRhdGFfbmV3cy5qc29uAIXgCHK6Xe7FzjYEEEXe9yEP0YmR",
+        "bytes": "WwogIHsKICAgICJ0aXRsZSI6IHsKICAgICAgInB0IjogIk5vdMOtY2lhIGZpY3TDrWNpYSDigJQgTsODTyBQVUJMSUNBUiIsCiAgICAgICJlbiI6ICJOb3TDrWNpYSBmaWN0w61jaWEg4oCUIE7Dg08gUFVCTElDQVIiLAogICAgICAiZXMiOiAiTm90w61jaWEgZmljdMOtY2lhIOKAlCBOw4NPIFBVQkxJQ0FSIgogICAgfSwKICAgICJkZXNjIjogewogICAgICAicHQiOiAiRGVzY3Jpw6fDo28gZmljdMOtY2lhIiwKICAgICAgImVuIjogIkRlc2NyacOnw6NvIGZpY3TDrWNpYSIsCiAgICAgICJlcyI6ICJEZXNjcmnDp8OjbyBmaWN0w61jaWEiCiAgICB9LAogICAgImltYWdlIjogImJyYXNhby1sY20ucG5nIgogIH0KXQo="
+      },
+      "head": {
+        "sha": "04834a994bc8c3be6992005af4298afaeac2e99d",
+        "raw": "dHJlZSAwZmJiNDZjZDZhZWQyMmJlYWMwZTBkMDI3NjNhYTRlMTc1MDI0NzFkCnBhcmVudCBjZGE1MDI3MWNmYzY1NDZhZTRhMWU0ZjlkNzBhYzA1NWE0OTM3MGIwCmF1dGhvciBMQ00gTG9jYWwgRml4dHVyZSA8Zml4dHVyZUBleGFtcGxlLmludmFsaWQ+IDE3OTg2MzIwMDAgKzAwMDAKY29tbWl0dGVyIExDTSBMb2NhbCBGaXh0dXJlIDxmaXh0dXJlQGV4YW1wbGUuaW52YWxpZD4gMTc5ODYzMjAwMCArMDAwMAoKQXBwcm92ZWQgc3ludGhldGljIGJ5dGVzCg==",
+        "tree": "MTAwNjQ0IGRhdGFfbmV3cy5qc29uAGzca5E1SMQ0tPtGUiRhpjSC0c+v",
+        "bytes": "WwogIHsKICAgICJ0aXRsZSI6IHsKICAgICAgInB0IjogIk5vdMOtY2lhIGZpY3TDrWNpYSByZXZpc2FkYSDigJQgTsODTyBQVUJMSUNBUiIsCiAgICAgICJlbiI6ICJOb3TDrWNpYSBmaWN0w61jaWEgcmV2aXNhZGEg4oCUIE7Dg08gUFVCTElDQVIiLAogICAgICAiZXMiOiAiTm90w61jaWEgZmljdMOtY2lhIHJldmlzYWRhIOKAlCBOw4NPIFBVQkxJQ0FSIgogICAgfSwKICAgICJkZXNjIjogewogICAgICAicHQiOiAiRGVzY3Jpw6fDo28gZmljdMOtY2lhIiwKICAgICAgImVuIjogIkRlc2NyacOnw6NvIGZpY3TDrWNpYSIsCiAgICAgICJlcyI6ICJEZXNjcmnDp8OjbyBmaWN0w61jaWEiCiAgICB9LAogICAgImltYWdlIjogImJyYXNhby1sY20ucG5nIgogIH0KXQo="
+      },
+      "merge": {
+        "sha": "bd54fdc50c3dbcb1e02c56b8885af271503e6cc5",
+        "raw": "dHJlZSAwZmJiNDZjZDZhZWQyMmJlYWMwZTBkMDI3NjNhYTRlMTc1MDI0NzFkCnBhcmVudCBjZGE1MDI3MWNmYzY1NDZhZTRhMWU0ZjlkNzBhYzA1NWE0OTM3MGIwCnBhcmVudCAwNDgzNGE5OTRiYzhjM2JlNjk5MjAwNWFmNDI5OGFmYWVhYzJlOTlkCmF1dGhvciBMQ00gTG9jYWwgRml4dHVyZSA8Zml4dHVyZUBleGFtcGxlLmludmFsaWQ+IDE3OTg2MzIwMDAgKzAwMDAKY29tbWl0dGVyIExDTSBMb2NhbCBGaXh0dXJlIDxmaXh0dXJlQGV4YW1wbGUuaW52YWxpZD4gMTc5ODYzMjAwMCArMDAwMAoKTWVyZ2UgYnJhbmNoICdmaXh0dXJlLXByb3Bvc2FsJwo=",
+        "tree": "MTAwNjQ0IGRhdGFfbmV3cy5qc29uAGzca5E1SMQ0tPtGUiRhpjSC0c+v",
+        "bytes": "WwogIHsKICAgICJ0aXRsZSI6IHsKICAgICAgInB0IjogIk5vdMOtY2lhIGZpY3TDrWNpYSByZXZpc2FkYSDigJQgTsODTyBQVUJMSUNBUiIsCiAgICAgICJlbiI6ICJOb3TDrWNpYSBmaWN0w61jaWEgcmV2aXNhZGEg4oCUIE7Dg08gUFVCTElDQVIiLAogICAgICAiZXMiOiAiTm90w61jaWEgZmljdMOtY2lhIHJldmlzYWRhIOKAlCBOw4NPIFBVQkxJQ0FSIgogICAgfSwKICAgICJkZXNjIjogewogICAgICAicHQiOiAiRGVzY3Jpw6fDo28gZmljdMOtY2lhIiwKICAgICAgImVuIjogIkRlc2NyacOnw6NvIGZpY3TDrWNpYSIsCiAgICAgICJlcyI6ICJEZXNjcmnDp8OjbyBmaWN0w61jaWEiCiAgICB9LAogICAgImltYWdlIjogImJyYXNhby1sY20ucG5nIgogIH0KXQo="
+      }
+    },
+    "pr": {
+      "number": 1,
+      "baseSha": "cda50271cfc6546ae4a1e4f9d70ac055a49370b0",
+      "headSha": "04834a994bc8c3be6992005af4298afaeac2e99d",
+      "reviewer": "00000000-0000-4000-8000-000000000012",
+      "reviewHead": "04834a994bc8c3be6992005af4298afaeac2e99d",
+      "approvedBytesSha256": "b92e083530ab66789ed7e3e328f1723c1f6ce870bab78357e2f18c454a2b817d",
+      "mergeSha": "bd54fdc50c3dbcb1e02c56b8885af271503e6cc5",
+      "synthetic": true
+    },
+    "builds": {
+      "baseline": {
+        "commit": "cda50271cfc6546ae4a1e4f9d70ac055a49370b0",
+        "sha256": "8220147bc760b69b2985eed4a644b6e5f72918f27f594ca7ce6e6e32a9a10cc4",
+        "bytes": "Y29uc3QgZGF0YT0iW1xuICB7XG4gICAgXCJ0aXRsZVwiOiB7XG4gICAgICBcInB0XCI6IFwiTm90w61jaWEgZmljdMOtY2lhIOKAlCBOw4NPIFBVQkxJQ0FSXCIsXG4gICAgICBcImVuXCI6IFwiTm90w61jaWEgZmljdMOtY2lhIOKAlCBOw4NPIFBVQkxJQ0FSXCIsXG4gICAgICBcImVzXCI6IFwiTm90w61jaWEgZmljdMOtY2lhIOKAlCBOw4NPIFBVQkxJQ0FSXCJcbiAgICB9LFxuICAgIFwiZGVzY1wiOiB7XG4gICAgICBcInB0XCI6IFwiRGVzY3Jpw6fDo28gZmljdMOtY2lhXCIsXG4gICAgICBcImVuXCI6IFwiRGVzY3Jpw6fDo28gZmljdMOtY2lhXCIsXG4gICAgICBcImVzXCI6IFwiRGVzY3Jpw6fDo28gZmljdMOtY2lhXCJcbiAgICB9LFxuICAgIFwiaW1hZ2VcIjogXCJicmFzYW8tbGNtLnBuZ1wiXG4gIH1cbl1cbiI7CmNvbnN0IGhlYWx0aD17ImVudmlyb25tZW50IjoiTE9DQUxfU1lOVEhFVElDX09OTFkiLCJjb250ZW50IjoiRklDVElUSU9VU19PTkxZIiwidmVyc2lvbiI6ImJhc2VsaW5lLWxvY2FsIiwiY29tbWl0IjoiY2RhNTAyNzFjZmM2NTQ2YWU0YTFlNGY5ZDcwYWMwNTVhNDkzNzBiMCIsImRhdGFTaGEyNTYiOiJlNDQ4N2NlZmY4YjMwM2IyMjIyZTRkNjNjMzQ0NzAwMjFmZmI1OWQ1M2E0ODdhMmM1ZjYwYzRiOGQ5MWZmNjJmIiwicHJvZHVjdGlvbiI6ZmFsc2V9OwpleHBvcnQgZGVmYXVsdCB7YXN5bmMgZmV0Y2gocmVxKXtjb25zdCBwYXRoPW5ldyBVUkwocmVxLnVybCkucGF0aG5hbWU7IGlmKHJlcS5tZXRob2QhPT0iR0VUIilyZXR1cm4gbmV3IFJlc3BvbnNlKG51bGwse3N0YXR1czo0MDV9KTtpZihwYXRoPT09Ii9oZWFsdGgiKXJldHVybiBuZXcgUmVzcG9uc2UoSlNPTi5zdHJpbmdpZnkoaGVhbHRoKSx7aGVhZGVyczp7IkNvbnRlbnQtVHlwZSI6ImFwcGxpY2F0aW9uL2pzb24ifX0pO2lmKHBhdGg9PT0iL2RhdGFfbmV3cy5qc29uIilyZXR1cm4gbmV3IFJlc3BvbnNlKGRhdGEse2hlYWRlcnM6eyJDb250ZW50LVR5cGUiOiJhcHBsaWNhdGlvbi9qc29uIn19KTtyZXR1cm4gbmV3IFJlc3BvbnNlKG51bGwse3N0YXR1czo0MDR9KTt9fTsK"
+      },
+      "candidate": {
+        "commit": "bd54fdc50c3dbcb1e02c56b8885af271503e6cc5",
+        "sha256": "82028938582b0cea5d277819723e5682b2e2d835f5a0ce789a139989db396fc2",
+        "bytes": "Y29uc3QgZGF0YT0iW1xuICB7XG4gICAgXCJ0aXRsZVwiOiB7XG4gICAgICBcInB0XCI6IFwiTm90w61jaWEgZmljdMOtY2lhIHJldmlzYWRhIOKAlCBOw4NPIFBVQkxJQ0FSXCIsXG4gICAgICBcImVuXCI6IFwiTm90w61jaWEgZmljdMOtY2lhIHJldmlzYWRhIOKAlCBOw4NPIFBVQkxJQ0FSXCIsXG4gICAgICBcImVzXCI6IFwiTm90w61jaWEgZmljdMOtY2lhIHJldmlzYWRhIOKAlCBOw4NPIFBVQkxJQ0FSXCJcbiAgICB9LFxuICAgIFwiZGVzY1wiOiB7XG4gICAgICBcInB0XCI6IFwiRGVzY3Jpw6fDo28gZmljdMOtY2lhXCIsXG4gICAgICBcImVuXCI6IFwiRGVzY3Jpw6fDo28gZmljdMOtY2lhXCIsXG4gICAgICBcImVzXCI6IFwiRGVzY3Jpw6fDo28gZmljdMOtY2lhXCJcbiAgICB9LFxuICAgIFwiaW1hZ2VcIjogXCJicmFzYW8tbGNtLnBuZ1wiXG4gIH1cbl1cbiI7CmNvbnN0IGhlYWx0aD17ImVudmlyb25tZW50IjoiTE9DQUxfU1lOVEhFVElDX09OTFkiLCJjb250ZW50IjoiRklDVElUSU9VU19PTkxZIiwidmVyc2lvbiI6ImNhbmRpZGF0ZS1sb2NhbCIsImNvbW1pdCI6ImJkNTRmZGM1MGMzZGJjYjFlMDJjNTZiODg4NWFmMjcxNTAzZTZjYzUiLCJkYXRhU2hhMjU2IjoiYjkyZTA4MzUzMGFiNjY3ODllZDdlM2UzMjhmMTcyM2MxZjZjZTg3MGJhYjc4MzU3ZTJmMThjNDU0YTJiODE3ZCIsInByb2R1Y3Rpb24iOmZhbHNlfTsKZXhwb3J0IGRlZmF1bHQge2FzeW5jIGZldGNoKHJlcSl7Y29uc3QgcGF0aD1uZXcgVVJMKHJlcS51cmwpLnBhdGhuYW1lOyBpZihyZXEubWV0aG9kIT09IkdFVCIpcmV0dXJuIG5ldyBSZXNwb25zZShudWxsLHtzdGF0dXM6NDA1fSk7aWYocGF0aD09PSIvaGVhbHRoIilyZXR1cm4gbmV3IFJlc3BvbnNlKEpTT04uc3RyaW5naWZ5KGhlYWx0aCkse2hlYWRlcnM6eyJDb250ZW50LVR5cGUiOiJhcHBsaWNhdGlvbi9qc29uIn19KTtpZihwYXRoPT09Ii9kYXRhX25ld3MuanNvbiIpcmV0dXJuIG5ldyBSZXNwb25zZShkYXRhLHtoZWFkZXJzOnsiQ29udGVudC1UeXBlIjoiYXBwbGljYXRpb24vanNvbiJ9fSk7cmV0dXJuIG5ldyBSZXNwb25zZShudWxsLHtzdGF0dXM6NDA0fSk7fX07Cg=="
+      }
+    },
+    "versions": {
+      "baseline": {
+        "id": "00dffca0-213c-4eef-90d4-bcb598d3ef64",
+        "artifactSha256": "8220147bc760b69b2985eed4a644b6e5f72918f27f594ca7ce6e6e32a9a10cc4",
+        "downloadedBytes": "Y29uc3QgZGF0YT0iW1xuICB7XG4gICAgXCJ0aXRsZVwiOiB7XG4gICAgICBcInB0XCI6IFwiTm90w61jaWEgZmljdMOtY2lhIOKAlCBOw4NPIFBVQkxJQ0FSXCIsXG4gICAgICBcImVuXCI6IFwiTm90w61jaWEgZmljdMOtY2lhIOKAlCBOw4NPIFBVQkxJQ0FSXCIsXG4gICAgICBcImVzXCI6IFwiTm90w61jaWEgZmljdMOtY2lhIOKAlCBOw4NPIFBVQkxJQ0FSXCJcbiAgICB9LFxuICAgIFwiZGVzY1wiOiB7XG4gICAgICBcInB0XCI6IFwiRGVzY3Jpw6fDo28gZmljdMOtY2lhXCIsXG4gICAgICBcImVuXCI6IFwiRGVzY3Jpw6fDo28gZmljdMOtY2lhXCIsXG4gICAgICBcImVzXCI6IFwiRGVzY3Jpw6fDo28gZmljdMOtY2lhXCJcbiAgICB9LFxuICAgIFwiaW1hZ2VcIjogXCJicmFzYW8tbGNtLnBuZ1wiXG4gIH1cbl1cbiI7CmNvbnN0IGhlYWx0aD17ImVudmlyb25tZW50IjoiTE9DQUxfU1lOVEhFVElDX09OTFkiLCJjb250ZW50IjoiRklDVElUSU9VU19PTkxZIiwidmVyc2lvbiI6ImJhc2VsaW5lLWxvY2FsIiwiY29tbWl0IjoiY2RhNTAyNzFjZmM2NTQ2YWU0YTFlNGY5ZDcwYWMwNTVhNDkzNzBiMCIsImRhdGFTaGEyNTYiOiJlNDQ4N2NlZmY4YjMwM2IyMjIyZTRkNjNjMzQ0NzAwMjFmZmI1OWQ1M2E0ODdhMmM1ZjYwYzRiOGQ5MWZmNjJmIiwicHJvZHVjdGlvbiI6ZmFsc2V9OwpleHBvcnQgZGVmYXVsdCB7YXN5bmMgZmV0Y2gocmVxKXtjb25zdCBwYXRoPW5ldyBVUkwocmVxLnVybCkucGF0aG5hbWU7IGlmKHJlcS5tZXRob2QhPT0iR0VUIilyZXR1cm4gbmV3IFJlc3BvbnNlKG51bGwse3N0YXR1czo0MDV9KTtpZihwYXRoPT09Ii9oZWFsdGgiKXJldHVybiBuZXcgUmVzcG9uc2UoSlNPTi5zdHJpbmdpZnkoaGVhbHRoKSx7aGVhZGVyczp7IkNvbnRlbnQtVHlwZSI6ImFwcGxpY2F0aW9uL2pzb24ifX0pO2lmKHBhdGg9PT0iL2RhdGFfbmV3cy5qc29uIilyZXR1cm4gbmV3IFJlc3BvbnNlKGRhdGEse2hlYWRlcnM6eyJDb250ZW50LVR5cGUiOiJhcHBsaWNhdGlvbi9qc29uIn19KTtyZXR1cm4gbmV3IFJlc3BvbnNlKG51bGwse3N0YXR1czo0MDR9KTt9fTsK"
+      },
+      "candidate": {
+        "id": "26b453da-dbc4-4de2-820e-2b47eac87fba",
+        "artifactSha256": "82028938582b0cea5d277819723e5682b2e2d835f5a0ce789a139989db396fc2",
+        "downloadedBytes": "Y29uc3QgZGF0YT0iW1xuICB7XG4gICAgXCJ0aXRsZVwiOiB7XG4gICAgICBcInB0XCI6IFwiTm90w61jaWEgZmljdMOtY2lhIHJldmlzYWRhIOKAlCBOw4NPIFBVQkxJQ0FSXCIsXG4gICAgICBcImVuXCI6IFwiTm90w61jaWEgZmljdMOtY2lhIHJldmlzYWRhIOKAlCBOw4NPIFBVQkxJQ0FSXCIsXG4gICAgICBcImVzXCI6IFwiTm90w61jaWEgZmljdMOtY2lhIHJldmlzYWRhIOKAlCBOw4NPIFBVQkxJQ0FSXCJcbiAgICB9LFxuICAgIFwiZGVzY1wiOiB7XG4gICAgICBcInB0XCI6IFwiRGVzY3Jpw6fDo28gZmljdMOtY2lhXCIsXG4gICAgICBcImVuXCI6IFwiRGVzY3Jpw6fDo28gZmljdMOtY2lhXCIsXG4gICAgICBcImVzXCI6IFwiRGVzY3Jpw6fDo28gZmljdMOtY2lhXCJcbiAgICB9LFxuICAgIFwiaW1hZ2VcIjogXCJicmFzYW8tbGNtLnBuZ1wiXG4gIH1cbl1cbiI7CmNvbnN0IGhlYWx0aD17ImVudmlyb25tZW50IjoiTE9DQUxfU1lOVEhFVElDX09OTFkiLCJjb250ZW50IjoiRklDVElUSU9VU19PTkxZIiwidmVyc2lvbiI6ImNhbmRpZGF0ZS1sb2NhbCIsImNvbW1pdCI6ImJkNTRmZGM1MGMzZGJjYjFlMDJjNTZiODg4NWFmMjcxNTAzZTZjYzUiLCJkYXRhU2hhMjU2IjoiYjkyZTA4MzUzMGFiNjY3ODllZDdlM2UzMjhmMTcyM2MxZjZjZTg3MGJhYjc4MzU3ZTJmMThjNDU0YTJiODE3ZCIsInByb2R1Y3Rpb24iOmZhbHNlfTsKZXhwb3J0IGRlZmF1bHQge2FzeW5jIGZldGNoKHJlcSl7Y29uc3QgcGF0aD1uZXcgVVJMKHJlcS51cmwpLnBhdGhuYW1lOyBpZihyZXEubWV0aG9kIT09IkdFVCIpcmV0dXJuIG5ldyBSZXNwb25zZShudWxsLHtzdGF0dXM6NDA1fSk7aWYocGF0aD09PSIvaGVhbHRoIilyZXR1cm4gbmV3IFJlc3BvbnNlKEpTT04uc3RyaW5naWZ5KGhlYWx0aCkse2hlYWRlcnM6eyJDb250ZW50LVR5cGUiOiJhcHBsaWNhdGlvbi9qc29uIn19KTtpZihwYXRoPT09Ii9kYXRhX25ld3MuanNvbiIpcmV0dXJuIG5ldyBSZXNwb25zZShkYXRhLHtoZWFkZXJzOnsiQ29udGVudC1UeXBlIjoiYXBwbGljYXRpb24vanNvbiJ9fSk7cmV0dXJuIG5ldyBSZXNwb25zZShudWxsLHtzdGF0dXM6NDA0fSk7fX07Cg=="
+      }
+    },
+    "events": [
+      {
+        "name": "upload_without_promotion",
+        "releaseId": "20887975-829f-4756-8627-644b00dc4994",
+        "trafficVersion": "00dffca0-213c-4eef-90d4-bcb598d3ef64",
+        "trafficPercent": 100,
+        "previewVersion": null,
+        "previewStatus": null,
+        "observedArtifactSha256": "8220147bc760b69b2985eed4a644b6e5f72918f27f594ca7ce6e6e32a9a10cc4",
+        "observed": {
+          "healthStatus": 200,
+          "health": {
+            "environment": "LOCAL_SYNTHETIC_ONLY",
+            "content": "FICTITIOUS_ONLY",
+            "version": "baseline-local",
+            "commit": "cda50271cfc6546ae4a1e4f9d70ac055a49370b0",
+            "dataSha256": "e4487ceff8b303b2222e4d63c34470021ffb59d53a487a2c5f60c4b8d91ff62f",
+            "production": false
+          },
+          "dataStatus": 200,
+          "dataSha256": "e4487ceff8b303b2222e4d63c34470021ffb59d53a487a2c5f60c4b8d91ff62f"
+        },
+        "prior": null,
+        "receiptSha256": "0f97465955c3c3508ac937ec9e68456f4f4d885064fc5c08f2c12639fa065990"
+      },
+      {
+        "name": "anonymous_preview",
+        "releaseId": "20887975-829f-4756-8627-644b00dc4994",
+        "trafficVersion": "00dffca0-213c-4eef-90d4-bcb598d3ef64",
+        "trafficPercent": 100,
+        "previewVersion": "26b453da-dbc4-4de2-820e-2b47eac87fba",
+        "previewStatus": 401,
+        "observedArtifactSha256": "8220147bc760b69b2985eed4a644b6e5f72918f27f594ca7ce6e6e32a9a10cc4",
+        "observed": null,
+        "prior": "0f97465955c3c3508ac937ec9e68456f4f4d885064fc5c08f2c12639fa065990",
+        "receiptSha256": "8d17506500d07bf3543c574b9dfa05ba42c2500f1e650dbdba1e0fc61dc2aa49"
+      },
+      {
+        "name": "authenticated_preview",
+        "releaseId": "20887975-829f-4756-8627-644b00dc4994",
+        "trafficVersion": "00dffca0-213c-4eef-90d4-bcb598d3ef64",
+        "trafficPercent": 100,
+        "previewVersion": "26b453da-dbc4-4de2-820e-2b47eac87fba",
+        "previewStatus": 200,
+        "observedArtifactSha256": "82028938582b0cea5d277819723e5682b2e2d835f5a0ce789a139989db396fc2",
+        "observed": {
+          "healthStatus": 200,
+          "health": {
+            "environment": "LOCAL_SYNTHETIC_ONLY",
+            "content": "FICTITIOUS_ONLY",
+            "version": "candidate-local",
+            "commit": "bd54fdc50c3dbcb1e02c56b8885af271503e6cc5",
+            "dataSha256": "b92e083530ab66789ed7e3e328f1723c1f6ce870bab78357e2f18c454a2b817d",
+            "production": false
+          },
+          "dataStatus": 200,
+          "dataSha256": "b92e083530ab66789ed7e3e328f1723c1f6ce870bab78357e2f18c454a2b817d"
+        },
+        "prior": "8d17506500d07bf3543c574b9dfa05ba42c2500f1e650dbdba1e0fc61dc2aa49",
+        "receiptSha256": "d8bee5a3c99551afe30901e427588d4b73705258987680336be69e1a8c1e91c7"
+      },
+      {
+        "name": "promotion",
+        "releaseId": "20887975-829f-4756-8627-644b00dc4994",
+        "trafficVersion": "26b453da-dbc4-4de2-820e-2b47eac87fba",
+        "trafficPercent": 100,
+        "previewVersion": null,
+        "previewStatus": null,
+        "observedArtifactSha256": "82028938582b0cea5d277819723e5682b2e2d835f5a0ce789a139989db396fc2",
+        "observed": {
+          "healthStatus": 200,
+          "health": {
+            "environment": "LOCAL_SYNTHETIC_ONLY",
+            "content": "FICTITIOUS_ONLY",
+            "version": "candidate-local",
+            "commit": "bd54fdc50c3dbcb1e02c56b8885af271503e6cc5",
+            "dataSha256": "b92e083530ab66789ed7e3e328f1723c1f6ce870bab78357e2f18c454a2b817d",
+            "production": false
+          },
+          "dataStatus": 200,
+          "dataSha256": "b92e083530ab66789ed7e3e328f1723c1f6ce870bab78357e2f18c454a2b817d"
+        },
+        "prior": "d8bee5a3c99551afe30901e427588d4b73705258987680336be69e1a8c1e91c7",
+        "receiptSha256": "df9544f80d2800af687bd9b0ad899188f78dffa2c02af0e72f3d3a78b57b9e3a"
+      },
+      {
+        "name": "rollback",
+        "releaseId": "20887975-829f-4756-8627-644b00dc4994",
+        "trafficVersion": "00dffca0-213c-4eef-90d4-bcb598d3ef64",
+        "trafficPercent": 100,
+        "previewVersion": null,
+        "previewStatus": null,
+        "observedArtifactSha256": "8220147bc760b69b2985eed4a644b6e5f72918f27f594ca7ce6e6e32a9a10cc4",
+        "observed": {
+          "healthStatus": 200,
+          "health": {
+            "environment": "LOCAL_SYNTHETIC_ONLY",
+            "content": "FICTITIOUS_ONLY",
+            "version": "baseline-local",
+            "commit": "cda50271cfc6546ae4a1e4f9d70ac055a49370b0",
+            "dataSha256": "e4487ceff8b303b2222e4d63c34470021ffb59d53a487a2c5f60c4b8d91ff62f",
+            "production": false
+          },
+          "dataStatus": 200,
+          "dataSha256": "e4487ceff8b303b2222e4d63c34470021ffb59d53a487a2c5f60c4b8d91ff62f"
+        },
+        "prior": "df9544f80d2800af687bd9b0ad899188f78dffa2c02af0e72f3d3a78b57b9e3a",
+        "receiptSha256": "b7f6f16826d9356fcdab397083b9abe88a47ea09b42a5615a3e817c6226a9059"
+      },
+      {
+        "name": "verify_rollback",
+        "releaseId": "20887975-829f-4756-8627-644b00dc4994",
+        "trafficVersion": "00dffca0-213c-4eef-90d4-bcb598d3ef64",
+        "trafficPercent": 100,
+        "previewVersion": null,
+        "previewStatus": null,
+        "observedArtifactSha256": "8220147bc760b69b2985eed4a644b6e5f72918f27f594ca7ce6e6e32a9a10cc4",
+        "observed": {
+          "healthStatus": 200,
+          "health": {
+            "environment": "LOCAL_SYNTHETIC_ONLY",
+            "content": "FICTITIOUS_ONLY",
+            "version": "baseline-local",
+            "commit": "cda50271cfc6546ae4a1e4f9d70ac055a49370b0",
+            "dataSha256": "e4487ceff8b303b2222e4d63c34470021ffb59d53a487a2c5f60c4b8d91ff62f",
+            "production": false
+          },
+          "dataStatus": 200,
+          "dataSha256": "e4487ceff8b303b2222e4d63c34470021ffb59d53a487a2c5f60c4b8d91ff62f"
+        },
+        "prior": "b7f6f16826d9356fcdab397083b9abe88a47ea09b42a5615a3e817c6226a9059",
+        "receiptSha256": "b692580f4e6e94ccf48b0f2920ddd4a8d79ffd535b0ffa811f221692cda97e26"
+      }
+    ]
+  },
+  "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA3QMhV5A6b02heAnXF7F0x2uXSsmpFWUMpNNQGg3wEUE=\n-----END PUBLIC KEY-----\n",
+  "report": {
+    "schema": "lcm-03g18e-local-trace-v1",
+    "status": "LOCAL_TRACE_VERIFIED",
+    "scope": {
+      "mode": "LOCAL_SYNTHETIC_ONLY",
+      "repository": "lcm-fixture/isolated-release",
+      "worker": "lcm-fixture-release",
+      "content": "FICTITIOUS_ONLY"
+    },
+    "publicationEnabled": false,
+    "authorizationIssued": false,
+    "githubWriteEnabled": false,
+    "mergeEnabled": false,
+    "uploadEnabled": false,
+    "promotionEnabled": false,
+    "rollbackEnabled": false,
+    "releaseGate": "PUBLICATION_BLOCKED",
+    "releaseId": "20887975-829f-4756-8627-644b00dc4994",
+    "proposalSha256": "310ff13f2cb0451f4f99948a5f0c0881df73ba8db174c702d8b98bb71851188b",
+    "baseCommit": "cda50271cfc6546ae4a1e4f9d70ac055a49370b0",
+    "proposalCommit": "04834a994bc8c3be6992005af4298afaeac2e99d",
+    "mergeCommit": "bd54fdc50c3dbcb1e02c56b8885af271503e6cc5",
+    "approvedContentSha256": "b92e083530ab66789ed7e3e328f1723c1f6ce870bab78357e2f18c454a2b817d",
+    "buildArtifactSha256": "82028938582b0cea5d277819723e5682b2e2d835f5a0ce789a139989db396fc2",
+    "candidateVersion": "26b453da-dbc4-4de2-820e-2b47eac87fba",
+    "baselineVersion": "00dffca0-213c-4eef-90d4-bcb598d3ef64",
+    "baselineArtifactSha256": "8220147bc760b69b2985eed4a644b6e5f72918f27f594ca7ce6e6e32a9a10cc4",
+    "finalReceiptSha256": "b692580f4e6e94ccf48b0f2920ddd4a8d79ffd535b0ffa811f221692cda97e26",
+    "observations": [
+      {
+        "stage": "upload_without_promotion",
+        "receiptSha256": "0f97465955c3c3508ac937ec9e68456f4f4d885064fc5c08f2c12639fa065990",
+        "trafficVersion": "00dffca0-213c-4eef-90d4-bcb598d3ef64",
+        "trafficPercent": 100,
+        "previewStatus": null
+      },
+      {
+        "stage": "anonymous_preview",
+        "receiptSha256": "8d17506500d07bf3543c574b9dfa05ba42c2500f1e650dbdba1e0fc61dc2aa49",
+        "trafficVersion": "00dffca0-213c-4eef-90d4-bcb598d3ef64",
+        "trafficPercent": 100,
+        "previewStatus": 401
+      },
+      {
+        "stage": "authenticated_preview",
+        "receiptSha256": "d8bee5a3c99551afe30901e427588d4b73705258987680336be69e1a8c1e91c7",
+        "trafficVersion": "00dffca0-213c-4eef-90d4-bcb598d3ef64",
+        "trafficPercent": 100,
+        "previewStatus": 200
+      },
+      {
+        "stage": "promotion",
+        "receiptSha256": "df9544f80d2800af687bd9b0ad899188f78dffa2c02af0e72f3d3a78b57b9e3a",
+        "trafficVersion": "26b453da-dbc4-4de2-820e-2b47eac87fba",
+        "trafficPercent": 100,
+        "previewStatus": null
+      },
+      {
+        "stage": "rollback",
+        "receiptSha256": "b7f6f16826d9356fcdab397083b9abe88a47ea09b42a5615a3e817c6226a9059",
+        "trafficVersion": "00dffca0-213c-4eef-90d4-bcb598d3ef64",
+        "trafficPercent": 100,
+        "previewStatus": null
+      },
+      {
+        "stage": "verify_rollback",
+        "receiptSha256": "b692580f4e6e94ccf48b0f2920ddd4a8d79ffd535b0ffa811f221692cda97e26",
+        "trafficVersion": "00dffca0-213c-4eef-90d4-bcb598d3ef64",
+        "trafficPercent": 100,
+        "previewStatus": null
+      }
+    ],
+    "historical": {
+      "pinnedBlobs": {
+        "03g18c/readiness-receipt.json": "6372f1fecf85b6b2ee08c6292ce2d8d703885990",
+        "03g18d/cloudflare-preview-receipt.json": "2cabe3a46ed9f8c3044fd8f00a534de61f41d4e0"
+      },
+      "privatePreview": "HISTORICAL_LIVE_SYNTHETIC_PASS",
+      "publication": "BLOCKED",
+      "remoteArtifactAttestation": "PENDING",
+      "integratedLiveRelease": "PENDING",
+      "independentRealReview": "PENDING"
+    },
+    "limitations": [
+      "Local Git objects, byte-level generated Worker and local simulated version store; no real PR merge or remote deployment.",
+      "Fixture reviewer signature is verified against the key generated for this local run, not an independent human identity.",
+      "Preview authentication is a local simulation; actual Cloudflare evidence is separate and historical.",
+      "Receipt digests detect inconsistent events, not replacement of the entire untrusted bundle or distributed atomicity."
+    ]
+  }
+}
