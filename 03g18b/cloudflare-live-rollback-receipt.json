@@ -1,0 +1,141 @@
+{
+  "package": "03G.18B.2",
+  "local_date": "2026-12-29",
+  "timezone": "America/New_York",
+  "status": "ISOLATED_WORKER_LIVE_UPLOAD_PROMOTION_ROLLBACK_PASSED_DEDICATED_APP_PENDING",
+  "source": {
+    "branch": "dev/03g18b-live-sandbox",
+    "sha": "a2648e2fbd3ddfdca41974b16ebb33400dee3198",
+    "ci_runs": [
+      {
+        "id": 52641751842,
+        "name": "LCM quality checks",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 52641752171,
+        "name": "LCM 03G.18B isolated Worker fixtures",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "fixture_results": "12/12 local, isolated Worker fixture CI success"
+  },
+  "cloudflare": {
+    "worker": "lcm-release-sandbox",
+    "host": "lcm-release-sandbox.guigrigoli.workers.dev",
+    "new_worker_only": true,
+    "custom_domains": 0,
+    "institutional_routes": 0,
+    "bindings_observed": 0,
+    "github_link_configured": false,
+    "supabase_configured": false,
+    "credentials_configured": false,
+    "plan_upgraded": false,
+    "source": "Cloudflare browser dashboard and separate browser endpoint observations",
+    "version_identifiers": "8-character display prefixes (full UUID not verified)",
+    "initial": {
+      "version": "3be7591b",
+      "created_utc": "2026-12-30T00:04:05Z",
+      "marker": "Hello World!"
+    },
+    "baseline": {
+      "version": "ab49ab34",
+      "created_utc": "2026-12-30T00:05:17Z",
+      "marker": "baseline-v1",
+      "configured_traffic_percent": 100,
+      "endpoint_verified": true
+    },
+    "candidate": {
+      "version": "41158c47",
+      "created_utc": "2026-12-30T00:06:44Z",
+      "message": "03G.18B candidate-v2, no promotion",
+      "marker": "candidate-v2",
+      "saved_without_promotion": true,
+      "baseline_still_active_after_save": true,
+      "baseline_traffic_percent_after_save": 100,
+      "baseline_endpoint_verified_after_save": true
+    },
+    "preview": {
+      "status": "NOT_CONFIRMED",
+      "observation": "Quick Edit internal preview returned initial Hello World content despite candidate saved; not taken as positive preview evidence. Only synthetic sandbox rollout proceeded after 12/12 fixture checks."
+    },
+    "promotion": {
+      "action": "Promote version",
+      "message": "03G.18B sandbox-only promotion",
+      "from": "ab49ab34",
+      "to": "41158c47",
+      "configured_traffic_percent": 100,
+      "success_notice": true,
+      "endpoint_marker": "candidate-v2",
+      "actual_endpoint_match": true
+    },
+    "rollback": {
+      "action": "Rollback",
+      "message": "03G.18B restore baseline-v1",
+      "from": "41158c47",
+      "to": "ab49ab34",
+      "configured_traffic_percent": 100,
+      "success_notice": true,
+      "endpoint_marker": "baseline-v1",
+      "actual_endpoint_match": true
+    },
+    "health_observations": [
+      {
+        "stage": "baseline",
+        "query": "baseline-v1-03g18b",
+        "version": "baseline-v1"
+      },
+      {
+        "stage": "saved_not_promoted",
+        "query": "uploaded-not-promoted-03g18b",
+        "version": "baseline-v1"
+      },
+      {
+        "stage": "promoted",
+        "query": "promoted-candidate-v2-03g18b",
+        "version": "candidate-v2"
+      },
+      {
+        "stage": "rolled_back",
+        "query": "rollback-baseline-v1-03g18b",
+        "version": "baseline-v1"
+      }
+    ],
+    "all_health_observations": {
+      "environment": "synthetic-release-sandbox",
+      "content": "FICTITIOUS_ONLY",
+      "production": false
+    },
+    "limitation": "Browser observations verify displayed traffic allocation and sampled endpoint bodies; no signed deployment metadata or remote code hash attestation. Initial Hello World response immediately after base deployment resolved with new unique probe URL."
+  },
+  "github": {
+    "dedicated_app_registered": false,
+    "dedicated_app_installed": false,
+    "private_key_generated": false,
+    "verification_status": "SUDO_EMAIL_CODE_REJECTED_AFTER_BROWSER_SESSION_RESUME",
+    "next": "User completes GitHub identity confirmation; then register private App without installing or generating key.",
+    "sandbox_control_pr": {
+      "number": 147,
+      "draft": true,
+      "merged": false,
+      "head": "7aa04995f43113306289917a3721d4d5dd26c75e"
+    },
+    "institutional_main": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+    "sandbox_main": "fe1188dea41866db08af7be0b0d0e63a57c7a0de"
+  },
+  "scope": {
+    "production_worker_changed": false,
+    "existing_workers_changed": false,
+    "supabase_writes": 0,
+    "invites_changed": false,
+    "main_merge": false,
+    "production_publication": false
+  },
+  "limitations": [
+    "No independent real pre-promotion preview verified; production gate remains closed.",
+    "No dedicated App permissions test or independent GitHub review completed.",
+    "Only the isolated fixture Worker was deployed; this is not proof of deployment of institutional content or distributed atomicity."
+  ]
+}
