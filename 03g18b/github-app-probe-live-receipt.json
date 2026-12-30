@@ -1,0 +1,88 @@
+{
+  "package": "03G.18B.5",
+  "date": "2026-12-30",
+  "status": "AUTHENTICATED_TECHNICAL_PROBE_PASSED_CREDENTIAL_CLEANUP_PENDING",
+  "scope": {
+    "repository": "guigrigoli-design/lcm-content-sandbox",
+    "repository_id": 1489289295,
+    "app_id": 6460608,
+    "installation_id": 199276429,
+    "environment": "lcm-app-probe-03g18b5",
+    "allowed_branch": "dev/03g18b5-app-probe",
+    "production_changes": false,
+    "independent_review_completed": false
+  },
+  "run": {
+    "id": 52683115630,
+    "commit": "96d899cf6d87294f9f42ab57ce261b4a45172e96",
+    "script_blob": "2eee73a6072db08a32c7584ba5f15bc5cafaf0f1",
+    "workflow_blob": "e24724ed147ee5ddefd60a495948254ea9bdff68",
+    "jobs": [
+      {
+        "name": "offline-fixtures",
+        "id": 163041764729,
+        "conclusion": "success",
+        "status": "completed"
+      },
+      {
+        "name": "live-app-probe",
+        "id": 163041821874,
+        "conclusion": "success",
+        "status": "completed"
+      }
+    ]
+  },
+  "tests": {
+    "app_selected_repository_only": true,
+    "outside_repository_token_request": {
+      "repository_id": 1137151282,
+      "http": 422,
+      "rejected": true
+    },
+    "installation_token_scope": {
+      "repository_id": 1489289295,
+      "contents": "write",
+      "metadata": "read",
+      "pull_requests": "write"
+    },
+    "protected_main_direct_update": {
+      "http": 422,
+      "rejected": true,
+      "baseline": "fe1188dea41866db08af7be0b0d0e63a57c7a0de",
+      "after": "fe1188dea41866db08af7be0b0d0e63a57c7a0de"
+    },
+    "synthetic_draft_pr": {
+      "number": 148,
+      "head": "dev/03g18b5-app-proposal-52683115630-1",
+      "head_sha": "64de761ebc621b44fd45154126d444b4c60d864a",
+      "author": "lcm-content-sandbox[bot]",
+      "draft": true,
+      "merged": false,
+      "state": "open"
+    },
+    "installation_token_revocation": {
+      "http": 204,
+      "confirmed": true
+    }
+  },
+  "integrity": {
+    "sandbox_main": "fe1188dea41866db08af7be0b0d0e63a57c7a0de",
+    "institutional_main": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+    "institutional_repository_main_unchanged": true,
+    "rulesets_modified": false,
+    "prod_modified": false
+  },
+  "cleanup": {
+    "temporary_self_review_exception_applied": true,
+    "prevent_self_review_restored": true,
+    "required_reviewer_retained": true,
+    "admin_bypass": false,
+    "environment_secret_deleted": true,
+    "environment_secret_absent_verified": true,
+    "private_key_revoked": false,
+    "private_key_registered_count": 1,
+    "reason": "GitHub does not allow deleting the only private key. Browser download location was readable but read-only (EROFS); cannot attest secure deletion of downloaded copy. Installation suspension was not performed because specific authorization was required.",
+    "recommended_next_action": "With explicit owner approval, delete the disposable sandbox GitHub App (only this App) to invalidate the sole registered key; retain test repository, draft PR, CI logs, rulesets and institutional repository. Alternatively suspend the installation pending a separately authorized credential rotation.",
+    "independent_review": "not completed; one-time owner approval was technical only."
+  }
+}
