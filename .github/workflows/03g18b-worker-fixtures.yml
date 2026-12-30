@@ -1,0 +1,19 @@
+name: LCM 03G.18B isolated Worker fixtures
+on:
+  push:
+    branches: ['dev/03g18b-live-sandbox']
+    paths: ['03g18b/**', '.github/workflows/03g18b-worker-fixtures.yml']
+permissions:
+  contents: read
+jobs:
+  worker-fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test 03g18b/worker-fixture.test.mjs

@@ -1,0 +1,71 @@
+{
+  "package": "03G.18B.1",
+  "date": "2026-12-29",
+  "status": "GITHUB_CONTROL_PASSED_CLOUDFLARE_AND_DEDICATED_APP_PENDING",
+  "prior_institutional_candidate": {
+    "sha": "62a372f4d859ab74079aac81d1713f7311610a99",
+    "workflow_runs": [
+      {"id": 52640554380, "conclusion": "success", "jobs": ["synthetic-release"]},
+      {"id": 52640554357, "conclusion": "success", "jobs": ["core", "browser"]}
+    ]
+  },
+  "sandbox": {
+    "repository": "guigrigoli-design/lcm-content-sandbox",
+    "repository_id": 1489289295,
+    "public": true,
+    "main_observed_before_and_after": "fe1188dea41866db08af7be0b0d0e63a57c7a0de",
+    "rulesets": [
+      {"id": 29073036, "enforcement": "active", "approvals": 0, "last_push_approval": false, "strict_checks": true, "bypass_count": 0},
+      {"id": 29074589, "enforcement": "active", "rule": "update", "bypass_mode": "pull_request", "bypass_actor_type": "User"}
+    ],
+    "rulesets_modified": false,
+    "control_pr": {
+      "number": 147,
+      "url": "https://github.com/guigrigoli-design/lcm-content-sandbox/pull/147",
+      "branch": "dev/03g18b-control-probe",
+      "head": "7aa04995f43113306289917a3721d4d5dd26c75e",
+      "base": "fe1188dea41866db08af7be0b0d0e63a57c7a0de",
+      "draft": true,
+      "state": "open",
+      "merged": false,
+      "mergeable_state": "blocked",
+      "actor_class": "existing_connector_control_not_dedicated_installation",
+      "file": "data_news.json",
+      "diff": "one synthetic record title updated in three languages",
+      "git_blob_sha": "396f4899eda26c37abc83bc6bb81657c69b6c4aa",
+      "validated_release_sha256": "5296bf27e1c3166b9b745bb1c545d9a5f6a4ba3ce69d591207aeca65eff342c4",
+      "synthetic_gate_plan_digest": "f8e9f929e9cf260f24e2a4247d5a0644841e096a219c56168464f6194f45777b",
+      "exact_bytes_match": true,
+      "workflow_runs": [
+        {"id": 52641370528, "event": "push", "conclusion": "success", "jobs": ["sandbox-core", "sandbox-journal"]},
+        {"id": 52641394506, "event": "pull_request", "conclusion": "success", "jobs": ["sandbox-core", "sandbox-journal"]}
+      ],
+      "merge_attempted": false,
+      "real_independent_github_review_tested": false,
+      "dedicated_installation_permissions_tested": false
+    }
+  },
+  "cloudflare": {
+    "dashboard_read_only": true,
+    "workers_observed": 5,
+    "dedicated_named_release_sandbox_observed": false,
+    "existing_worker_modified": false,
+    "proposed_worker": "lcm-release-sandbox",
+    "new_worker_created": false,
+    "real_upload": false,
+    "real_promotion": false,
+    "real_rollback": false,
+    "fixtures": {
+      "baseline_v1_sha256": "918984a0bd822f6b456ca69980d944a625f68331ec25dc0bf135369941347280",
+      "candidate_v2_sha256": "c47b9a429908f66bc51f2df1f07a76486f430fe289c92b3b663f4ff3462ec765",
+      "tests_local": 12,
+      "passed": 12,
+      "failed": 0
+    }
+  },
+  "institutional_main_observed_before_and_after": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+  "supabase_writes": 0,
+  "app_registered_or_installed": false,
+  "production_changes": false,
+  "invites_changed": false
+}
