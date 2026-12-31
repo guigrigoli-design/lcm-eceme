@@ -1,0 +1,125 @@
+{
+  "package": "03G.18F",
+  "status": "LIVE_VERSION_SOURCE_TEXT_MATCH_VERIFIED_RAW_API_ATTESTATION_PENDING",
+  "date_local": "2026-12-30",
+  "timezone": "America/New_York",
+  "base_commit": "36c1a5bc2cbcc67e3807a33cab45aed4b60eadf9",
+  "scope": {
+    "worker": "lcm-release-sandbox",
+    "host": "lcm-release-sandbox.guigrigoli.workers.dev",
+    "synthetic_only": true,
+    "cloudflare_configuration_writes": 0,
+    "cloudflare_traffic_changes": 0,
+    "supabase_writes": 0,
+    "actual_dev_changes": false,
+    "actual_prod_changes": false,
+    "users_changed": false,
+    "invites_changed": false,
+    "main_merge": false,
+    "publication_enabled": false,
+    "authorization_issued": false
+  },
+  "versions": [
+    {
+      "role": "baseline",
+      "uuid": "ab49ab34-ff16-492a-9ef1-a4c2a56393f1",
+      "prefix": "ab49ab34",
+      "marker": "baseline-v1",
+      "created_utc": "2026-12-30T00:05:17Z",
+      "message": "Manually deployed",
+      "source": "Dashboard",
+      "state": "Ready",
+      "traffic_percent": 100,
+      "preview_url": "https://ab49ab34-lcm-release-sandbox.guigrigoli.workers.dev",
+      "uuid_method": "deployment activity Copy button; structured text/plain clipboard",
+      "editor_file": "worker.js",
+      "editor_mode": "active historical version read-only",
+      "captured_at_utc": "2026-12-31T03:35:12Z",
+      "capture_method": "editor select all and copy; browser clipboard text/plain encoded UTF-8 without normalization",
+      "selection_characters": 819,
+      "capture_path": "03g18f/captures/worker-v1.editor.txt",
+      "source_path": "03g18b/worker-v1.mjs",
+      "source_git_blob": "529665177e9d4d3b3ac20b1a2cd9b17041f6b2dd",
+      "byte_length": 819,
+      "source_sha256": "918984a0bd822f6b456ca69980d944a625f68331ec25dc0bf135369941347280",
+      "capture_sha256": "918984a0bd822f6b456ca69980d944a625f68331ec25dc0bf135369941347280",
+      "exact_utf8_bytes_match": true
+    },
+    {
+      "role": "candidate",
+      "uuid": "41158c47-7a88-4b24-aebe-84c22213e434",
+      "prefix": "41158c47",
+      "marker": "candidate-v2",
+      "created_utc": "2026-12-30T00:06:44Z",
+      "message": "03G.18B candidate-v2, no promotion",
+      "source": "Dashboard",
+      "state": "Ready",
+      "traffic_percent": 0,
+      "preview_url": "https://41158c47-lcm-release-sandbox.guigrigoli.workers.dev",
+      "uuid_method": "deployment activity Copy button; structured text/plain clipboard",
+      "editor_file": "worker.js",
+      "editor_mode": "latest existing version; Deploy disabled; no edits",
+      "captured_at_utc": "2026-12-31T03:35:27Z",
+      "capture_method": "editor select all and copy; browser clipboard text/plain encoded UTF-8 without normalization",
+      "selection_characters": 820,
+      "capture_path": "03g18f/captures/worker-v2.editor.txt",
+      "source_path": "03g18b/worker-v2.mjs",
+      "source_git_blob": "780e69f07052b056842a6d8ac8107f68f263b2c0",
+      "byte_length": 820,
+      "source_sha256": "c47b9a429908f66bc51f2df1f07a76486f430fe289c92b3b663f4ff3462ec765",
+      "capture_sha256": "c47b9a429908f66bc51f2df1f07a76486f430fe289c92b3b663f4ff3462ec765",
+      "exact_utf8_bytes_match": true
+    }
+  ],
+  "observed_traffic_before": {
+    "active_version_prefix": "ab49ab34",
+    "baseline": 100,
+    "candidate": 0
+  },
+  "observed_traffic_after": {
+    "active_version_prefix": "ab49ab34",
+    "baseline": 100,
+    "candidate": 0
+  },
+  "capture_details": {
+    "download_attempt": "candidate Download... menu; waiting for completed browser download timed out; no completed file used",
+    "remote_raw_bytes_from_api": false,
+    "raw_module_inventory_observed": false,
+    "api_metadata_attested": false,
+    "editor_text_match_only": true,
+    "editor_observed_single_file": "worker.js",
+    "no_runtime_bytecode_attested": true
+  },
+  "history": {
+    "preview_receipt_blob": "2cabe3a46ed9f8c3044fd8f00a534de61f41d4e0",
+    "local_trace_receipt_blob": "da5b7cb0286c237f2e4184dec0ca73a9e50adbfc",
+    "previous_ci": [
+      {
+        "id": 52792388467,
+        "name": "LCM quality checks",
+        "conclusion": "success"
+      },
+      {
+        "id": 52792388710,
+        "name": "LCM 03G.18E local byte trace",
+        "conclusion": "success"
+      }
+    ],
+    "real_preview_and_rollback": "historical independent observations from 03G.18B/D, not repeated here",
+    "local_trace_artifact_is_distinct": true
+  },
+  "github": {
+    "institutional_main": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+    "sandbox_main": "fe1188dea41866db08af7be0b0d0e63a57c7a0de",
+    "both_main_match_previous": true
+  },
+  "release_gate": "PUBLICATION_BLOCKED",
+  "pending": [
+    "API_VERSION_MODULE_BYTES_AND_METADATA",
+    "INTEGRATED_LIVE_RELEASE_REHEARSAL",
+    "OPERATIONAL_APP_AND_MERGE_DENIAL",
+    "EFFECTIVE_PROTECTION",
+    "ACTIVE_PROPOSAL_AND_INDEPENDENT_REVIEW",
+    "SPECIFIC_PRODUCTION_AUTHORIZATION"
+  ]
+}
