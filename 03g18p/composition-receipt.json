@@ -1,0 +1,114 @@
+{
+  "schema": "lcm-03g18p-observer-composition-v1",
+  "package": "03G.18P",
+  "date": "2027-01-01",
+  "status": "PINNED_PRIVATE_OBSERVER_COMPOSITION_LOCAL_PASS_NOT_DEPLOYED",
+  "baseline": {
+    "canonical": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+    "parent": "fe6c08ca6ad4f7d53268b0d097031452e1d74582",
+    "sandboxMain": "fe1188dea41866db08af7be0b0d0e63a57c7a0de"
+  },
+  "provenance": {
+    "manifest": "03g18p/source-pins.json",
+    "inputsVerified": 17,
+    "runtimeIntegrationAnchor": {
+      "manifestCommit": "49557aac3534b23d14f2f552bec2f67c8ac8eaf2",
+      "path": "tools/content-review/dev-admin-http.cjs",
+      "blob": "33f52d8eccbbdfc1e4d8941625f0fb21460da994",
+      "matchesPrivateStage": true,
+      "usesSameDevSessionVerifier": true
+    },
+    "privateSourcesCommitted": false,
+    "privateStageDirectoryMode": "0700",
+    "privateStageFileMode": "0600",
+    "candidateFiles": {
+      "03g18p/README.md": "dbca96da9fae5202b176e72facdeac381ffe94a2",
+      "03g18p/observer-composed.cjs": "52dfe14bcfdc4d4bdc937410115fc7e0ce36b5f5",
+      "03g18p/observer-composed.test.cjs": "e3eb2911ccef72d16e214447103e208144016463",
+      "03g18p/prepare-private.cjs": "7a4842e075d11876c2451d50c64f6780edcf5961",
+      "03g18p/prepare-private.test.cjs": "ccccc213b383787329d297dad75fc209279acb9a",
+      "03g18p/source-pins.json": "b1593c8c998c0849f920ce975828baacf69e1c21"
+    }
+  },
+  "tests": {
+    "node": "24.24.0",
+    "localComposition": 33,
+    "localSourceIntegrity": 6,
+    "regression": 126,
+    "total": 165,
+    "passed": 165,
+    "failed": 0,
+    "liveCredentialsUsed": false,
+    "syntheticHTTP": true,
+    "realPinnedSourceCode": true,
+    "successfulCaseCount": 4,
+    "outboundRequestsPerSuccessfulCase": {
+      "authUserGet": 8,
+      "adminSessionRpc": 8,
+      "githubIdentityGet": 1,
+      "githubRefGet": 3,
+      "publicationInspectRpc": 1,
+      "total": 21
+    },
+    "resourceMeasurement": "synthetic transport only; not hosted Worker, does not include Cloudflare Access"
+  },
+  "devReadOnlyRecheck": {
+    "observedAtStart": "2027-01-01T17:14:29.672010Z",
+    "observedAtEnd": "2027-01-01T17:15:11.058659Z",
+    "userCount": 4,
+    "profiles": 3,
+    "activeAdmins": 1,
+    "verifiedAdminFactors": 1,
+    "activeResearchers": 2,
+    "drafts": 16,
+    "activeDrafts": 0,
+    "versions": 17,
+    "archiveEvents": 28,
+    "proposalStates": {
+      "approved": 1,
+      "rejected": 1,
+      "submitted": 1
+    },
+    "proposalsWithActiveDraft": 0,
+    "publicationAudit": 5,
+    "inviteAttempts": 2,
+    "singleAdminOriginalUniqueIndex": true,
+    "rlsTables": 8,
+    "directWriteTablesAnonOrAuthenticated": 0,
+    "invitationRPCs": 5,
+    "invitationRPCAnonOrAuthenticatedExecute": 0,
+    "invitationRPCServiceRoleExecute": 5,
+    "sessionChain": {
+      "public.lcm_admin_session_valid": "delegates to lcm_private.admin_session_valid",
+      "lcm_private.admin_session_valid": "checks auth.uid/session_id/session expiry and delegates to is_admin",
+      "lcm_private.is_admin": "requires active administrator and AAL2, delegates to profile_session_valid",
+      "lcm_private.profile_session_valid": "checks active profile, session ID and user, created_at after profile cutoff and session expiry",
+      "allFourEmptySearchPath": true,
+      "anonExecute": false,
+      "authenticatedExecute": true
+    },
+    "source": "read-only Supabase connector; catalog/function-body examination, no RPC invocation"
+  },
+  "scope": {
+    "productionMutated": false,
+    "developmentMutated": false,
+    "usersMutated": false,
+    "invitesMutated": false,
+    "permissionsChanged": false,
+    "credentialsProvisioned": false,
+    "liveAuthenticatedRPCInvoked": false,
+    "newWorkerDeployed": false,
+    "newRouteActivated": false,
+    "publicationEnabled": false,
+    "independentHumanReviewConfirmed": false,
+    "githubWriteAndMergeEnabled": false
+  },
+  "limits": [
+    "Private verifier modules were available in historical local stage and verified against Git blob manifest; inaccessible directly from GitHub and not republished.",
+    "HTTP transport was synthetic even though the pinned implementation is real; no live authentication or new composed candidate was exercised in browser.",
+    "No fresh PROD query; no PROD operations performed.",
+    "No Cloudflare runtime or route added. 21 transport calls per successful observation are not live subrequest measurements. Hosted integration must confirm resource budget and access middleware.",
+    "No human reviewer or current approved proposal."
+  ],
+  "next": "Prepare isolated DEV Central HTTP/Access integration, resource budget and local browser verification; keep write and production blocked."
+}
