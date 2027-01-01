@@ -1,0 +1,87 @@
+name: LCM 03G.18S private operational rehearsal
+on:
+  push:
+    branches: ['dev/03g18s-operational-rehearsal']
+    paths: ['03g18s/**','.github/workflows/03g18s-private-operational-rehearsal.yml']
+permissions:
+  contents: read
+jobs:
+  private-rehearsal:
+    if: github.repository == 'guigrigoli-design/lcm-eceme' && github.repository_id == '1137151282'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fail closed unit gates
+        run: node --test 03g18s/full-bundle.test.cjs
+      - name: Recover pinned historical assets and run isolated browser and workerd
+        shell: bash
+        env:
+          LCM_18S_MODE: explicit-ci-no-upload
+          LCM_DEV_PUBLICATION_BUILD: explicit-private-synthetic-only
+          CI: 'true'
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          umask 077
+          export TMPDIR="$RUNNER_TEMP/18s-private"
+          mkdir -m 700 "$TMPDIR"
+          cleanup() { if [ -n "${worker_pid:-}" ]; then kill "$worker_pid" 2>/dev/null || true; wait "$worker_pid" 2>/dev/null || true; fi; for d in op ref publication; do git worktree remove --force "$TMPDIR/$d" 2>/dev/null || true; done; rm -rf "$TMPDIR"; }
+          trap cleanup EXIT
+          # No deployment credentials or secrets are permitted.
+          if env | cut -d= -f1 | grep -Ei '^(CLOUDFLARE_|CF_API_|LCM_PROD_|LCM_DEV_PUBLISHABLE_KEY|LCM_DEV_.*SECRET|LCM_DEV_.*TOKEN)'; then exit 1; fi
+          base=1d04d278528f770bf098d28b4e778600e14f3c6b
+          op=49557aac3534b23d14f2f552bec2f67c8ac8eaf2
+          ref=792fe1c1e430b355a6667c0c3324b8bb05e9c3c8
+          publication=dd659697825d71cb91a5d9769c45823e4a5114f9
+          source=52ec60d855f08564db9512d34c5edcb61cff3d1c
+          stage_rev=57a997f165762295dbe2ca97a23afa4d3e3d5c4b
+          for pair in "op:$op" "ref:$ref" "publication:$publication"; do
+            label="${pair%%:*}"; commit="${pair#*:}"
+            git worktree add --detach "$TMPDIR/$label" "$commit"
+            test "$(git -C "$TMPDIR/$label" rev-parse HEAD)" = "$commit"
+          done
+          # Historical preparation expects the historical main. Use an entirely
+          # separate local Git repository, never change the actual main ref.
+          git init --quiet "$TMPDIR/base"
+          git -C "$TMPDIR/base" fetch --no-tags "$GITHUB_WORKSPACE" "$base"
+          git -C "$TMPDIR/base" checkout --quiet -b main FETCH_HEAD
+          test "$(git -C "$TMPDIR/base" rev-parse HEAD)" = "$base"
+          git init --quiet "$TMPDIR/sandbox"
+          git -C "$TMPDIR/sandbox" fetch --no-tags --depth=1 https://github.com/guigrigoli-design/lcm-content-sandbox.git "$stage_rev"
+          git -C "$TMPDIR/sandbox" checkout --quiet --detach FETCH_HEAD
+          test "$(git -C "$TMPDIR/sandbox" rev-parse HEAD)" = "$stage_rev"
+          git -C "$TMPDIR/sandbox" fetch --no-tags --depth=1 https://github.com/guigrigoli-design/lcm-content-sandbox.git "$source"
+          npm ci --prefix "$TMPDIR/op" --ignore-scripts --no-audit --no-fund
+          node "$TMPDIR/sandbox/tools/migration/prepare-migration-package.cjs" "$TMPDIR/base" > "$TMPDIR/migration.json"
+          migration=$(node -p 'require(process.argv[1]).outputDirectory' "$TMPDIR/migration.json")
+          node "$TMPDIR/sandbox/tools/migration/stage-dev-release.cjs" "$TMPDIR/base" "$migration" > "$TMPDIR/stage.json"
+          stage=$(node -p 'require(process.argv[1]).privateDirectory' "$TMPDIR/stage.json")
+          node "$TMPDIR/publication/03g17/compose-publication-dev.cjs" "$TMPDIR/op" "$TMPDIR/ref" "$stage" > "$TMPDIR/compose.log"
+          grep '^LCM_DEV_PUBLICATION_RESULT ' "$TMPDIR/compose.log" | sed 's/^LCM_DEV_PUBLICATION_RESULT //' > "$TMPDIR/compose.json"
+          bundle=$(node -p 'require(process.argv[1]).privateDirectory' "$TMPDIR/compose.json")
+          mkdir -m 700 "$TMPDIR/pinned"
+          node 03g18s/full-bundle.cjs "$GITHUB_WORKSPACE" "$TMPDIR/op" "$bundle" "$stage" "$TMPDIR/pinned" > "$TMPDIR/full.log"
+          grep '^LCM_18S_RESULT ' "$TMPDIR/full.log"
+          q=$(sed -n 's/^LCM_18S_Q //p' "$TMPDIR/full.log")
+          test -d "$q"
+          # Run actual pinned browser dependencies. No saved page/artifact, no
+          # external browser navigation; all requests intercepted by the driver.
+          (cd "$TMPDIR/op" && npx --no-install playwright install --with-deps chromium)
+          node 03g18s/browser-full.cjs "$bundle" "$q" "$TMPDIR/op"
+          # Wrangler bundle and local HTTPS emulator only. The config cannot
+          # address the DEV or PROD worker name; no version upload or promotion.
+          npm install --prefix "$TMPDIR/tools" --no-audit --no-fund --save-exact wrangler@4.171.1
+          wrangler="$TMPDIR/tools/node_modules/.bin/wrangler"
+          "$wrangler" deploy --dry-run --config "$bundle/wrangler.local-only.json" --outdir "$TMPDIR/dry-run"
+          echo LCM_18S_DRY_RUN_PASS
+          "$wrangler" dev --local --local-protocol https --ip 127.0.0.1 --port 8787 --config "$bundle/wrangler.local-only.json" > "$TMPDIR/workerd.log" 2>&1 &
+          worker_pid=$!
+          node 03g18s/local-probe.cjs 8787
+          echo LCM_18S_REHEARSAL_COMPLETE_NOT_UPLOADED
