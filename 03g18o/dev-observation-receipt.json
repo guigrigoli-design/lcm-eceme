@@ -1,0 +1,262 @@
+{
+  "schema": "lcm-03g18o-dev-observation-v1",
+  "package": "03G.18O",
+  "date": "2027-01-01",
+  "status": "DEV_CATALOG_VERIFIED_OBSERVER_LOCAL_PASS_PUBLICATION_BLOCKED",
+  "baseline": {
+    "main": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+    "parent": "80f132b97decaf60b674460bc59a9584d4403d19",
+    "sandboxMain": "fe1188dea41866db08af7be0b0d0e63a57c7a0de"
+  },
+  "audit": {
+    "environment": "DEV",
+    "method": "Supabase connector read-only SELECT; aggregate data only",
+    "projectStatus": "ACTIVE_HEALTHY",
+    "users": 4,
+    "drafts": 16,
+    "profiles": 3,
+    "versions": 17,
+    "rls_tables": 8,
+    "observed_at": "2027-01-01T16:57:14.429092+00:00",
+    "rls_disabled": 0,
+    "active_admins": 1,
+    "active_drafts": 0,
+    "archive_events": 28,
+    "index_original": true,
+    "bridge_controls": {
+      "aal2": true,
+      "hmac": true,
+      "inspect": true,
+      "auth_uid": true,
+      "content_digest": true,
+      "session_validation": true
+    },
+    "invite_attempts": 2,
+    "proposal_states": {
+      "approved": 1,
+      "rejected": 1,
+      "submitted": 1
+    },
+    "current_approved": 0,
+    "current_proposals": 0,
+    "publication_audit": 5,
+    "active_researchers": 2,
+    "direct_write_grants": 0,
+    "verified_admin_factors": 1,
+    "current_approved_with_active_distinct_reviewer": 0,
+    "functionChecks": {
+      "bridge": [
+        {
+          "name": "invoke",
+          "schema": "lcm_publication_candidate",
+          "anon_execute": false,
+          "security_definer": true,
+          "definition_sha256": "3b000a68dc5a86d78fbfe3679857a882a06d59017588471601716c422f319fbb",
+          "service_role_execute": false,
+          "authenticated_execute": true
+        },
+        {
+          "name": "lcm_dev_publication_v1",
+          "schema": "public",
+          "anon_execute": false,
+          "security_definer": false,
+          "definition_sha256": "6330f37d9a3a50efb10c5ec16726466346b0277efb84450761e1cce7bea5087e",
+          "service_role_execute": false,
+          "authenticated_execute": true
+        }
+      ],
+      "directMutationHelpersWithoutAnonAuthenticatedExecute": true,
+      "invitationRPCs": [
+        {
+          "name": "lcm_complete_invite",
+          "anonExecute": false,
+          "authenticatedExecute": false,
+          "serviceRoleExecute": true
+        },
+        {
+          "name": "lcm_complete_invite_v2",
+          "anonExecute": false,
+          "authenticatedExecute": false,
+          "serviceRoleExecute": true
+        },
+        {
+          "name": "lcm_fail_invite",
+          "anonExecute": false,
+          "authenticatedExecute": false,
+          "serviceRoleExecute": true
+        },
+        {
+          "name": "lcm_reserve_invite",
+          "anonExecute": false,
+          "authenticatedExecute": false,
+          "serviceRoleExecute": true
+        },
+        {
+          "name": "lcm_reserve_invite_v2",
+          "anonExecute": false,
+          "authenticatedExecute": false,
+          "serviceRoleExecute": true
+        }
+      ],
+      "bodyMatches": [
+        {
+          "schema_name": "lcm_publication_candidate",
+          "proname": "invoke",
+          "body_sha256": "21e1b990a1205da59a5a212bb22642cb73445e058e9d3d5bb7ec08af5933421a",
+          "prosecdef": true,
+          "empty_search_path": true,
+          "expected_body_sha256": "21e1b990a1205da59a5a212bb22642cb73445e058e9d3d5bb7ec08af5933421a",
+          "exact_source_body_match": true
+        },
+        {
+          "schema_name": "public",
+          "proname": "lcm_dev_publication_v1",
+          "body_sha256": "f17619d1d30cfbd04b5238f15743ef9c34857fff695b7f1fa78c9adb4ef0c061",
+          "prosecdef": false,
+          "empty_search_path": true,
+          "expected_body_sha256": "f17619d1d30cfbd04b5238f15743ef9c34857fff695b7f1fa78c9adb4ef0c061",
+          "exact_source_body_match": true
+        }
+      ],
+      "bodySource": {
+        "repository": "guigrigoli-design/lcm-eceme",
+        "commit": "dd659697825d71cb91a5d9769c45823e4a5114f9",
+        "path": "03g17/publication-bridge-candidate.sql",
+        "blob": "e68b14335cede3203064c4a8951dadc37968288d"
+      }
+    },
+    "interpretation": "Catalog and aggregate observation only; an exact function body match plus privileges does not prove every runtime auth decision. No authenticated RPC invocation performed; zero current approved proposals."
+  },
+  "sources": [
+    {
+      "commit": "dd659697825d71cb91a5d9769c45823e4a5114f9",
+      "path": "03g17/publication-bridge-candidate.sql",
+      "blob": "e68b14335cede3203064c4a8951dadc37968288d"
+    },
+    {
+      "commit": "dd659697825d71cb91a5d9769c45823e4a5114f9",
+      "path": "03g17/publication-transport.cjs",
+      "blob": "e4f334d1bac39a654b0888b14afca925ef134675"
+    },
+    {
+      "commit": "dd659697825d71cb91a5d9769c45823e4a5114f9",
+      "path": "03g17/publication-runtime.cjs",
+      "blob": "b6a4b153ad432de1d9d4da14a64db8d69d651f28"
+    },
+    {
+      "commit": "dd659697825d71cb91a5d9769c45823e4a5114f9",
+      "path": "03g17/publication-service.cjs",
+      "blob": "f3525051c95e8663856d232ed7fad2b4333614c6"
+    },
+    {
+      "commit": "dd659697825d71cb91a5d9769c45823e4a5114f9",
+      "path": "03g17/publication-compose.cjs",
+      "blob": "bd140667ef8f8427b915fb58d63b3c8dcd6c4401"
+    },
+    {
+      "commit": "dd659697825d71cb91a5d9769c45823e4a5114f9",
+      "path": "03g17/dev-independent-review-live-receipt.json",
+      "blob": "618a3ad4cf5484ca5be844eea348bc6eb2a96244"
+    },
+    {
+      "commit": "80f132b97decaf60b674460bc59a9584d4403d19",
+      "path": "03g18n/persistent-pilot-receipt.json",
+      "blob": "badef89c9795c449a24d4bd53881845da8ee121b"
+    },
+    {
+      "commit": "80f132b97decaf60b674460bc59a9584d4403d19",
+      "path": "03g18m/pilot-baseline.json",
+      "blob": "47864ced07ce9fa603cb1983a22741ecd0e90573"
+    }
+  ],
+  "canonicalAndRegressionSources": [
+    {
+      "commit": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+      "path": "data_news.json",
+      "blob": "232d8dcf9978b2290093e2a97a3af857eb9e6fd3"
+    },
+    {
+      "commit": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+      "path": "data_events.json",
+      "blob": "94554661d28955df71544d034280fcb503fa7593"
+    },
+    {
+      "commit": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+      "path": "scripts/public-assets.json",
+      "blob": "658c55a07aac0876aecb549aa5acf158366324d2"
+    },
+    {
+      "commit": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+      "path": "tools/content-review/gate.cjs",
+      "blob": "97ad041101881dac5d40f190fe9072dbf5eb2013"
+    },
+    {
+      "commit": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+      "path": "js/content-safety.js",
+      "blob": "84f1d1a275ba86bc79a9a6464b2c7511b32ae274"
+    },
+    {
+      "commit": "80f132b97decaf60b674460bc59a9584d4403d19",
+      "path": "03g18m/pilot-baseline.json",
+      "blob": "47864ced07ce9fa603cb1983a22741ecd0e90573"
+    },
+    {
+      "commit": "80f132b97decaf60b674460bc59a9584d4403d19",
+      "path": "03g18m/rebase-pilot.cjs",
+      "blob": "c0eee546da6bfe7d1ac1ae6f9dc247b4a8c94d40"
+    },
+    {
+      "commit": "80f132b97decaf60b674460bc59a9584d4403d19",
+      "path": "03g18m/rebase-pilot.test.cjs",
+      "blob": "9a7a55cc02cb47227b0abf83151cc3a5dc305320"
+    },
+    {
+      "commit": "80f132b97decaf60b674460bc59a9584d4403d19",
+      "path": "03g18n/persistent-pilot.cjs",
+      "blob": "e9ec36bf26b5a8cb7922a619827e45d36558a1d0"
+    },
+    {
+      "commit": "80f132b97decaf60b674460bc59a9584d4403d19",
+      "path": "03g18n/persistent-pilot.test.cjs",
+      "blob": "590c887a36dd87b7c6d4611442ed815bc9d7c97c"
+    },
+    {
+      "commit": "80f132b97decaf60b674460bc59a9584d4403d19",
+      "path": "03g18n/fixture-request.cjs",
+      "blob": "84a8bd22cac41e8c8e2912cbd3b28187e4a85673"
+    }
+  ],
+  "docs": [
+    "https://supabase.com/changelog.md",
+    "https://supabase.com/docs/guides/database/secure-data"
+  ],
+  "tests": {
+    "command": "node --test 03g18o/dev-observer.test.cjs 03g18n/persistent-pilot.test.cjs 03g18m/rebase-pilot.test.cjs",
+    "total": 126,
+    "passed": 126,
+    "failed": 0,
+    "newTests": 43,
+    "regressionTests": 83,
+    "mode": "local fixtures; real canonical file bytes, injected simulated response and actor, no external network; actual SQL audit separate"
+  },
+  "scope": {
+    "productionMutated": false,
+    "developmentMutated": false,
+    "usersMutated": false,
+    "invitesMutated": false,
+    "permissionsChanged": false,
+    "credentialsProvisioned": false,
+    "liveAuthenticatedRPCInvoked": false,
+    "newWorkerDeployed": false,
+    "publicationEnabled": false,
+    "independentHumanReviewConfirmed": false,
+    "githubWriteAndMergeEnabled": false,
+    "readOnlyAdapterActivated": false
+  },
+  "limits": [
+    "The candidate signs only inspect and exposes only inspect; existing DEV RPC is multiplexed and does also contain submit/review logic. A real integration requires server-owned signer and trusted session/head adapters; no direct database or service_role key is introduced.",
+    "SQL audit demonstrates eight RLS-enabled tables and zero direct writes to anon/authenticated. Service-role invite functions retain their existing grants; user-level denial and unchanged invitation gate do not prove all privileged routes are impossible.",
+    "Existing proposal histories are technical fixtures, not human-review authorization. No current active approved proposal; no live inspection attempted.",
+    "The adapter's local test response and identity are artificial; no live credentials or MFA were used. No fresh PROD SQL query in this package."
+  ]
+}
