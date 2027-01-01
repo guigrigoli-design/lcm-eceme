@@ -1,0 +1,122 @@
+{
+  "package": "03G.18M",
+  "date": "2027-01-01",
+  "status": "OFFLINE_PILOT_PUBLICATION_BLOCKED",
+  "repository": "guigrigoli-design/lcm-eceme",
+  "canonicalRevision": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+  "historicalRevision": "1d04d278528f770bf098d28b4e778600e14f3c6b",
+  "administrativeSourceRevision": "49557aac3534b23d14f2f552bec2f67c8ac8eaf2",
+  "previousReadinessCommit": "c4526931675255aaf7d79ea33c627d06a82fb12a",
+  "files": [
+    {
+      "path": "data_news.json",
+      "canonicalBlob": "232d8dcf9978b2290093e2a97a3af857eb9e6fd3",
+      "historicalBlob": "232d8dcf9978b2290093e2a97a3af857eb9e6fd3",
+      "administrativeBlob": "232d8dcf9978b2290093e2a97a3af857eb9e6fd3",
+      "rows": 2
+    },
+    {
+      "path": "data_events.json",
+      "canonicalBlob": "94554661d28955df71544d034280fcb503fa7593",
+      "historicalBlob": "94554661d28955df71544d034280fcb503fa7593",
+      "administrativeBlob": "94554661d28955df71544d034280fcb503fa7593",
+      "rows": 1
+    },
+    {
+      "path": "scripts/public-assets.json",
+      "canonicalBlob": "658c55a07aac0876aecb549aa5acf158366324d2",
+      "historicalBlob": "658c55a07aac0876aecb549aa5acf158366324d2",
+      "administrativeBlob": "658c55a07aac0876aecb549aa5acf158366324d2",
+      "rows": 79
+    }
+  ],
+  "allowlist": [
+    "data_news.json",
+    "data_events.json"
+  ],
+  "gate": {
+    "path": "tools/content-review/gate.cjs",
+    "blob": "97ad041101881dac5d40f190fe9072dbf5eb2013",
+    "safetyPath": "js/content-safety.js",
+    "safetyBlob": "84f1d1a275ba86bc79a9a6464b2c7511b32ae274"
+  },
+  "productionReadback": {
+    "method": "Supabase dashboard SQL editor, SELECT only (connector SQL and list tables timed out)",
+    "observedAt": "2027-01-01T15:34:33.7107Z",
+    "authUsers": 2,
+    "profiles": 2,
+    "activeAdministrators": 1,
+    "activeResearchers": 0,
+    "verifiedAdministratorFactors": 1,
+    "drafts": 12,
+    "activeDrafts": 0,
+    "versions": 13,
+    "distinctDigests": 13,
+    "archiveEvents": 12,
+    "inviteAttempts": 1,
+    "rlsEnabledTables": 6,
+    "rlsDisabledTables": 0,
+    "directWriteGrants": 0,
+    "singleAdministratorIndexPresent": true,
+    "limits": "Aggregate readback, no per-user or per-RPC attestation; separate SELECTs rather than one transactional snapshot; no login or invite change."
+  },
+  "institutionalRules": {
+    "id": 29071390,
+    "readbackMethod": "GitHub UI read-only, 2027-01-01",
+    "active": true,
+    "target": "Default branch",
+    "bypassListEmpty": true,
+    "requiresPR": true,
+    "requiredApprovals": 0,
+    "dismissStaleApprovals": true,
+    "lastPushApproval": false,
+    "requireConversationResolution": true,
+    "requireUpToDate": false,
+    "requiredChecks": [
+      "core",
+      "browser"
+    ],
+    "restrictDeletions": true,
+    "blockForcePushes": true,
+    "proposed": {
+      "requiredApprovals": 1,
+      "lastPushApproval": true,
+      "requireUpToDate": true,
+      "preserveExistingProtections": true,
+      "addBypass": false
+    },
+    "changeApplied": false,
+    "effectiveProtectionInventoryComplete": false,
+    "impact": "After authorized reinforcement, merges wait for a distinct eligible human reviewer and passing current checks; do not apply until reviewer workflow and impact are accepted."
+  },
+  "limits": {
+    "readOnlyDb": true,
+    "repositoryMainMutated": false,
+    "productionMutated": false,
+    "devMutated": false,
+    "usersMutated": false,
+    "invitesMutated": false,
+    "permissionsChanged": false,
+    "operationalCredentialsCreated": false,
+    "publicationEnabled": false,
+    "independentReviewCompleted": false,
+    "deployEnabled": false,
+    "mergeEnabled": false,
+    "networkAdapters": false
+  },
+  "next": "Operational adapter contract and exact candidate-specific approval remain required. No deployed runtime or live approval.",
+  "localValidation": {
+    "command": "node --test 03g18m/rebase-pilot.test.cjs",
+    "total": 34,
+    "passed": 34,
+    "failed": 0,
+    "realCanonicalFilesVerified": 5,
+    "pilotRecordsInBaseline": {
+      "news": 2,
+      "events": 1
+    },
+    "syntheticPlans": 2,
+    "networkCalls": 0,
+    "mode": "local offline test against verified GitHub canonical bytes; no real approval or release"
+  }
+}
