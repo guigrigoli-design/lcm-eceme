@@ -1,0 +1,449 @@
+{
+  "schema": "lcm-03g18r-runtime-session-composition-v1",
+  "package": "03G.18R",
+  "date": "2027-01-01",
+  "status": "SYNTHETIC_FULL_SERVER_GRAPH_AND_SESSION_CONTRACT_PASS_NOT_DEPLOYABLE",
+  "baseline": {
+    "main": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+    "parent": "e591ff03758e5bada0d4678428df1ecb8df22deb",
+    "sandboxMain": "fe1188dea41866db08af7be0b0d0e63a57c7a0de",
+    "sandboxSource": "52ec60d855f08564db9512d34c5edcb61cff3d1c",
+    "runtimeManifestCommit": "49557aac3534b23d14f2f552bec2f67c8ac8eaf2"
+  },
+  "provenance": {
+    "sourcePins": 50,
+    "runtimeOriginalBlobsVerified": 20,
+    "mismatchedLocalModelsRecoveredFromSandbox": 6,
+    "originalWorkerEntryVerified": true,
+    "originalWranglerReferenceVerified": true,
+    "stageManifest": {
+      "status": "SYNTHETIC_WORKER_GRAPH_ASSEMBLED_NOT_DEPLOYABLE",
+      "workerEntryVerified": true,
+      "runtimeManifestCount": 20,
+      "snapshotDigest": "7b52800edfa29baa99eb85aab3dedd1540d25609831bb32486db034d18a8ba8b",
+      "serverClosure": [
+        "03g18q/observer-http.cjs",
+        "03g18q/observer-worker.cjs",
+        "03g18q/private-runtime/dev-access-verifier.cjs",
+        "03g18p/observer-composed.cjs",
+        "03g18p/private-runtime/dev-session-verifier.cjs",
+        "03g18p/private-runtime/dev-supabase-session-verifier.cjs",
+        "03g18o/dev-observer.cjs",
+        "03g17/publication-canonical-reader.cjs",
+        "03g17/publication-canonical-reader-pins.cjs",
+        "tools/content-review/gate.cjs",
+        "js/content-safety.js"
+      ],
+      "overlayMissingScripts": [
+        "vendor/supabase.js",
+        "js/auth-dev-config.js"
+      ],
+      "publicAssetBundleComplete": false,
+      "deployable": false,
+      "files": [
+        {
+          "path": "03g17/canonical-gate.cjs",
+          "blob": "ac20a4ccdb2e0f1819fd5e02dc17fed51b2df003",
+          "bytes": 4376
+        },
+        {
+          "path": "03g17/canonical-safety.js",
+          "blob": "84f1d1a275ba86bc79a9a6464b2c7511b32ae274",
+          "bytes": 4673
+        },
+        {
+          "path": "03g17/pilot.cjs",
+          "blob": "247589dc3516f613369471058dd4d80a7f721464",
+          "bytes": 5853
+        },
+        {
+          "path": "03g17/publication-canonical-reader-pins.cjs",
+          "blob": "9ab089981bca8fc4a0ab7ae3a7314ac72fc222ac",
+          "bytes": 5333
+        },
+        {
+          "path": "03g17/publication-canonical-reader.cjs",
+          "blob": "ec2b39fbedea19186c3e1f9c5cbcf2fed576d022",
+          "bytes": 5181
+        },
+        {
+          "path": "03g17/publication-runtime.cjs",
+          "blob": "b6a4b153ad432de1d9d4da14a64db8d69d651f28",
+          "bytes": 1199
+        },
+        {
+          "path": "03g17/publication-service.cjs",
+          "blob": "f3525051c95e8663856d232ed7fad2b4333614c6",
+          "bytes": 2091
+        },
+        {
+          "path": "03g17/publication-transport.cjs",
+          "blob": "97e3a2522d54a812e0c3bde13fe4a5c1226bd88c",
+          "bytes": 10485
+        },
+        {
+          "path": "03g18q/runtime-isolated/03g17/publication-canonical-reader-pins.cjs",
+          "blob": "9ab089981bca8fc4a0ab7ae3a7314ac72fc222ac",
+          "bytes": 5333
+        },
+        {
+          "path": "03g18q/runtime-isolated/03g17/publication-canonical-reader.cjs",
+          "blob": "ec2b39fbedea19186c3e1f9c5cbcf2fed576d022",
+          "bytes": 5181
+        },
+        {
+          "path": "03g18q/runtime-isolated/03g18o/dev-observer.cjs",
+          "blob": "f02347e5d81eb148e62cd908dd8d6f72057a2718",
+          "bytes": 7022
+        },
+        {
+          "path": "03g18q/runtime-isolated/03g18p/observer-composed.cjs",
+          "blob": "52dfe14bcfdc4d4bdc937410115fc7e0ce36b5f5",
+          "bytes": 3503
+        },
+        {
+          "path": "03g18q/runtime-isolated/03g18p/private-runtime/dev-session-verifier.cjs",
+          "blob": "9ef7f9e38bec47284199edb9819fbbc611b94451",
+          "bytes": 2319
+        },
+        {
+          "path": "03g18q/runtime-isolated/03g18p/private-runtime/dev-supabase-session-verifier.cjs",
+          "blob": "c35951e0cccde3c9321b38b5acba7503eca7e394",
+          "bytes": 3092
+        },
+        {
+          "path": "03g18q/runtime-isolated/03g18q/observer-http.cjs",
+          "blob": "2ce8824d387cbfad1af725d4e7abeb50e02becbc",
+          "bytes": 6860
+        },
+        {
+          "path": "03g18q/runtime-isolated/03g18q/observer-worker.cjs",
+          "blob": "268f55dafe0806671b3230a3e8a464fc0de1341b",
+          "bytes": 1762
+        },
+        {
+          "path": "03g18q/runtime-isolated/03g18q/private-runtime/dev-access-verifier.cjs",
+          "blob": "c95426f92f4495729a6746d997f6b5f2acc912a6",
+          "bytes": 5034
+        },
+        {
+          "path": "03g18q/runtime-isolated/js/content-safety.js",
+          "blob": "84f1d1a275ba86bc79a9a6464b2c7511b32ae274",
+          "bytes": 4673
+        },
+        {
+          "path": "03g18q/runtime-isolated/tools/content-review/gate.cjs",
+          "blob": "97ad041101881dac5d40f190fe9072dbf5eb2013",
+          "bytes": 4381
+        },
+        {
+          "path": "central-overlay/auth-dev.html",
+          "blob": "3f172feb91cb2e6a6eb4c688973a79e06e2d5175",
+          "bytes": 13258
+        },
+        {
+          "path": "central-overlay/js/auth-dev-page.js",
+          "blob": "25ce0b1be35e5918b4bf91e498368069520a101e",
+          "bytes": 11947
+        },
+        {
+          "path": "central-overlay/js/auth-i18n.js",
+          "blob": "0d8404ab1e359130dc35aecfbe95e75b3307da1e",
+          "bytes": 12331
+        },
+        {
+          "path": "central-overlay/js/lcm-auth.js",
+          "blob": "d253464dfb632fb5932424e112386312159bf5ad",
+          "bytes": 5911
+        },
+        {
+          "path": "central-overlay/lcm-admin/academic-model.js",
+          "blob": "4687e98f56732670ac851d01bff00db80cefeb96",
+          "bytes": 3570
+        },
+        {
+          "path": "central-overlay/lcm-admin/admin-editor.js",
+          "blob": "e00ab0b1e650806a03a9bbccbe5b0b0533a36a72",
+          "bytes": 25026
+        },
+        {
+          "path": "central-overlay/lcm-admin/admin-model.js",
+          "blob": "e2ad86f1c66616d2bcddc30e1722d912ff484f4e",
+          "bytes": 9177
+        },
+        {
+          "path": "central-overlay/lcm-admin/connected-client.js",
+          "blob": "7b656f3f76d3a9bcfe3248ee2017195077fad406",
+          "bytes": 4112
+        },
+        {
+          "path": "central-overlay/lcm-admin/dev-baseline.js",
+          "blob": "0ffdea498db0b74fb6275183db76a655f315e15c",
+          "bytes": 118
+        },
+        {
+          "path": "central-overlay/lcm-admin/dev-client.js",
+          "blob": "a8c7098a62600d29e17e04df4be4078ed7f06645",
+          "bytes": 6935
+        },
+        {
+          "path": "central-overlay/lcm-admin/dev-transport.js",
+          "blob": "01f4bfa1c2fad53b47de52865a3bb631658926fd",
+          "bytes": 808
+        },
+        {
+          "path": "central-overlay/lcm-admin/draft-client.js",
+          "blob": "d2625a58865a29fe8218ecadf52b193a64780453",
+          "bytes": 4981
+        },
+        {
+          "path": "central-overlay/lcm-admin/draft-ui.js",
+          "blob": "8a5bbe17cac2dfa9df0f62399c71a06423cadb9a",
+          "bytes": 5415
+        },
+        {
+          "path": "central-overlay/lcm-admin/ic-model.js",
+          "blob": "c41cbd48bbffb746c6460ab4c1365971e5866387",
+          "bytes": 3910
+        },
+        {
+          "path": "central-overlay/lcm-admin/institutional-mount.js",
+          "blob": "dad1c22aeb6831e052689eb5dee56d57c35b55f0",
+          "bytes": 1949
+        },
+        {
+          "path": "central-overlay/lcm-admin/institutional-session.js",
+          "blob": "5de19319a4d8a513cd8e27e5fb0d278247866f85",
+          "bytes": 2847
+        },
+        {
+          "path": "central-overlay/lcm-admin/intro-model.js",
+          "blob": "598ed9928182dbd4841ab3ecc00e84961ff52c1d",
+          "bytes": 2103
+        },
+        {
+          "path": "central-overlay/lcm-admin/members-model.js",
+          "blob": "d578c4cbd005ff9000da82f47b932d955f8b8d04",
+          "bytes": 3917
+        },
+        {
+          "path": "central-overlay/lcm-admin/observer-browser.js",
+          "blob": "be9de63e224a47ccda729996190294b8602f85a0",
+          "bytes": 3280
+        },
+        {
+          "path": "central-overlay/lcm-admin/publication-review-ui.js",
+          "blob": "87cb0a154a6931f36cfdfd584ec508f51cd5eea0",
+          "bytes": 7399
+        },
+        {
+          "path": "central-overlay/lcm-admin/publication-submission-ui.js",
+          "blob": "1d57e261a2932166c1e22b7d95bf82325f8957ae",
+          "bytes": 6300
+        },
+        {
+          "path": "central-overlay/lcm-admin/safety.js",
+          "blob": "84f1d1a275ba86bc79a9a6464b2c7511b32ae274",
+          "bytes": 4673
+        },
+        {
+          "path": "central-overlay/lcm-admin/structure-model.js",
+          "blob": "08177e757287c71eefb79305f03b00a3277b823d",
+          "bytes": 3620
+        },
+        {
+          "path": "js/content-safety.js",
+          "blob": "84f1d1a275ba86bc79a9a6464b2c7511b32ae274",
+          "bytes": 4673
+        },
+        {
+          "path": "private-server/snapshot.json",
+          "blob": "e1527e5cc62668fb1a934200bb56e730badbd997",
+          "bytes": 6048
+        },
+        {
+          "path": "tools/academic-catalog/model.cjs",
+          "blob": "4687e98f56732670ac851d01bff00db80cefeb96",
+          "bytes": 3570
+        },
+        {
+          "path": "tools/admin-center/model.cjs",
+          "blob": "ea62b84ebbe6d7d7e869d44a1d78d2dc71e78eff",
+          "bytes": 8472
+        },
+        {
+          "path": "tools/content-review/admin-http.cjs",
+          "blob": "b38c7c1f6438e485e7b2bbaf84dbf5760b92b527",
+          "bytes": 6842
+        },
+        {
+          "path": "tools/content-review/dev-access-http.cjs",
+          "blob": "0f281adb4469fecbcf98733773ae857dec36ff47",
+          "bytes": 3082
+        },
+        {
+          "path": "tools/content-review/dev-access-verifier.cjs",
+          "blob": "c95426f92f4495729a6746d997f6b5f2acc912a6",
+          "bytes": 5034
+        },
+        {
+          "path": "tools/content-review/dev-admin-http.cjs",
+          "blob": "4f85221b8af1454f3d369772fd21a9fa19a5565a",
+          "bytes": 8005
+        },
+        {
+          "path": "tools/content-review/dev-draft-store.cjs",
+          "blob": "9cea94bc762b5d816664fbe2fa4fbc0df23cc35c",
+          "bytes": 8203
+        },
+        {
+          "path": "tools/content-review/dev-prepared-snapshot.cjs",
+          "blob": "e7078d36165e95529451e87205983cfb8c881e3f",
+          "bytes": 2618
+        },
+        {
+          "path": "tools/content-review/dev-session-verifier.cjs",
+          "blob": "9ef7f9e38bec47284199edb9819fbbc611b94451",
+          "bytes": 2319
+        },
+        {
+          "path": "tools/content-review/dev-supabase-session-verifier.cjs",
+          "blob": "c35951e0cccde3c9321b38b5acba7503eca7e394",
+          "bytes": 3092
+        },
+        {
+          "path": "tools/content-review/expanded-gate.cjs",
+          "blob": "8756c0ad920133ba4113fdab34423d3efa6f070d",
+          "bytes": 4453
+        },
+        {
+          "path": "tools/content-review/gate.cjs",
+          "blob": "39a176cf57fcc9f11e13a84ebdce35a7bad2270b",
+          "bytes": 4403
+        },
+        {
+          "path": "tools/content-review/ic-transfer.cjs",
+          "blob": "2c742a2f56c88586166bcffdc8c5ae6d7fca7b59",
+          "bytes": 4207
+        },
+        {
+          "path": "tools/content-review/institutional-read-plan.json",
+          "blob": "9412f1b26ff9f644eb74c810fbfb9bf512e0cf97",
+          "bytes": 999
+        },
+        {
+          "path": "tools/dev-worker/runtime.cjs",
+          "blob": "21fbea8b4ad391db0532bc2065e5ff1746af9aea",
+          "bytes": 3612
+        },
+        {
+          "path": "tools/ic-catalog/model.cjs",
+          "blob": "c41cbd48bbffb746c6460ab4c1365971e5866387",
+          "bytes": 3910
+        },
+        {
+          "path": "tools/institutional-content/model.cjs",
+          "blob": "598ed9928182dbd4841ab3ecc00e84961ff52c1d",
+          "bytes": 2103
+        },
+        {
+          "path": "tools/member-catalog/model.cjs",
+          "blob": "d578c4cbd005ff9000da82f47b932d955f8b8d04",
+          "bytes": 3917
+        },
+        {
+          "path": "tools/research-structure/model.cjs",
+          "blob": "08177e757287c71eefb79305f03b00a3277b823d",
+          "bytes": 3620
+        },
+        {
+          "path": "worker-dev.mjs",
+          "blob": "ab394557f05837131fdb6df95d048ea4c8626eb8",
+          "bytes": 156
+        },
+        {
+          "path": "worker-local-test.mjs",
+          "blob": "4cdc3a03329e4433e8ba5369b5315382a2f26645",
+          "bytes": 175
+        },
+        {
+          "path": "wrangler-reference-only.json",
+          "blob": "2c93f49fdf0740dddbfe0c59cc8a7ece5507d22d",
+          "bytes": 375
+        }
+      ]
+    },
+    "privateFilesCommitted": false,
+    "candidateFiles": {
+      "03g18r/README.md": "d3810e03b26463c1e674ad4bf6b73cbdfb894e19",
+      "03g18r/candidate.test.cjs": "1ff2a70568358384bb2bc06cd2f50278990dc5e2",
+      "03g18r/central-compose.cjs": "e3d1388fdb9def83d120659fc7a5cbc48d1ab74a",
+      "03g18r/prepare-private.cjs": "c37fee730d6c7d69020a9f756f1af5aa80e0eb16",
+      "03g18r/session-integration.test.cjs": "44cc95c588287942a065dda5728d5371f1ff0c5d",
+      "03g18r/source-pins.json": "62a9db2e7e9c0272ad79722abe5b309f6d9638e7"
+    }
+  },
+  "tests": {
+    "node": "24.24.0",
+    "fullLocalServerAndAssembly": 12,
+    "sessionBridgeAndPanelContract": 14,
+    "priorRegression": 205,
+    "totalCompleted": 231,
+    "passed": 231,
+    "failed": 0,
+    "reachableRuntimeFiles": 41,
+    "nodeBuiltins": [
+      "node:crypto",
+      "node:util"
+    ],
+    "observedLocalRuntimeTransportCalls": 22,
+    "authTransportSynthetic": true,
+    "actualRuntimeSourcesUsed": true,
+    "sdkSynthetic": true,
+    "browserChromiumExecuted": false,
+    "chromiumBlocker": "Executable /usr/lib/chromium/chromium absent; confirmed still unavailable",
+    "wranglerInstalled": false,
+    "cloudflareWorkerdExecuted": false,
+    "runtimeCpuLatencyAndMemoryMeasured": false,
+    "completePublicAssetBundle": false
+  },
+  "devReadOnlyAudit": {
+    "observedAt": "2027-01-01T20:46:45.946862Z",
+    "project": "LCM-ECEME-DEV",
+    "method": "aggregate SELECT only",
+    "users": 4,
+    "activeAdmins": 1,
+    "verifiedAdminMfa": 1,
+    "activeResearchers": 2,
+    "drafts": 16,
+    "activeDrafts": 0,
+    "versions": 17,
+    "proposalsWithActiveDraft": 0,
+    "publicationAudit": 5,
+    "inviteAttempts": 2,
+    "singleAdminOriginalUniqueIndex": true,
+    "rlsTables": 8,
+    "directWriteTablesAnonOrAuthenticated": 0,
+    "inviteRpcsAnonOrAuthenticatedExecute": 0
+  },
+  "scope": {
+    "prodModified": false,
+    "devDatabaseModified": false,
+    "usersModified": false,
+    "invitesModified": false,
+    "credentialsProvisioned": false,
+    "workerUploaded": false,
+    "workerPromoted": false,
+    "liveRouteActivated": false,
+    "publicationEnabled": false,
+    "independentHumanReviewConfirmed": false
+  },
+  "limits": [
+    "Full server graph reconstructed and executed in Node with synthetic fixture, not workerd or hosted Cloudflare.",
+    "Central overlay uses actual previous source and actual session bridge; DOM/SDK contracts simulated, not real browser.",
+    "Vendor Supabase browser SDK, generated auth configuration and complete public asset build remain absent. No real institutional snapshot or credentials were used; local synthetic stage is intentionally not deployable.",
+    "Legacy inspection/review disabled in test via existing binding; preexisting hosted configuration not modified.",
+    "The new route transport count is not hosted CPU, memory or latency."
+  ],
+  "next": "Complete operational artifact from authorized private CI/inputs with verified assets, actual snapshot, Chromium and Wrangler/workerd tests; evaluate separate DEV upload authorization only after these gates."
+}
