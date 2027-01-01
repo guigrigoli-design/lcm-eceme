@@ -1,0 +1,64 @@
+[
+  {
+    "source": "github",
+    "commit": "49fedcb87144d9f309886c2ea45bafaf3312c65e",
+    "path": "03g18p/observer-composed.cjs",
+    "blob": "52dfe14bcfdc4d4bdc937410115fc7e0ce36b5f5"
+  },
+  {
+    "source": "github",
+    "commit": "49fedcb87144d9f309886c2ea45bafaf3312c65e",
+    "path": "03g18p/observer-composed.test.cjs",
+    "blob": "e3eb2911ccef72d16e214447103e208144016463"
+  },
+  {
+    "source": "github",
+    "commit": "49fedcb87144d9f309886c2ea45bafaf3312c65e",
+    "path": "03g18p/prepare-private.cjs",
+    "blob": "7a4842e075d11876c2451d50c64f6780edcf5961"
+  },
+  {
+    "source": "github",
+    "commit": "49fedcb87144d9f309886c2ea45bafaf3312c65e",
+    "path": "03g18p/prepare-private.test.cjs",
+    "blob": "ccccc213b383787329d297dad75fc209279acb9a"
+  },
+  {
+    "source": "github",
+    "commit": "49fedcb87144d9f309886c2ea45bafaf3312c65e",
+    "path": "03g18p/source-pins.json",
+    "blob": "b1593c8c998c0849f920ce975828baacf69e1c21"
+  },
+  {
+    "source": "private-runtime",
+    "manifestCommit": "49557aac3534b23d14f2f552bec2f67c8ac8eaf2",
+    "manifestPath": "scripts/protected-dev-runtime.json",
+    "path": "tools/content-review/dev-access-verifier.cjs",
+    "blob": "c95426f92f4495729a6746d997f6b5f2acc912a6"
+  },
+  {
+    "source": "private-runtime",
+    "manifestCommit": "49557aac3534b23d14f2f552bec2f67c8ac8eaf2",
+    "manifestPath": "scripts/protected-dev-runtime.json",
+    "path": "tools/dev-worker/runtime.cjs",
+    "blob": "dd72ea0ed9662307268249ddec9d4a1b06953c2c"
+  },
+  {
+    "commit": "792fe1c1e430b355a6667c0c3324b8bb05e9c3c8",
+    "path": "03g9c/dev-drafts/integrate.cjs",
+    "source": "github",
+    "blob": "5ba9cfb54627717150048f699fd4bc0c12428cc2"
+  },
+  {
+    "commit": "dd659697825d71cb91a5d9769c45823e4a5114f9",
+    "path": "03g17/publication-compose.cjs",
+    "source": "github",
+    "blob": "bd140667ef8f8427b915fb58d63b3c8dcd6c4401"
+  },
+  {
+    "commit": "dd659697825d71cb91a5d9769c45823e4a5114f9",
+    "path": "03g17/compose-publication-dev.cjs",
+    "source": "github",
+    "blob": "a9c1d14d7ef9bbad7f30a6bbf4006a6fac6d5670"
+  }
+]
