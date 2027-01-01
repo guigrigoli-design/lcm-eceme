@@ -1,0 +1,183 @@
+{
+  "schema": "lcm-03g18n-persistent-pilot-receipt-v1",
+  "package": "03G.18N",
+  "date": "2027-01-01",
+  "status": "LOCAL_PERSISTENT_PILOT_PASSED_PUBLICATION_BLOCKED",
+  "baseline": {
+    "canonicalMain": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+    "parentBranch": "dev/03g18m-pilot-rebase",
+    "parentCommit": "9ed0076987ec678eacb7ccd0c325944f39f4cf83",
+    "sandboxMain": "fe1188dea41866db08af7be0b0d0e63a57c7a0de",
+    "files": [
+      {
+        "path": "data_news.json",
+        "blob": "232d8dcf9978b2290093e2a97a3af857eb9e6fd3"
+      },
+      {
+        "path": "data_events.json",
+        "blob": "94554661d28955df71544d034280fcb503fa7593"
+      },
+      {
+        "path": "scripts/public-assets.json",
+        "blob": "658c55a07aac0876aecb549aa5acf158366324d2"
+      },
+      {
+        "path": "tools/content-review/gate.cjs",
+        "blob": "97ad041101881dac5d40f190fe9072dbf5eb2013"
+      },
+      {
+        "path": "js/content-safety.js",
+        "blob": "84f1d1a275ba86bc79a9a6464b2c7511b32ae274"
+      }
+    ]
+  },
+  "sourceEvidence": [
+    {
+      "repository": "guigrigoli-design/lcm-eceme",
+      "commit": "9ed0076987ec678eacb7ccd0c325944f39f4cf83",
+      "path": "03g18m/pilot-baseline.json",
+      "blob": "47864ced07ce9fa603cb1983a22741ecd0e90573"
+    },
+    {
+      "repository": "guigrigoli-design/lcm-eceme",
+      "commit": "9ed0076987ec678eacb7ccd0c325944f39f4cf83",
+      "path": "03g18m/rebase-pilot.cjs",
+      "blob": "c0eee546da6bfe7d1ac1ae6f9dc247b4a8c94d40"
+    },
+    {
+      "repository": "guigrigoli-design/lcm-eceme",
+      "commit": "9ed0076987ec678eacb7ccd0c325944f39f4cf83",
+      "path": "03g18m/rebase-pilot.test.cjs",
+      "blob": "9a7a55cc02cb47227b0abf83151cc3a5dc305320"
+    },
+    {
+      "repository": "guigrigoli-design/lcm-content-sandbox",
+      "commit": "b9dc3745f44e7047c47aff7f033e15eebb401048",
+      "path": "03g18i/recovery.cjs",
+      "blob": "aec9e6fa6775fbb93aa91d62ea0304a7e19d94c8"
+    },
+    {
+      "repository": "guigrigoli-design/lcm-content-sandbox",
+      "commit": "b9dc3745f44e7047c47aff7f033e15eebb401048",
+      "path": "03g18i/recovery.test.cjs",
+      "blob": "369c780f59df425472a5c7184d1e026c55dc8eac"
+    },
+    {
+      "repository": "guigrigoli-design/lcm-content-sandbox",
+      "commit": "d937606ebc9592814bbd513e0707c5a236b368da",
+      "path": "03g18j/reconcile.cjs",
+      "blob": "4bbf4d297809e6c0e6dfac22a19f35ad115698ad"
+    },
+    {
+      "repository": "guigrigoli-design/lcm-content-sandbox",
+      "commit": "d937606ebc9592814bbd513e0707c5a236b368da",
+      "path": "03g18j/reconcile.test.cjs",
+      "blob": "d321b0d6683c1ed60058de9314e9cfd575b7b3ec"
+    },
+    {
+      "repository": "guigrigoli-design/lcm-content-sandbox",
+      "commit": "d937606ebc9592814bbd513e0707c5a236b368da",
+      "path": "03g18j/README.md",
+      "blob": "fe92d916e3aadf8fb71e945d5329a2ac28201537"
+    },
+    {
+      "repository": "guigrigoli-design/lcm-eceme",
+      "commit": "dd659697825d71cb91a5d9769c45823e4a5114f9",
+      "path": "03g17/publication-bridge.md",
+      "blob": "d0d156f89d45a9041d6e1ccbf3b4bdc4d9536074"
+    },
+    {
+      "repository": "guigrigoli-design/lcm-eceme",
+      "commit": "dd659697825d71cb91a5d9769c45823e4a5114f9",
+      "path": "03g17/postgres-journal.md",
+      "blob": "f4dacff31cda8364ce6f67eeefcdac3484bad310"
+    },
+    {
+      "repository": "guigrigoli-design/lcm-eceme",
+      "commit": "dd659697825d71cb91a5d9769c45823e4a5114f9",
+      "path": "03g17/publication-service.cjs",
+      "blob": "f3525051c95e8663856d232ed7fad2b4333614c6"
+    },
+    {
+      "repository": "guigrigoli-design/lcm-eceme",
+      "commit": "dd659697825d71cb91a5d9769c45823e4a5114f9",
+      "path": "03g17/publication-runtime.cjs",
+      "blob": "b6a4b153ad432de1d9d4da14a64db8d69d651f28"
+    }
+  ],
+  "scope": {
+    "localOnly": true,
+    "independentReviewCompleted": false,
+    "productionPublicationEnabled": false,
+    "productionMutated": false,
+    "devMutated": false,
+    "usersMutated": false,
+    "invitesMutated": false,
+    "permissionsChanged": false,
+    "credentialsProvisioned": false,
+    "livePRCreated": false,
+    "liveMerge": false,
+    "liveUpload": false,
+    "livePromotion": false,
+    "liveRollback": false,
+    "networkCallsByPilot": 0
+  },
+  "testRun": {
+    "command": "node --test 03g18n/persistent-pilot.test.cjs 03g18m/rebase-pilot.test.cjs",
+    "node": "v24.24.0",
+    "sqlite": "3.54.1",
+    "total": 83,
+    "passed": 83,
+    "failed": 0,
+    "newTests": 49,
+    "regressionTests": 34,
+    "interruptedProcessCases": 28,
+    "stages": 7,
+    "interruptionsFrozenWithoutAck": 14,
+    "interruptionsRecoveredAfterAck": 14,
+    "extraEndToEndContinuationAfterAck": 2,
+    "localDatabaseDomains": 4,
+    "execution": "local Node process; subprocess exits, reopened files, no external services"
+  },
+  "fixturePlans": [
+    {
+      "file": "data_news.json",
+      "planId": "167c7ee2e4418deb30f341e00c0e27ee47e23fd00a9fb117b447c0176bb216c6",
+      "receiptDigest": "94499cc85548fdcf1040a6ea7b54083303d0c77c543f3e62e9fd0915ed505768",
+      "reviewPlanDigest": "b7f47748a9b1704b5c6d91d8702f44bc1580913f6940c8dd750832ac81f4a9cf",
+      "normalizedContentDigest": "e690851330cc5d74dc598dc619cc4b103a358b02b8701998b8683befdf0084d1",
+      "confirmedStages": 7,
+      "effectCount": 7,
+      "rollbackToOriginalFixtureVersion": true,
+      "publicationEnabled": false
+    },
+    {
+      "file": "data_events.json",
+      "planId": "8402cabd8cb4ef0806bd6685a950c9d5a492add1486b5f2f9917fa5c7832061c",
+      "receiptDigest": "7b732497a9eaac7caea184ff7b9ba90c282b3fe5dcd8dd710d5df5e300cc783d",
+      "reviewPlanDigest": "9c57211fa8230967402ab6430de05c600b429f3dac9c963be73cd68b2c2b0e6f",
+      "normalizedContentDigest": "9a8d528cbab173ece42ba7e0c224e5993a21775af7ede47880dc57a963eac1d8",
+      "confirmedStages": 7,
+      "effectCount": 7,
+      "rollbackToOriginalFixtureVersion": true,
+      "publicationEnabled": false
+    }
+  ],
+  "sequence": [
+    "proposal",
+    "draft_pr",
+    "fixture_merge",
+    "fixture_upload",
+    "fixture_preview",
+    "fixture_promote",
+    "fixture_rollback"
+  ],
+  "limits": [
+    "No authentic authorization, real reviewer, protected branch merge, external API write, actual Worker build artifact, or live preview or deployment.",
+    "The artifact marker is synthetic, not a digest of built or retrieved Worker bytes.",
+    "SQLite domains are separate; no distributed atomicity, external idempotency or audit tamper-proof guarantee.",
+    "No replay of uncertain effect. A missing acknowledgment freezes even if exact desired fixture traffic is observed.",
+    "Prior PROD SQL audit is from 03G.18M; no fresh PROD database query in this package.",
+    "Institutional protection reinforcement and operational identities remain pending authorization."
+  ]
+}
