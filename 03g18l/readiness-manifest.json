@@ -1,0 +1,549 @@
+{
+  "schema": "lcm-03g18l-readiness-manifest-v1",
+  "date": "2027-01-01",
+  "package": "03G.18L",
+  "purpose": "Auditoria consolidada, não candidato executável de publicação",
+  "status": "PUBLICATION_BLOCKED",
+  "publicationEnabled": false,
+  "authorizationIssued": false,
+  "readOnlyAudit": true,
+  "scope": {
+    "institutionalMainModified": false,
+    "sandboxMainModified": false,
+    "productionMutated": false,
+    "devDatabaseMutated": false,
+    "usersMutated": false,
+    "invitesMutated": false,
+    "privilegesMutated": false,
+    "credentialsProvisioned": false,
+    "releaseWorkflowAdded": false
+  },
+  "baseline": {
+    "canonical": {
+      "repository": "guigrigoli-design/lcm-eceme",
+      "ref": "main",
+      "commit": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+      "mergedPR": 32,
+      "rolloutHistory": "https://github.com/guigrigoli-design/lcm-eceme/pull/32#issuecomment-8112040983",
+      "alignmentHistory": "https://github.com/guigrigoli-design/lcm-eceme/pull/32#issuecomment-8112128772"
+    },
+    "sandbox": {
+      "repository": "guigrigoli-design/lcm-content-sandbox",
+      "ref": "main",
+      "commit": "fe1188dea41866db08af7be0b0d0e63a57c7a0de"
+    },
+    "administrativeDev": {
+      "candidatePR": 33,
+      "head": "dd659697825d71cb91a5d9769c45823e4a5114f9",
+      "draft": true,
+      "reviewCount": 0,
+      "scope": "historical evidence and DEV workflows only",
+      "bulkMergeRecommended": false,
+      "canonicalReaderSource": "49557aac3534b23d14f2f552bec2f67c8ac8eaf2",
+      "explicitSnapshotRebaseRequired": true,
+      "sourceBlobRecheck": [
+        {
+          "path": "scripts/public-assets.json",
+          "main": "658c55a07aac0876aecb549aa5acf158366324d2",
+          "source": "658c55a07aac0876aecb549aa5acf158366324d2",
+          "expected": "658c55a07aac0876aecb549aa5acf158366324d2",
+          "match": true
+        },
+        {
+          "path": "data_coordinators.json",
+          "main": "9e04d0f14a5d5588c6cfe8775063a24d4df86eb5",
+          "source": "9e04d0f14a5d5588c6cfe8775063a24d4df86eb5",
+          "expected": "9e04d0f14a5d5588c6cfe8775063a24d4df86eb5",
+          "match": true
+        },
+        {
+          "path": "data_news.json",
+          "main": "232d8dcf9978b2290093e2a97a3af857eb9e6fd3",
+          "source": "232d8dcf9978b2290093e2a97a3af857eb9e6fd3",
+          "expected": "232d8dcf9978b2290093e2a97a3af857eb9e6fd3",
+          "match": true
+        },
+        {
+          "path": "data_researchers.json",
+          "main": "811ca60d94990cb6dd118d6c1b6b8ced5b73766c",
+          "source": "811ca60d94990cb6dd118d6c1b6b8ced5b73766c",
+          "expected": "811ca60d94990cb6dd118d6c1b6b8ced5b73766c",
+          "match": true
+        },
+        {
+          "path": "data_domains.json",
+          "main": "b19817a4c65c4ea8fb3490ca24764c6560458a51",
+          "source": "b19817a4c65c4ea8fb3490ca24764c6560458a51",
+          "expected": "b19817a4c65c4ea8fb3490ca24764c6560458a51",
+          "match": true
+        },
+        {
+          "path": "data_ic.json",
+          "main": "43acb8a9a12255a24aaa32ae7f98b044e9e373b4",
+          "source": "43acb8a9a12255a24aaa32ae7f98b044e9e373b4",
+          "expected": "43acb8a9a12255a24aaa32ae7f98b044e9e373b4",
+          "match": true
+        },
+        {
+          "path": "data_emeriti.json",
+          "main": "f893fb00c0bc3e973f2d0c6ade7a76fd09447551",
+          "source": "f893fb00c0bc3e973f2d0c6ade7a76fd09447551",
+          "expected": "f893fb00c0bc3e973f2d0c6ade7a76fd09447551",
+          "match": true
+        },
+        {
+          "path": "data_publications.json",
+          "main": "6125fe2fe2e16b63b16cd2db698960af0cc524ee",
+          "source": "6125fe2fe2e16b63b16cd2db698960af0cc524ee",
+          "expected": "6125fe2fe2e16b63b16cd2db698960af0cc524ee",
+          "match": true
+        },
+        {
+          "path": "data_theses.json",
+          "main": "2374de46d3ed83d7e0e7b441b5551975c46bc0b6",
+          "source": "2374de46d3ed83d7e0e7b441b5551975c46bc0b6",
+          "expected": "2374de46d3ed83d7e0e7b441b5551975c46bc0b6",
+          "match": true
+        },
+        {
+          "path": "data_intro.json",
+          "main": "1bd1ed7b0a8572f80a4b4aecb50905a3b903cc22",
+          "source": "1bd1ed7b0a8572f80a4b4aecb50905a3b903cc22",
+          "expected": "1bd1ed7b0a8572f80a4b4aecb50905a3b903cc22",
+          "match": true
+        },
+        {
+          "path": "data_events.json",
+          "main": "94554661d28955df71544d034280fcb503fa7593",
+          "source": "94554661d28955df71544d034280fcb503fa7593",
+          "expected": "94554661d28955df71544d034280fcb503fa7593",
+          "match": true
+        }
+      ]
+    },
+    "publicBrowser": {
+      "url": "https://cienciasmilitares.org/",
+      "centralLink": "https://lcm-eceme-admin-prod.guigrigoli.workers.dev/",
+      "researcherEntryVisible": true,
+      "researcherAuthenticationTested": false,
+      "recordsURL": "https://cienciasmilitares.org/data_publications.json",
+      "total": 65,
+      "domains": {
+        "1": 24,
+        "2": 19,
+        "3": 22
+      },
+      "legacySubareaIdCount": 0
+    },
+    "pilot": {
+      "allowedFiles": [
+        "data_news.json",
+        "data_events.json"
+      ],
+      "gateBlob": "97ad041101881dac5d40f190fe9072dbf5eb2013",
+      "gatePath": "tools/content-review/gate.cjs",
+      "publicationOfOtherModulesNotAssessed": true
+    }
+  },
+  "observations": {
+    "dev": {
+      "observedAt": "2027-01-01T15:20:15.55786+00:00",
+      "method": "aggregate SELECT",
+      "users": 4,
+      "profiles": 3,
+      "activeAdministrators": 1,
+      "activeResearchers": 2,
+      "drafts": 16,
+      "versions": 17,
+      "activeDrafts": 0,
+      "activeApprovedProposals": 0,
+      "archiveEvents": 28,
+      "inviteAttempts": 2,
+      "publicationAuditRows": 5,
+      "rlsDisabledCount": 0,
+      "privilegedTableGrantsCount": 0,
+      "originalSingleAdministratorIndexRestored": true,
+      "temporaryReviewerAuthPreserved": true,
+      "temporaryReviewerProfileCount": 0,
+      "temporaryReviewerSessionCount": 0,
+      "verifiedMfaRetained": true,
+      "aggregateCountsNotUserByUserAttestation": true
+    },
+    "production": {
+      "projectStatus": "ACTIVE_HEALTHY",
+      "freshSQL": "UNAVAILABLE",
+      "freshSQLFailure": "INVALID_ARGUMENT (two attempts); no fresh SQL attestation",
+      "historicalAuditDate": "2026-12-27",
+      "historicalReference": "https://github.com/guigrigoli-design/lcm-eceme/pull/33#issuecomment-8124194893",
+      "historicalArchivedDrafts": 12,
+      "historicalVersions": 13,
+      "historicalActiveDrafts": 0,
+      "historicalActiveAdministrators": 1,
+      "historicalActiveResearcherAuthenticationNotTested": true
+    }
+  },
+  "evidence": [
+    {
+      "id": "17U1",
+      "repository": "guigrigoli-design/lcm-eceme",
+      "commit": "dd659697825d71cb91a5d9769c45823e4a5114f9",
+      "path": "03g17/dev-independent-review-live-receipt.json",
+      "blob": "618a3ad4cf5484ca5be844eea348bc6eb2a96244",
+      "level": "DEV_LIVE_TECHNICAL",
+      "verified": true
+    },
+    {
+      "id": "18A",
+      "repository": "guigrigoli-design/lcm-eceme",
+      "commit": "62a372f4d859ab74079aac81d1713f7311610a99",
+      "path": "03g18/preflight-receipt.json",
+      "blob": "7d2395f747df781cba9e5956297d742937a2903b",
+      "level": "LOCAL_SYNTHETIC",
+      "verified": true
+    },
+    {
+      "id": "18B5",
+      "repository": "guigrigoli-design/lcm-eceme",
+      "commit": "95b5961f2c522d5f007f72545c7245a42ce136b4",
+      "path": "03g18b/github-app-probe-credential-closure-receipt.json",
+      "blob": "25778f8359ee598384998813de9aa8ecbecd94ad",
+      "level": "SANDBOX_LIVE_HISTORICAL",
+      "verified": true
+    },
+    {
+      "id": "18C",
+      "repository": "guigrigoli-design/lcm-eceme",
+      "commit": "fb4b5675fddfaff99bae8cf03a578bb2d77476d3",
+      "path": "03g18c/readiness-receipt.json",
+      "blob": "6372f1fecf85b6b2ee08c6292ce2d8d703885990",
+      "level": "AUDIT_HISTORICAL",
+      "verified": true
+    },
+    {
+      "id": "18C_OBSERVATION",
+      "repository": "guigrigoli-design/lcm-eceme",
+      "commit": "fb4b5675fddfaff99bae8cf03a578bb2d77476d3",
+      "path": "03g18c/read-only-observation.json",
+      "blob": "8427f38b8873e5840545f210ee3c69cd3e02b6ad",
+      "level": "AUDIT_HISTORICAL",
+      "verified": true
+    },
+    {
+      "id": "18D",
+      "repository": "guigrigoli-design/lcm-eceme",
+      "commit": "3c4467bbb1a4ef4c1098def6a4c6e730658cfbd7",
+      "path": "03g18d/cloudflare-preview-receipt.json",
+      "blob": "2cabe3a46ed9f8c3044fd8f00a534de61f41d4e0",
+      "level": "SANDBOX_LIVE",
+      "verified": true
+    },
+    {
+      "id": "18E",
+      "repository": "guigrigoli-design/lcm-eceme",
+      "commit": "36c1a5bc2cbcc67e3807a33cab45aed4b60eadf9",
+      "path": "03g18e/README.md",
+      "blob": "5d5a4201bb6acf93657c01f12e54c9255c8ac3e4",
+      "level": "LOCAL_SYNTHETIC",
+      "verified": true
+    },
+    {
+      "id": "18F",
+      "repository": "guigrigoli-design/lcm-eceme",
+      "commit": "60b92db3e142a1157b2976a1731de7461733e39b",
+      "path": "03g18f/README.md",
+      "blob": "d68f57476d2eceeb0287962ce3d692ef84a25a06",
+      "level": "LOCAL_SYNTHETIC",
+      "verified": true
+    },
+    {
+      "id": "18F1",
+      "repository": "guigrigoli-design/lcm-content-sandbox",
+      "commit": "a21604e7e56e565507a95264b37eec5ecc0bcb1f",
+      "path": "03g18f1/api-readback-receipt.json",
+      "blob": "63c251ccf74a104804ed657c42ca2e26592831f5",
+      "level": "SANDBOX_LIVE",
+      "verified": true
+    },
+    {
+      "id": "18G",
+      "repository": "guigrigoli-design/lcm-content-sandbox",
+      "commit": "99e1b6ba834399b4e9f22ce9733fd8d8ad1cdb76",
+      "path": "03g18g/live-rehearsal-receipt.json",
+      "blob": "6b37b3804ad681a25d5e0b5ba80f28081536853c",
+      "level": "SANDBOX_LIVE",
+      "verified": true
+    },
+    {
+      "id": "18H",
+      "repository": "guigrigoli-design/lcm-content-sandbox",
+      "commit": "d02eb2a3cf61a519300c67d793a4f2cc2e36c40f",
+      "path": "03g18h/ruleset-observation-receipt.json",
+      "blob": "195ecf698844db04d894066a00070fa7d95ef570",
+      "level": "READ_ONLY_HISTORICAL",
+      "verified": true
+    },
+    {
+      "id": "18I",
+      "repository": "guigrigoli-design/lcm-content-sandbox",
+      "commit": "b9dc3745f44e7047c47aff7f033e15eebb401048",
+      "path": "03g18i/recovery-ci-receipt.json",
+      "blob": "c7487c6356d3e2e03d6622609641d72699a1229d",
+      "level": "LOCAL_CI",
+      "verified": true
+    },
+    {
+      "id": "18J",
+      "repository": "guigrigoli-design/lcm-content-sandbox",
+      "commit": "d937606ebc9592814bbd513e0707c5a236b368da",
+      "path": "03g18j/reconciliation-ci-receipt.json",
+      "blob": "521d12411bd3fa078f85bcd164a1e3649ea7caac",
+      "level": "LOCAL_CI_AND_READ_ONLY",
+      "verified": true
+    },
+    {
+      "id": "17_BRIDGE",
+      "repository": "guigrigoli-design/lcm-eceme",
+      "commit": "dd659697825d71cb91a5d9769c45823e4a5114f9",
+      "path": "03g17/dev-bridge-receipt.json",
+      "blob": "81f489f8b6dee657d6c9adb4c5f825ddc814e712",
+      "level": "DEV_LIVE_TECHNICAL",
+      "verified": true
+    },
+    {
+      "id": "17_CANONICAL_AUTH",
+      "repository": "guigrigoli-design/lcm-eceme",
+      "commit": "dd659697825d71cb91a5d9769c45823e4a5114f9",
+      "path": "03g17/dev-canonical-auth-live-receipt.json",
+      "blob": "c62f83c096407ed885559fa978ca284348c2a986",
+      "level": "DEV_LIVE_TECHNICAL",
+      "verified": true
+    },
+    {
+      "id": "18K",
+      "repository": "guigrigoli-design/lcm-content-sandbox",
+      "commit": "86caa58250364fb81abda73c257ebaa2de3b004b",
+      "path": "03g18k/ephemeral-live-final-receipt.json",
+      "blob": "8f02317c503fb3a4875731a90c3ccdb00ae0c24b",
+      "level": "SANDBOX_LIVE",
+      "verified": true
+    }
+  ],
+  "technicalFindings": [
+    {
+      "id": "17U1",
+      "scope": "DEV distinct test identities with MFA, approve/reject, archived; no human institutional review"
+    },
+    {
+      "id": "18A",
+      "scope": "56 local synthetic tests; signed sequence only"
+    },
+    {
+      "id": "18B5",
+      "scope": "Sandbox experimental App direct-main denial, draft PR; App removed, not operational identity; physical key erasure not verified"
+    },
+    {
+      "id": "18D",
+      "scope": "Sandbox private preview observed, not institutional candidate"
+    },
+    {
+      "id": "18E",
+      "scope": "134 local trace cases"
+    },
+    {
+      "id": "18F",
+      "scope": "152 local source-attestation cases"
+    },
+    {
+      "id": "18F1",
+      "scope": "Live sandbox API readback of two full versions; scoped read token revoked"
+    },
+    {
+      "id": "18G",
+      "scope": "Live synthetic merge, promotion and rollback in isolated sandbox, not main"
+    },
+    {
+      "id": "18H",
+      "scope": "Historical read-only ruleset observation, not complete effective enforcement"
+    },
+    {
+      "id": "18I",
+      "scope": "31 local CI recovery cases, SQLite"
+    },
+    {
+      "id": "18J",
+      "scope": "75 local CI reconciliation cases plus live read-only observations"
+    },
+    {
+      "id": "18K",
+      "scope": "Live sandbox merge denial HTTP 405 by general rule with ephemeral built-in token; workflow disarmed, PR #150 unmerged"
+    }
+  ],
+  "gates": [
+    {
+      "id": "ACTIVE_EDITORIAL_APPROVAL_REQUIRED",
+      "owner": "HUMAN",
+      "status": "OPEN",
+      "evidence_id": "17U1",
+      "observation": "Não existe proposta ativa aprovada no DEV; aprovação técnica arquivada não qualifica.",
+      "closure": "Aprovação humana independente vinculada ao rascunho, versão, digest do plano, autoria e base canônica.",
+      "release_blocking": true
+    },
+    {
+      "id": "OPERATIONAL_APP_NOT_PROVISIONED",
+      "owner": "AUTHORIZATION_AND_TECHNICAL",
+      "status": "OPEN",
+      "evidence_id": "18B5",
+      "observation": "App experimental encerrado; não equivale a integração operacional.",
+      "closure": "Autorizar e provisionar identidade dedicada com instalação e permissões mínimas; comprovar leitura/escrita restrita.",
+      "release_blocking": true
+    },
+    {
+      "id": "APP_MERGE_DENIAL_NOT_TESTED",
+      "owner": "TECHNICAL",
+      "status": "PARTIAL",
+      "evidence_id": "18K",
+      "observation": "HTTP 405 real no sandbox com token efêmero do Actions, não com o futuro App dedicado.",
+      "closure": "Testar negativamente a identidade operacional sob proteção efetiva, em alvo descartável; nunca sondar main real.",
+      "release_blocking": true
+    },
+    {
+      "id": "INSTITUTIONAL_APPROVAL_POLICY_BLOCKED",
+      "owner": "AUTHORIZATION_AND_TECHNICAL",
+      "status": "OPEN",
+      "evidence_id": "18H",
+      "observation": "Política institucional anteriormente observada não satisfaz a política planejada.",
+      "closure": "Auditar proteção efetiva e submeter proposta de reforço para autorização separada.",
+      "release_blocking": true
+    },
+    {
+      "id": "INDEPENDENT_GITHUB_APPROVAL_REQUIRED",
+      "owner": "AUTHORIZATION_AND_TECHNICAL",
+      "status": "OPEN",
+      "evidence_id": "18H",
+      "observation": "Regra institucional observada exigia zero aprovações.",
+      "closure": "Configurar e verificar ao menos uma aprovação independente sem bypass indevido, mediante autorização.",
+      "release_blocking": true
+    },
+    {
+      "id": "LAST_PUSH_APPROVAL_REQUIRED",
+      "owner": "AUTHORIZATION_AND_TECHNICAL",
+      "status": "OPEN",
+      "evidence_id": "18H",
+      "observation": "Aprovação do último push por terceiro não era exigida na regra observada.",
+      "closure": "Exigir e verificar aprovação por pessoa distinta de quem realizou o último push.",
+      "release_blocking": true
+    },
+    {
+      "id": "UP_TO_DATE_BRANCH_REQUIRED",
+      "owner": "AUTHORIZATION_AND_TECHNICAL",
+      "status": "OPEN",
+      "evidence_id": "18H",
+      "observation": "Strict checks não eram exigidos na regra institucional observada.",
+      "closure": "Exigir checks obrigatórios sobre base atual e comprovar proteção efetiva.",
+      "release_blocking": true
+    },
+    {
+      "id": "INDEPENDENT_GITHUB_REVIEW_REQUIRED",
+      "owner": "HUMAN",
+      "status": "OPEN",
+      "evidence_id": "18H",
+      "observation": "Não há revisão humana substantiva do candidato institucional atual.",
+      "closure": "Revisão independente sobre PR e head exatos, após qualquer alteração material.",
+      "release_blocking": true
+    },
+    {
+      "id": "EFFECTIVE_PROTECTION_UNCONFIRMED",
+      "owner": "TECHNICAL",
+      "status": "PARTIAL",
+      "evidence_id": "18K",
+      "observation": "Rulesets observados e negativa genérica em alvo isolado; não comprovam toda proteção institucional efetiva.",
+      "closure": "Inventário completo das regras, bypasses e checks realmente aplicáveis ao candidato.",
+      "release_blocking": true
+    },
+    {
+      "id": "PRIVATE_PREVIEW_REQUIRED",
+      "owner": "TECHNICAL",
+      "status": "PARTIAL",
+      "evidence_id": "18D",
+      "observation": "Preview isolado com barreira de autenticação e conta autorizada; sem teste de segunda conta não autorizada e sem candidato institucional.",
+      "closure": "Preview privado do artefato candidato exato; testar acesso autorizado e negativa sem autorização.",
+      "release_blocking": true
+    },
+    {
+      "id": "DEPLOYMENT_ATTESTATION_REQUIRED",
+      "owner": "TECHNICAL",
+      "status": "PARTIAL",
+      "evidence_id": "18F1",
+      "observation": "Readback API e comparação de bytes de duas versões sintéticas; não comprova metadados completos ou artefato institucional.",
+      "closure": "Atestar SHA-256 do artefato, build, commit, versão UUID integral, leitura remota e identidade do destino.",
+      "release_blocking": true
+    },
+    {
+      "id": "INTEGRATED_RELEASE_REHEARSAL_REQUIRED",
+      "owner": "TECHNICAL",
+      "status": "PARTIAL",
+      "evidence_id": "18G",
+      "observation": "Merge/promoção/rollback sintéticos reais em sandbox; recuperação e reconciliação locais em 18I/18J, sem escritor institucional operacional.",
+      "closure": "Ensaiar cadeia vinculada à proposta exata com adaptadores autorizados, reconciliação, recuperação e rollback.",
+      "release_blocking": true
+    },
+    {
+      "id": "PRODUCTION_AUTHORIZATION_REQUIRED",
+      "owner": "AUTHORIZATION",
+      "status": "OPEN",
+      "evidence_id": "18C",
+      "observation": "A autorização anterior de rollout público não cobre publicação editorial futura.",
+      "closure": "Autorização específica por ação de merge, upload e promoção/rollback real conforme gates.",
+      "release_blocking": true
+    }
+  ],
+  "additionalPrerequisites": [
+    {
+      "id": "FRESH_PRODUCTION_SQL",
+      "status": "OPEN",
+      "action": "Fresh authorized read-only aggregate audit before real release; do not infer state from project health."
+    },
+    {
+      "id": "CANONICAL_SNAPSHOT_REBASE",
+      "status": "OPEN",
+      "action": "Prepare explicit rebasing to canonical main for one candidate; preserve sealed historical snapshots."
+    },
+    {
+      "id": "RESEARCHER_AUTH_AND_INVITATIONS",
+      "status": "SEPARATE_TRACK_BLOCKED",
+      "action": "No invitation activation or user modifications; researcher entry visible, effective authenticated functionality not attested."
+    }
+  ],
+  "sequence": [
+    {
+      "stage": 1,
+      "requiresHumanReviewer": false,
+      "action": "Recover recent PROD read-only SQL attestation and prepare a documented ruleset strengthening proposal, without policy mutations."
+    },
+    {
+      "stage": 2,
+      "requiresHumanReviewer": false,
+      "action": "Prepare narrow news/events pilot on new canonical base; rebase snapshot explicitly and develop test-only adapters with fail-closed reconciliation."
+    },
+    {
+      "stage": 3,
+      "requiresHumanReviewer": false,
+      "action": "Prepare identity-scoped App plan and candidate preflight; execute provisioning, real tests, or rule changes only with applicable specific authorization."
+    },
+    {
+      "stage": 4,
+      "requiresHumanReviewer": true,
+      "action": "Obtain real independent editorial approval and GitHub review linked to exact active proposal and PR head; revalidate all controls."
+    },
+    {
+      "stage": 5,
+      "requiresHumanReviewer": true,
+      "action": "Authorize and run candidate-specific controlled release and rollback only after all applicable gates are closed by fresh evidence."
+    }
+  ],
+  "limits": [
+    "Historical, local and sandbox evidence is not institutional release approval.",
+    "This manifest never grants permission, enables endpoints, or invokes a mutating adapter.",
+    "No reactivation of invitations or second administrative profile."
+  ]
+}
