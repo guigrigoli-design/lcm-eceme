@@ -1,0 +1,68 @@
+name: 03G11 authenticated public alignment (synthetic only)
+on:
+  push:
+    branches: ['dev/03g10-prod-candidate']
+    paths: ['03g11/**', '.github/workflows/03g11-public-candidate.yml']
+permissions:
+  contents: read
+jobs:
+  aligned-candidate:
+    if: github.repository == 'guigrigoli-design/lcm-eceme' && github.repository_id == '1137151282' && github.ref == 'refs/heads/dev/03g10-prod-candidate'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      LCM_PREVIEW_MODE: production-candidate
+      LCM_PREVIEW_PRESENTATION: institutional
+      LCM_PREVIEW_INVITES: 'false'
+      LCM_RELEASE_BUILD: explicit-candidate-only
+      LCM_PREVIEW_URL: https://fskzxgkvblyltxkkjmqs.supabase.co
+      LCM_PREVIEW_PUBLIC_KEY: sb_publishable_SYNTHETIC_TEST_ONLY
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Reconcile exact active, main and approved classification revisions
+        run: |
+          set -eu
+          active=a1e5d618b290afd7f17442205b3daa987da31d01
+          canonical=1d04d278528f770bf098d28b4e778600e14f3c6b
+          approved=49557aac3534b23d14f2f552bec2f67c8ac8eaf2
+          test "$(git rev-parse refs/remotes/origin/main)" = "$canonical"
+          git merge-base --is-ancestor "$active" "$canonical"
+          test "$(git rev-list --count "$active..$canonical")" = 65
+          git worktree add --detach "$RUNNER_TEMP/lcm-active-public" "$active"
+          git worktree add --detach "$RUNNER_TEMP/lcm-aligned-public" "$canonical"
+          git worktree add --detach "$RUNNER_TEMP/lcm-classified-dev" "$approved"
+          node 03g11/public-alignment-preflight.cjs "$RUNNER_TEMP/lcm-aligned-public" "$RUNNER_TEMP/lcm-classified-dev" "$RUNNER_TEMP/lcm-alignment-overlay" > "$RUNNER_TEMP/03g11-preflight.json"
+          for f in index.html data_publications.json js/content-safety.js; do cp "$RUNNER_TEMP/lcm-alignment-overlay/$f" "$RUNNER_TEMP/lcm-aligned-public/$f"; done
+          test "$(git -C "$RUNNER_TEMP/lcm-aligned-public" diff --name-only | sort | tr '\n' ' ')" = 'data_publications.json index.html js/content-safety.js '
+          git -C "$RUNNER_TEMP/lcm-aligned-public" diff --check
+      - name: Rebuild static and authenticated distributions, using only synthetic key
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP/lcm-aligned-public"
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test
+          npm run build
+          npm run test:dist
+          npm run build:auth-preview
+          node scripts/test-auth-preview-dist.cjs
+          cd "$RUNNER_TEMP/lcm-active-public"
+          ln -s "$RUNNER_TEMP/lcm-aligned-public/node_modules" node_modules
+          npm run build:auth-preview
+          node scripts/test-auth-preview-dist.cjs
+      - name: Exercise authenticated candidate offline in desktop, tablet and mobile browsers
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP/lcm-aligned-public"
+          printf '@tailwind base;\n@tailwind components;\n@tailwind utilities;\n' > "$RUNNER_TEMP/lcm-tailwind-input.css"
+          ./node_modules/.bin/tailwindcss --input "$RUNNER_TEMP/lcm-tailwind-input.css" --content './dist-auth-release/index.html,./dist-auth-release/js/**/*.js' --output 03g11-test-tailwind.css --minify
+          npx playwright install --with-deps chromium
+          node "$GITHUB_WORKSPACE/03g11/authenticated-public-regression.cjs" "$RUNNER_TEMP/lcm-aligned-public" "$RUNNER_TEMP/lcm-active-public"
+      - name: Validate packaging without uploading or promoting
+        working-directory: ${{ runner.temp }}/lcm-aligned-public
+        run: npx --yes wrangler@4.171.1 deploy --dry-run --config wrangler.auth-release.jsonc

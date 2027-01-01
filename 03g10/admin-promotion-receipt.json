@@ -1,0 +1,89 @@
+{
+  "kind": "lcm-prod-admin-promotion-functional-receipt-v1",
+  "validatedAtLocal": "2026-12-18",
+  "timezone": "America/New_York",
+  "repository": "guigrigoli-design/lcm-eceme",
+  "branch": "dev/03g10-prod-candidate",
+  "uploadReceipt": "03g10/admin-upload-receipt.json",
+  "scope": {
+    "worker": "lcm-eceme-admin-prod",
+    "protectedUrl": "https://lcm-eceme-admin-prod.guigrigoli.workers.dev/",
+    "publicPortalPromotion": false,
+    "devChanges": false,
+    "publication": false,
+    "invitationChanges": false,
+    "credentialDisclosure": false
+  },
+  "promotion": {
+    "version": "65cd9068-3eb1-45db-b9d2-3532195499c7",
+    "trafficPercent": 100,
+    "status": "Ready",
+    "previousVersion": "75a01d30-bde4-4292-ba28-6c6b3bee6345",
+    "previousVersionRetained": true,
+    "observedInCloudflareDashboard": true,
+    "accessAllTraffic": true,
+    "previewsDisabled": true,
+    "customDomainsAndRoutes": 0
+  },
+  "authentication": {
+    "anonymousAccessRedirectedToCloudflareAccess": true,
+    "cloudflareAccessPassed": true,
+    "supabasePasswordChallengePassed": true,
+    "mfaInitiallyRejected": "Código inválido ou expirado.",
+    "mfaCompletedByHolder": true,
+    "administratorProfileValidated": true,
+    "connectedRevisionLoaded": true
+  },
+  "snapshotDigest": "444730cd316783eb04866e61cc5916adf214812a2118a57ef7090867387888c2",
+  "modulesReadOnly": {
+    "presentation": true,
+    "news": 2,
+    "events": 1,
+    "researchers": 43,
+    "coordinators": 5,
+    "emeriti": 1,
+    "officialDomains": 3,
+    "publications": 65,
+    "thesesAndWorks": 25,
+    "icAdvisors": 4,
+    "icDocuments": 3,
+    "icStudents": 2,
+    "governance": "connected preparation only, no submission"
+  },
+  "functionalTest": {
+    "dataset": "data_news.json",
+    "label": "[TESTE 03G.10] NÃO PUBLICAR — homologação de rascunho",
+    "fictionalNewRecordOnly": true,
+    "trilingual": true,
+    "initialDraftCount": 0,
+    "version1SavedAtLocal": "2026-12-18T10:06:13-05:00",
+    "version2SavedAtLocal": "2026-12-18T10:06:33-05:00",
+    "version2RecoveredAfterLocalDiscard": true,
+    "version2EditObserved": true,
+    "proposalValidated": true,
+    "proposalDigest": "1328c9d5421453e895bff6eab59440a0a4e2338185410cd2ac8fb27764f52ac8",
+    "archived": true,
+    "originalInventoryRestored": true,
+    "localChangesAfterTest": 0
+  },
+  "databaseReadOnlyVerification": {
+    "schema": "lcm_prod_drafts",
+    "versions": [
+      1,
+      2
+    ],
+    "uniqueVersionDigests": 2,
+    "markedTest": true,
+    "version2EditPersisted": true,
+    "archived": true,
+    "archiveEvents": 1,
+    "totalActiveDrafts": 0
+  },
+  "result": "APPROVED_FOR_RESTRICTED_ADMIN_DRAFT_OPERATIONS",
+  "limitations": [
+    "Real persistent create/edit/version/recover/archive tested on isolated news fixture, not writes to every module.",
+    "No public portal deployment or publishing, no invitation or account modification, no DEV changes. Independent review and formal approval remain required for publication.",
+    "No public portal baseline comparison made during this test; no public portal changes were performed."
+  ],
+  "next": "Preserve protected access; use real editorial drafts. Assess controlled publication and access/profile operations separately, without enabling them automatically."
+}

@@ -1,0 +1,25 @@
+{
+  "kind": "lcm-prod-admin-version-upload-receipt-v1",
+  "validatedAt": "2026-12-18T14:19:59Z",
+  "repository": "guigrigoli-design/lcm-eceme",
+  "branch": "dev/03g10-prod-candidate",
+  "commit": "21bf4194c1d6d1a1085516e14c64775058212510",
+  "workflowRun": 50313906845,
+  "job": 155198918717,
+  "worker": "lcm-eceme-admin-prod",
+  "uploadedVersion": "65cd9068-3eb1-45db-b9d2-3532195499c7",
+  "activeVersion": "75a01d30-bde4-4292-ba28-6c6b3bee6345",
+  "activePercentage": 100,
+  "candidatePercentage": 0,
+  "snapshotDigest": "444730cd316783eb04866e61cc5916adf214812a2118a57ef7090867387888c2",
+  "remoteChecks": {
+    "versionCountBefore": 2,
+    "versionCountAfter": 3,
+    "sixSecretNamesPreserved": true,
+    "previewsDisabled": true,
+    "accessAllTraffic": true,
+    "customDomainsAndRoutes": 0
+  },
+  "status": "UPLOADED_ONLY_NOT_DEPLOYED",
+  "next": "Separate authorization required for promotion on protected Worker and real authentication testing."
+}
