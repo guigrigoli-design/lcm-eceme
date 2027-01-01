@@ -1,0 +1,352 @@
+[
+  {
+    "path": "03g9b/dev-drafts/worker-store.cjs",
+    "commit": "792fe1c1e430b355a6667c0c3324b8bb05e9c3c8",
+    "source": "public",
+    "blob": "210df3c7abe65f2df9daa8f45ed08844921c5ddd",
+    "repo": "guigrigoli-design/lcm-eceme"
+  },
+  {
+    "path": "03g9c/dev-drafts/browser-client.js",
+    "commit": "792fe1c1e430b355a6667c0c3324b8bb05e9c3c8",
+    "source": "public",
+    "blob": "d2625a58865a29fe8218ecadf52b193a64780453",
+    "repo": "guigrigoli-design/lcm-eceme"
+  },
+  {
+    "path": "03g9c/dev-drafts/browser-ui.js",
+    "commit": "792fe1c1e430b355a6667c0c3324b8bb05e9c3c8",
+    "source": "public",
+    "blob": "8a5bbe17cac2dfa9df0f62399c71a06423cadb9a",
+    "repo": "guigrigoli-design/lcm-eceme"
+  },
+  {
+    "path": "03g17/pilot.cjs",
+    "commit": "dd659697825d71cb91a5d9769c45823e4a5114f9",
+    "source": "public",
+    "blob": "4f1d9f417a1a997e1c4e6e33ca24540e810967a7",
+    "repo": "guigrigoli-design/lcm-eceme"
+  },
+  {
+    "path": "03g17/publication-transport.cjs",
+    "commit": "dd659697825d71cb91a5d9769c45823e4a5114f9",
+    "source": "public",
+    "blob": "e4f334d1bac39a654b0888b14afca925ef134675",
+    "repo": "guigrigoli-design/lcm-eceme"
+  },
+  {
+    "path": "03g17/publication-service.cjs",
+    "commit": "dd659697825d71cb91a5d9769c45823e4a5114f9",
+    "source": "public",
+    "blob": "f3525051c95e8663856d232ed7fad2b4333614c6",
+    "repo": "guigrigoli-design/lcm-eceme"
+  },
+  {
+    "path": "03g17/publication-canonical-reader.cjs",
+    "commit": "dd659697825d71cb91a5d9769c45823e4a5114f9",
+    "source": "public",
+    "blob": "ec2b39fbedea19186c3e1f9c5cbcf2fed576d022",
+    "repo": "guigrigoli-design/lcm-eceme"
+  },
+  {
+    "path": "03g17/publication-canonical-reader-pins.cjs",
+    "commit": "dd659697825d71cb91a5d9769c45823e4a5114f9",
+    "source": "public",
+    "blob": "9ab089981bca8fc4a0ab7ae3a7314ac72fc222ac",
+    "repo": "guigrigoli-design/lcm-eceme"
+  },
+  {
+    "path": "03g17/publication-runtime.cjs",
+    "commit": "dd659697825d71cb91a5d9769c45823e4a5114f9",
+    "source": "public",
+    "blob": "b6a4b153ad432de1d9d4da14a64db8d69d651f28",
+    "repo": "guigrigoli-design/lcm-eceme"
+  },
+  {
+    "path": "03g17/publication-review-ui.js",
+    "commit": "dd659697825d71cb91a5d9769c45823e4a5114f9",
+    "source": "public",
+    "blob": "87cb0a154a6931f36cfdfd584ec508f51cd5eea0",
+    "repo": "guigrigoli-design/lcm-eceme"
+  },
+  {
+    "path": "03g17/publication-submission-ui.js",
+    "commit": "dd659697825d71cb91a5d9769c45823e4a5114f9",
+    "source": "public",
+    "blob": "1d57e261a2932166c1e22b7d95bf82325f8957ae",
+    "repo": "guigrigoli-design/lcm-eceme"
+  },
+  {
+    "path": "03g18q/observer-http.cjs",
+    "commit": "e591ff03758e5bada0d4678428df1ecb8df22deb",
+    "source": "public",
+    "blob": "2ce8824d387cbfad1af725d4e7abeb50e02becbc",
+    "repo": "guigrigoli-design/lcm-eceme"
+  },
+  {
+    "path": "03g18q/observer-worker.cjs",
+    "commit": "e591ff03758e5bada0d4678428df1ecb8df22deb",
+    "source": "public",
+    "blob": "268f55dafe0806671b3230a3e8a464fc0de1341b",
+    "repo": "guigrigoli-design/lcm-eceme"
+  },
+  {
+    "path": "03g18q/observer-browser.js",
+    "commit": "e591ff03758e5bada0d4678428df1ecb8df22deb",
+    "source": "public",
+    "blob": "be9de63e224a47ccda729996190294b8602f85a0",
+    "repo": "guigrigoli-design/lcm-eceme"
+  },
+  {
+    "path": "03g18q/prepare-private.cjs",
+    "commit": "e591ff03758e5bada0d4678428df1ecb8df22deb",
+    "source": "public",
+    "blob": "ef09701f03e338d55fc9ee8305255600473497d4",
+    "repo": "guigrigoli-design/lcm-eceme"
+  },
+  {
+    "path": "03g18q/source-pins.json",
+    "commit": "e591ff03758e5bada0d4678428df1ecb8df22deb",
+    "source": "public",
+    "blob": "9b75f94118986dd6a34659caf1b3a9200cc200be",
+    "repo": "guigrigoli-design/lcm-eceme"
+  },
+  {
+    "path": "03g18q/fixture.cjs",
+    "commit": "e591ff03758e5bada0d4678428df1ecb8df22deb",
+    "source": "public",
+    "blob": "20c6b3013b7e425de77bcc85dd756e243d740742",
+    "repo": "guigrigoli-design/lcm-eceme"
+  },
+  {
+    "path": "03g18q/browser-unit.test.cjs",
+    "commit": "e591ff03758e5bada0d4678428df1ecb8df22deb",
+    "source": "public",
+    "blob": "8cb58e339a557e32b69d4e72b91196dea44e683a",
+    "repo": "guigrigoli-design/lcm-eceme"
+  },
+  {
+    "path": "03g18q/browser-fixture.cjs",
+    "commit": "e591ff03758e5bada0d4678428df1ecb8df22deb",
+    "source": "public",
+    "blob": "805d8b035b88156cdfb5c7276250019c8cf76f88",
+    "repo": "guigrigoli-design/lcm-eceme"
+  },
+  {
+    "path": "03g18q/browser-test.py",
+    "commit": "e591ff03758e5bada0d4678428df1ecb8df22deb",
+    "source": "public",
+    "blob": "f658d046e568f6bcec4b25c07aa4f1f0e859a146",
+    "repo": "guigrigoli-design/lcm-eceme"
+  },
+  {
+    "path": "03g18q/observer-http.test.cjs",
+    "commit": "e591ff03758e5bada0d4678428df1ecb8df22deb",
+    "source": "public",
+    "blob": "8e862ffd73b70501b4148cdaeeb36c99f12c7683",
+    "repo": "guigrigoli-design/lcm-eceme"
+  },
+  {
+    "path": "scripts/protected-dev-runtime.json",
+    "commit": "49557aac3534b23d14f2f552bec2f67c8ac8eaf2",
+    "source": "public",
+    "blob": "f612a689670e0eff1064af5e0aea97037ff8407d",
+    "repo": "guigrigoli-design/lcm-eceme"
+  },
+  {
+    "source": "sandbox",
+    "repo": "guigrigoli-design/lcm-content-sandbox",
+    "commit": "52ec60d855f08564db9512d34c5edcb61cff3d1c",
+    "path": "tools/admin-center/model.cjs",
+    "blob": "ea62b84ebbe6d7d7e869d44a1d78d2dc71e78eff"
+  },
+  {
+    "source": "sandbox",
+    "repo": "guigrigoli-design/lcm-content-sandbox",
+    "commit": "52ec60d855f08564db9512d34c5edcb61cff3d1c",
+    "path": "tools/academic-catalog/model.cjs",
+    "blob": "4687e98f56732670ac851d01bff00db80cefeb96"
+  },
+  {
+    "source": "sandbox",
+    "repo": "guigrigoli-design/lcm-content-sandbox",
+    "commit": "52ec60d855f08564db9512d34c5edcb61cff3d1c",
+    "path": "tools/member-catalog/model.cjs",
+    "blob": "d578c4cbd005ff9000da82f47b932d955f8b8d04"
+  },
+  {
+    "source": "sandbox",
+    "repo": "guigrigoli-design/lcm-content-sandbox",
+    "commit": "52ec60d855f08564db9512d34c5edcb61cff3d1c",
+    "path": "tools/research-structure/model.cjs",
+    "blob": "08177e757287c71eefb79305f03b00a3277b823d"
+  },
+  {
+    "source": "sandbox",
+    "repo": "guigrigoli-design/lcm-content-sandbox",
+    "commit": "52ec60d855f08564db9512d34c5edcb61cff3d1c",
+    "path": "tools/ic-catalog/model.cjs",
+    "blob": "c41cbd48bbffb746c6460ab4c1365971e5866387"
+  },
+  {
+    "source": "sandbox",
+    "repo": "guigrigoli-design/lcm-content-sandbox",
+    "commit": "52ec60d855f08564db9512d34c5edcb61cff3d1c",
+    "path": "tools/institutional-content/model.cjs",
+    "blob": "598ed9928182dbd4841ab3ecc00e84961ff52c1d"
+  },
+  {
+    "source": "sandbox",
+    "repo": "guigrigoli-design/lcm-content-sandbox",
+    "commit": "52ec60d855f08564db9512d34c5edcb61cff3d1c",
+    "path": "tools/admin-center/institutional-mount.js",
+    "blob": "74b16719fc8685de449ae58a076a8c993fd17b15"
+  },
+  {
+    "source": "sandbox",
+    "repo": "guigrigoli-design/lcm-content-sandbox",
+    "commit": "52ec60d855f08564db9512d34c5edcb61cff3d1c",
+    "path": "tools/admin-center/institutional-session.js",
+    "blob": "5de19319a4d8a513cd8e27e5fb0d278247866f85"
+  },
+  {
+    "source": "sandbox",
+    "repo": "guigrigoli-design/lcm-content-sandbox",
+    "commit": "52ec60d855f08564db9512d34c5edcb61cff3d1c",
+    "path": "js/content-safety.js",
+    "blob": "84f1d1a275ba86bc79a9a6464b2c7511b32ae274"
+  },
+  {
+    "source": "sandbox",
+    "repo": "guigrigoli-design/lcm-content-sandbox",
+    "commit": "52ec60d855f08564db9512d34c5edcb61cff3d1c",
+    "path": "tools/admin-center/fixtures.js",
+    "blob": "446bfa0c1dd6856301323d95d77e2433b8a8db08"
+  },
+  {
+    "source": "sandbox",
+    "repo": "guigrigoli-design/lcm-content-sandbox",
+    "commit": "52ec60d855f08564db9512d34c5edcb61cff3d1c",
+    "path": "tools/admin-center/connected-client.js",
+    "blob": "ca718ed2ee8ed7a2479d5ee99f3c17dbbf5a04aa"
+  },
+  {
+    "source": "sandbox",
+    "repo": "guigrigoli-design/lcm-content-sandbox",
+    "commit": "52ec60d855f08564db9512d34c5edcb61cff3d1c",
+    "path": "tools/admin-center/dev-transport.js",
+    "blob": "64ee2efd2dc01ff076b2728852c230370435cacf"
+  },
+  {
+    "source": "sandbox",
+    "repo": "guigrigoli-design/lcm-content-sandbox",
+    "commit": "52ec60d855f08564db9512d34c5edcb61cff3d1c",
+    "path": "tools/admin-center/editor.js",
+    "blob": "50e8d9ae1d23932860590d2435221a1d6320ae3f"
+  },
+  {
+    "source": "sandbox",
+    "repo": "guigrigoli-design/lcm-content-sandbox",
+    "commit": "52ec60d855f08564db9512d34c5edcb61cff3d1c",
+    "path": "tools/admin-center/institutional-dev-client.js",
+    "blob": "e6500be51aba44f0dc9189a27b00fb86d33a085c"
+  },
+  {
+    "source": "sandbox",
+    "repo": "guigrigoli-design/lcm-content-sandbox",
+    "commit": "52ec60d855f08564db9512d34c5edcb61cff3d1c",
+    "path": "tools/admin-center/institutional-panel.html",
+    "blob": "a923d3c09c4a0c90b7c23b8a60213881ad7b7681"
+  },
+  {
+    "source": "sandbox",
+    "repo": "guigrigoli-design/lcm-content-sandbox",
+    "commit": "52ec60d855f08564db9512d34c5edcb61cff3d1c",
+    "path": "tools/migration/compose-admin-dev.cjs",
+    "blob": "db1f36f8309787ec288cb186503e4fb13cbc4913"
+  },
+  {
+    "source": "sandbox",
+    "repo": "guigrigoli-design/lcm-content-sandbox",
+    "commit": "52ec60d855f08564db9512d34c5edcb61cff3d1c",
+    "path": "tools/migration/compose-admin-local.cjs",
+    "blob": "c3f1f7b6a7f410f79844389d2cb2a22617ae6f7d"
+  },
+  {
+    "source": "sandbox",
+    "repo": "guigrigoli-design/lcm-content-sandbox",
+    "commit": "52ec60d855f08564db9512d34c5edcb61cff3d1c",
+    "path": "tools/academic-catalog/fixtures.js",
+    "blob": "e4d380161f723a6db10237ed3084b7af5b7b5637"
+  },
+  {
+    "source": "sandbox",
+    "repo": "guigrigoli-design/lcm-content-sandbox",
+    "commit": "52ec60d855f08564db9512d34c5edcb61cff3d1c",
+    "path": "tools/member-catalog/fixtures.js",
+    "blob": "c4781c01ea1e99feb2ac156403fefc8bbf67e5ee"
+  },
+  {
+    "source": "sandbox",
+    "repo": "guigrigoli-design/lcm-content-sandbox",
+    "commit": "52ec60d855f08564db9512d34c5edcb61cff3d1c",
+    "path": "tools/research-structure/fixtures.js",
+    "blob": "cdb6f8f05e92dd37318099cd31d7986aba9ad1b4"
+  },
+  {
+    "source": "sandbox",
+    "repo": "guigrigoli-design/lcm-content-sandbox",
+    "commit": "52ec60d855f08564db9512d34c5edcb61cff3d1c",
+    "path": "tools/ic-catalog/fixtures.js",
+    "blob": "b12e999650e3791c1011c75101cfea58909e4fdf"
+  },
+  {
+    "source": "sandbox",
+    "repo": "guigrigoli-design/lcm-content-sandbox",
+    "commit": "52ec60d855f08564db9512d34c5edcb61cff3d1c",
+    "path": "tools/institutional-content/fixtures.js",
+    "blob": "ebb1ceb48fecef44adc8279250d5fc4412699f75"
+  },
+  {
+    "source": "host",
+    "repo": "guigrigoli-design/lcm-eceme",
+    "commit": "49557aac3534b23d14f2f552bec2f67c8ac8eaf2",
+    "path": "auth-dev.html",
+    "blob": "8df353cea7656d312de5dd35efd45ac92284dfde"
+  },
+  {
+    "source": "host",
+    "repo": "guigrigoli-design/lcm-eceme",
+    "commit": "49557aac3534b23d14f2f552bec2f67c8ac8eaf2",
+    "path": "js/auth-dev-page.js",
+    "blob": "a61e753c0ee7a10668fb573cbdacd01463761e70"
+  },
+  {
+    "source": "host",
+    "repo": "guigrigoli-design/lcm-eceme",
+    "commit": "49557aac3534b23d14f2f552bec2f67c8ac8eaf2",
+    "path": "js/lcm-auth.js",
+    "blob": "d253464dfb632fb5932424e112386312159bf5ad"
+  },
+  {
+    "source": "host",
+    "repo": "guigrigoli-design/lcm-eceme",
+    "commit": "49557aac3534b23d14f2f552bec2f67c8ac8eaf2",
+    "path": "js/auth-i18n.js",
+    "blob": "0d8404ab1e359130dc35aecfbe95e75b3307da1e"
+  },
+  {
+    "source": "host",
+    "repo": "guigrigoli-design/lcm-eceme",
+    "commit": "49557aac3534b23d14f2f552bec2f67c8ac8eaf2",
+    "path": "scripts/build-operational-dev.cjs",
+    "blob": "f5d8f7dac765f8cf00dd4700c2c7a416f8b26bd4"
+  },
+  {
+    "source": "sandbox",
+    "repo": "guigrigoli-design/lcm-content-sandbox",
+    "path": "tools/admin-center/polish-interface.cjs",
+    "blob": "3e2547b83df6689fb480944a8cf98f18587d0591",
+    "retrieval": "blob"
+  }
+]
