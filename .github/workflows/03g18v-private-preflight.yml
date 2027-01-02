@@ -1,0 +1,25 @@
+name: LCM 03G.18V private preparation runner (no upload)
+on:
+  push:
+    branches: ['dev/03g18v-private-preflight']
+    paths: ['03g18v/**','.github/workflows/03g18v-private-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  no-upload:
+    if: github.repository == 'guigrigoli-design/lcm-eceme' && github.repository_id == '1137151282'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test 03g18v/private-preflight.test.cjs 03g18u/prepare-operational.test.cjs
+      - name: Reassemble private candidate without deployment credentials
+        env:
+          LCM_18V_MODE: explicit-ci-no-upload
+        run: node 03g18v/private-preflight.cjs
