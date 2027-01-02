@@ -1,0 +1,98 @@
+{
+  "package": "03G.18U",
+  "status": "LOCAL_OPERATIONAL_PREFLIGHT_PASSED_SCOPED_CREDENTIAL_BINDING_PENDING",
+  "testedCommit": "c9f305cc1f34504f4da1ae535f7bcbd92b9d780c",
+  "canonicalMain": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+  "operationalIntegration": "507d97ae5b3053d221113faa400110fc379dce3b",
+  "run": 53237769843,
+  "job": 164865693306,
+  "qualityRun": 53237769786,
+  "completedAtUtc": "2027-01-02T02:47:33.9872152Z",
+  "results": {
+    "unitTests": 16,
+    "passed": 16,
+    "failed": 0,
+    "quality": "success",
+    "chromium": "success",
+    "workerd": "success",
+    "wranglerDryRun": "success twice",
+    "preparation": {
+      "mode": "rehearsal",
+      "assetFiles": 108,
+      "directories": 5,
+      "normalizedAssetDigest": "7daba188987e47fff15fd021323d9bfbb655bdf956f7c834e019117da1cbeeb8",
+      "serverFiles": 66,
+      "serverUnchanged": true,
+      "changedAssets": [
+        "js/auth-dev-config.js"
+      ],
+      "snapshotDigest": "431f3a5f9ce5f716cd8a83d1d4db19557ee4010043f5ce36970b3e12a164e943",
+      "privateCredentialsInReport": false,
+      "observerEnabled": false,
+      "publicationReviewEnabled": false,
+      "invitesEnabled": false,
+      "profileWritesEnabled": false,
+      "candidateTarget": "lcm-eceme-dev",
+      "configTarget": "lcm-03g18u-local-only",
+      "previewUrls": false,
+      "requiredRuntimeSecrets": 8,
+      "keepVars": true,
+      "upload": false,
+      "promotion": false
+    },
+    "realCredentialNotUsed": true
+  },
+  "readOnlyAudit": {
+    "worker": "lcm-eceme-dev",
+    "activeVersionShort": "6ae7e594",
+    "trafficPercent": 100,
+    "rollbackTargetConfirmedByShortId": true,
+    "fullUuidNotRecoveredFromClipboard": true,
+    "existingBuildToken": {
+      "name": "Workers Builds - 2026-12-15 22:26",
+      "permissionsCount": 27,
+      "includesWorkersScriptsRoutesAndOtherAccountResources": true,
+      "usedByCurrentBuild": true,
+      "doNotUseForNewUpload": true
+    },
+    "existingDedicatedToken": {
+      "name": "LCM-DEV-Wrangler-Scoped",
+      "status": "Active",
+      "policy": "Individual Workers Editor",
+      "resource": "lcm-eceme-dev",
+      "scopeConfirmed": true,
+      "secretValueNotRead": true,
+      "notListedInWorkersBuildTokenSelector": true
+    },
+    "github": {
+      "devRestrictedEnvironmentPresent": false,
+      "repositorySecretsPresent": false,
+      "prodEnvironmentsNotInspected": true
+    },
+    "supabaseDev": {
+      "vaultMetadataReadOnly": true,
+      "matchingCloudflareWranglerOrTokenSecretNames": 0,
+      "valuesNotRead": true
+    },
+    "changes": {
+      "main": false,
+      "integration": false,
+      "cloudflare": false,
+      "supabase": false,
+      "prod": false,
+      "users": false,
+      "invites": false,
+      "upload": false,
+      "promotion": false
+    }
+  },
+  "next": {
+    "privatePrepareWithExistingPublishableKeyWithoutUpload": true,
+    "existingScopedTokenSecureBindingUnconfirmed": true,
+    "uploadBlockedUntilPrivatePreparationAndScopedCredentialAvailable": true,
+    "doNotCreateOrRotateCredentialsWithoutAuthorization": true,
+    "observerDisabled": true,
+    "publicationReviewDisabledInCandidate": true,
+    "publicationRemainsBlocked": true
+  }
+}
