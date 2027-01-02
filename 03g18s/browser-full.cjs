@@ -8,7 +8,7 @@ const {fixture,bearer,access,D,ORIGIN,AUTH,ROUTE,NOW}=require(path.join(q,"03g18
 const {KEY}=require("./full-bundle.cjs");
 const mime={".html":"text/html",".css":"text/css",".js":"text/javascript",".json":"application/json",".png":"image/png",".woff2":"font/woff2",".woff":"font/woff",".svg":"image/svg+xml"};
 const uid=JSON.parse(Buffer.from(bearer().split(".")[1],"base64url")).sub;
-const user={id:uid,aud:"authenticated",role:"authenticated",email:"fixture@example.invalid",created_at:"2026-01-01T00:00:00Z",app_metadata:{provider:"email",providers:["email"]},user_metadata:{},factors:[]};
+const user={id:uid,aud:"authenticated",role:"authenticated",is_anonymous:false,email:"fixture@example.invalid",created_at:"2026-01-01T00:00:00Z",app_metadata:{provider:"email",providers:["email"]},user_metadata:{},factors:[]};
 async function main(){
  const f=await fixture(),snapshot=JSON.parse(fs.readFileSync(path.join(root,"private-server/snapshot.json"))),{createWorker}=require(path.join(root,"tools/dev-worker/runtime.cjs")),worker=createWorker(snapshot),env={...f.env,LCM_DEV_SNAPSHOT_DIGEST:snapshot.snapshotDigest,LCM_DEV_PUBLICATION_MODE:"disabled"};
  const browser=await chromium.launch({headless:true}),context=await browser.newContext({serviceWorkers:"block"}),page=await context.newPage(),errors=[],unexpected=[],authCalls=[],observations=[];
@@ -48,7 +48,18 @@ async function main(){
  try{
   await context.route("**/*",r=>resolve(r).catch(async()=>{unexpected.push("ROUTE_ASSERTION");await r.abort().catch(()=>{});}));
   await page.clock.setFixedTime(new Date(NOW*1000));
-  phase="navigation";await page.goto(ORIGIN+"/auth-dev.html?lang=pt");
+  await page.addInitScript(()=>{
+    const trace=[];Object.defineProperty(globalThis,"__lcmTestTrace",{value:trace});
+    let factory;
+    Object.defineProperty(globalThis,"createLcmAuthController",{configurable:true,get(){return factory;},set(original){
+     factory=(client,notify,diagnostic)=>{
+      const aal=client.auth.mfa.getAuthenticatorAssuranceLevel.bind(client.auth.mfa);
+      client.auth.mfa.getAuthenticatorAssuranceLevel=async(...args)=>{try{const r=await aal(...args);trace.push({step:"aal",current:r.data?.currentLevel??null,next:r.data?.nextLevel??null,error:r.error?.name??null});return r;}catch(e){trace.push({step:"aal-error",error:e.name});throw e;}};
+      return original(client,s=>{trace.push({step:"phase",phase:s.phase,role:s.profile?.role??null,hasError:!!s.error});return notify(s);},d=>{trace.push({step:"diagnostic",stage:d.stage,code:d.code});if(diagnostic)diagnostic(d);});
+     };
+    }});
+   });
+   phase="navigation";await page.goto(ORIGIN+"/auth-dev.html?lang=pt");
   const panel=page.locator("#observer-read-only-panel"),field=panel.getByLabel("Identificador da proposta"),button=panel.getByRole("button",{name:"Consultar proposta"}),status=panel.getByRole("status");
   assert.equal(await panel.isVisible(),false);assert.equal(await page.locator("#admin-invite").isVisible(),false);
   phase="login";await page.locator("#email").fill("fixture@example.invalid");await page.locator("#password").fill("fixture-only-password");await page.locator("#login").getByRole("button",{name:"Entrar",exact:true}).click();
@@ -63,6 +74,6 @@ async function main(){
   assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
   assert.equal(observations.length,2);assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
   console.log("LCM_18S_CHROMIUM_PASS real_sdk real_controller no_external_network logout_inflight read_only");
- }catch(e){console.error("LCM_18S_BROWSER_DIAGNOSTIC",JSON.stringify({phase,authCalls,observations:observations.length,errors,unexpected}));throw e;}finally{if(release)release();await browser.close();}
+ }catch(e){const trace=await page.evaluate(()=>({trace:globalThis.__lcmTestTrace??[],sectionMounted:document.getElementById("institutional-admin")?.dataset.mounted??null,sectionHidden:document.getElementById("institutional-admin")?.hidden??null,observerHidden:document.getElementById("observer-read-only-panel")?.hidden??null,authorizedHidden:document.getElementById("authorized")?.hidden??null})).catch(()=>null);console.error("LCM_18S_BROWSER_DIAGNOSTIC",JSON.stringify({phase,authCalls,observations:observations.length,errors,unexpected,trace}));throw e;}finally{if(release)release();await browser.close();}
 }
 main().catch(e=>{console.error("LCM_18S_CHROMIUM_FAILED",e.name);process.exitCode=1;});
