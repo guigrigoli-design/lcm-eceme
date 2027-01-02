@@ -2,7 +2,9 @@ const fs=require("node:fs"),path=require("node:path"),assert=require("node:asser
 const root=path.resolve(__dirname,".."),prod=path.join(root,"dist");
 const mode=process.env.LCM_PREVIEW_MODE||"local-test",url=process.env.LCM_PREVIEW_URL,key=process.env.LCM_PREVIEW_PUBLIC_KEY;
 assert.ok(url&&key,"Set preview URL and public key");
-const inviteFlag=process.env.LCM_PREVIEW_INVITES||"false",presentation=process.env.LCM_PREVIEW_PRESENTATION||"testing";
+const inviteFlag=process.env.LCM_PREVIEW_INVITES||"false",presentation=process.env.LCM_PREVIEW_PRESENTATION||"testing",profilesReadOnly=process.env.LCM_PREVIEW_PROFILES_READONLY||"false";
+assert.ok(["true","false"].includes(profilesReadOnly),"Invalid profiles read-only flag");
+assert.ok(profilesReadOnly==="false"||mode==="development","Profile read-only operational flag restricted to DEV");
 assert.ok(["testing","institutional"].includes(presentation),"Invalid presentation");
 const out=path.join(root,mode==="production-candidate"?"dist-auth-release":"dist-auth-preview");
 assert.ok(["true","false"].includes(inviteFlag),"Invalid invite flag");
@@ -33,7 +35,7 @@ for(const f of ["auth-dev.html","auth-dev.css","js/lcm-auth.js","js/auth-i18n.js
 copy("node_modules/@supabase/supabase-js/dist/umd/supabase.js","vendor/supabase.js");
 const lic=path.join(root,"node_modules/@supabase/supabase-js");
 for(const name of fs.readdirSync(lic).filter(s=>/^(LICENSE|LICENCE|NOTICE|COPYING)(\.|$)/i.test(s)))if(fs.statSync(path.join(lic,name)).isFile())copy("node_modules/@supabase/supabase-js/"+name,"vendor/licenses/supabase-"+name);
-fs.writeFileSync(path.join(out,"js/auth-dev-config.js"),"window.LCM_DEV_AUTH=Object.freeze("+JSON.stringify({url:u.origin,publishableKey:key,environment:mode,presentation,invitesEnabled:inviteFlag==="true"})+");\n");
+fs.writeFileSync(path.join(out,"js/auth-dev-config.js"),"window.LCM_DEV_AUTH=Object.freeze("+JSON.stringify({url:u.origin,publishableKey:key,environment:mode,presentation,invitesEnabled:inviteFlag==="true",...(profilesReadOnly==="true"?{profileWritesEnabled:false}:{})})+");\n");
 const app=path.join(out,"js/app_core.js");let source=fs.readFileSync(app,"utf8");
 const needle='<p class="mb-6">${copy[2]}</p>';
 assert.equal(source.split(needle).length,2,"Maintenance link insertion anchor changed");

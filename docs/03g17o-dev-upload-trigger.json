@@ -1,0 +1,10 @@
+{
+  "package": "03G.17O",
+  "worker": "lcm-eceme-dev",
+  "candidate": "4f5e93e648cf34f3814d86fba306259dbc667211",
+  "uploadOnly": true,
+  "trafficPromotion": false,
+  "previewEnabled": false,
+  "publicationEnabled": false,
+  "secretValueInRepository": false
+}

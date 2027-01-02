@@ -1,0 +1,74 @@
+name: DEV draft persistence candidate (isolated)
+on:
+  push:
+    branches: ['integration/03g9b-dev-drafts']
+permissions:
+  contents: read
+jobs:
+  candidate:
+    if: github.repository == 'guigrigoli-design/lcm-eceme' && github.repository_id == '1137151282'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: disposable-ci
+          POSTGRES_DB: lcm_drafts_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d lcm_drafts_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test 03g9b/tests/dev-draft-store.test.cjs
+      - name: Validate DDL, denial, versioning and archive in disposable database
+        env:
+          PGPASSWORD: disposable-ci
+          PGHOST: localhost
+          PGPORT: '5432'
+          PGUSER: postgres
+          PGDATABASE: lcm_drafts_test
+        run: |
+          psql -v ON_ERROR_STOP=1 -f 03g9b/tests/postgres-fixture.sql
+          psql -v ON_ERROR_STOP=1 -f 03g9b/dev-drafts/storage-candidate.sql
+          psql -v ON_ERROR_STOP=1 -f 03g9b/tests/postgres-drafts.sql
+  connected:
+    if: github.repository == 'guigrigoli-design/lcm-eceme' && github.repository_id == '1137151282'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Materialize only pinned public sandbox code and synthetic fixtures
+        run: |
+          set -eu
+          for pair in "source:52ec60d855f08564db9512d34c5edcb61cff3d1c" "stage:57a997f165762295dbe2ca97a23afa4d3e3d5c4b"; do
+            label="${pair%%:*}"
+            revision="${pair#*:}"
+            d="$RUNNER_TEMP/lcm-drafts-$label"
+            git init --quiet "$d"
+            git -C "$d" fetch --no-tags --depth=1 https://github.com/guigrigoli-design/lcm-content-sandbox.git "$revision"
+            git -C "$d" checkout --quiet --detach FETCH_HEAD
+            test "$(git -C "$d" rev-parse HEAD)" = "$revision"
+          done
+          echo "LCM_TEST_SANDBOX_SOURCE=$RUNNER_TEMP/lcm-drafts-source" >> "$GITHUB_ENV"
+          echo "LCM_TEST_SANDBOX_STAGE=$RUNNER_TEMP/lcm-drafts-stage" >> "$GITHUB_ENV"
+          echo "LCM_TEST_HOST_GIT=1" >> "$GITHUB_ENV"
+      - run: node --test 03g9c/tests/connected-drafts.test.cjs
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: node 03g9c/tests/browser-drafts.cjs

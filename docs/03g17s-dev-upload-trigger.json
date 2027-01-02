@@ -1,0 +1,13 @@
+{
+  "package": "03G.17S",
+  "date": "2026-12-28",
+  "target": "lcm-eceme-dev",
+  "candidate": "4d963d9cee879139af375eafd21324a09245548f",
+  "operation": "versions upload only; preserve existing seven Worker secrets; no new secret transfer",
+  "promotion": false,
+  "productionModified": false,
+  "devDatabaseModified": false,
+  "requiredSecretsObservedInDashboard": 7,
+  "previousActiveVersion": "d56ef1c7",
+  "status": "TRIGGER_PREPARED; VERSION_UPLOAD_NOT_CONFIRMED"
+}

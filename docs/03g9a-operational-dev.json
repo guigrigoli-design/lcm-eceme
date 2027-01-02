@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "stage": "03g9a-operational-dev",
+  "target": {
+    "environment": "DEV",
+    "worker": "lcm-eceme-dev",
+    "origin": "https://lcm-eceme-dev.guigrigoli.workers.dev",
+    "supabaseProject": "myfgimscxvczmkhxunij"
+  },
+  "source": {
+    "siteRepo": "guigrigoli-design/lcm-eceme",
+    "base": "1d04d278528f770bf098d28b4e778600e14f3c6b",
+    "classificationRepo": "guigrigoli-design/lcm-content-sandbox",
+    "classificationCommit": "57a997f165762295dbe2ca97a23afa4d3e3d5c4b",
+    "classificationBlob": "f01e62ef9a756ce9a54fb5b96ec40a1c7f97314f",
+    "sourcePublicationsBlob": "86c08a59f6712cf079edae94915d67780f5b7a85",
+    "sourceValidatorBlob": "6ec05dcfd6bd06e579b8b2e2fa9133f1d6e496aa",
+    "targetValidatorBlob": "84f1d1a275ba86bc79a9a6464b2c7511b32ae274",
+    "expectedPublicDigest": "87d38dbea5fc1ec77ed8fada6d7c3a45f98416a710e2e31abbd033788a6446ec"
+  },
+  "public": {
+    "assets": 79,
+    "images": 56,
+    "rows": 65,
+    "domainCounts": {
+      "1": 24,
+      "2": 19,
+      "3": 22
+    },
+    "metadataPreserved": true,
+    "changes": [
+      "data_publications.json",
+      "js/content-safety.js"
+    ]
+  },
+  "activation": {
+    "confirmedTarget": "DEV protected",
+    "reviewIndependentOfDevPreparation": true,
+    "invitesEnabled": false,
+    "profileWritesEnabled": false,
+    "editorialWritesEnabled": false,
+    "productionExcluded": true,
+    "workerDeployment": "not-authorized-until-target-configuration-verified",
+    "authRealVerified": false
+  },
+  "historical": {
+    "supabaseProjectStatus": "ACTIVE_HEALTHY",
+    "migrations": 5,
+    "existingLcmTables": 3,
+    "adminSessionRpcAuthenticated": true,
+    "adminSessionRpcAnon": false,
+    "visual95NotSelected": true
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "stage": "03G9B",
+  "target": "LCM-ECEME-DEV",
+  "project": "myfgimscxvczmkhxunij",
+  "migration": {
+    "version": "20261217032404",
+    "name": "lcm_dev_drafts_storage_03g9b",
+    "source": "03g9b/dev-drafts/storage-candidate.sql"
+  },
+  "testedCommit": "5b0311b08eb7aabf944a4b2d37c93d7c4ee6a574",
+  "ciRun": 49967181745,
+  "ciResult": "success",
+  "postMigration": {
+    "tablesWithRls": 3,
+    "drafts": 0,
+    "versions": 0,
+    "archiveEvents": 0,
+    "existingProfiles": 3,
+    "anonRpc": false,
+    "authenticatedRpcRequiresProof": true,
+    "serviceRoleRpc": false,
+    "directRead": false,
+    "directWrite": false,
+    "missingDedicatedKey": true,
+    "noSession": "forbidden"
+  },
+  "workerIntegration": false,
+  "publishEnabled": false,
+  "productionModified": false,
+  "advisorNotes": [
+    "RLS enabled without policy on 3 private tables (intentional: no direct role access)",
+    "pre-existing leaked password protection warning; unchanged"
+  ]
+}
