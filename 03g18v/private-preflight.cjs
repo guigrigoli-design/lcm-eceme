@@ -20,7 +20,20 @@ function guard(env,mode,version=process.versions.node){
  assert(!Object.hasOwn(env,"LCM_DEV_PUBLICATION_UPLOAD_HMAC"),"UNEXPECTED_UPLOAD_SECRET");
 }
 function safeEnv(env,work){return {PATH:env.PATH,HOME:path.join(work,"home"),TMPDIR:work,CI:"true",GIT_TERMINAL_PROMPT:"0",GIT_CONFIG_NOSYSTEM:"1",GIT_CONFIG_GLOBAL:"/dev/null",GIT_NO_REPLACE_OBJECTS:"1",GIT_NO_LAZY_FETCH:"1",GIT_ASKPASS:"/bin/false",WRANGLER_SEND_METRICS:"false"};}
-function call(cmd,args,cwd,env,label){const r=spawnSync(cmd,args,{cwd,env,encoding:"utf8",maxBuffer:32*1024*1024,stdio:["ignore","pipe","pipe"]});if(r.status!==0){const m=(r.stderr||"").split("\n").find(x=>/^LCM_18U_PREPARATION_STOPPED [A-Z0-9_]+$/.test(x));if(m)console.error(m);throw Error(label);}return r.stdout||"";}
+// Only a canonical cache path travels across isolated processes, never npm auth/config.
+function trustedCache(env){
+ const candidate=env.LCM_18V_NPM_CACHE||env.npm_config_cache||env.NPM_CONFIG_CACHE||(env.HOME?path.join(env.HOME,".npm"):null);
+ if(!candidate||!path.isAbsolute(candidate))return null;
+ try{const real=fs.realpathSync(candidate);return fs.statSync(real).isDirectory()&&real!==path.parse(real).root?real:null;}catch{return null;}
+}
+function npmEnv(env,safe){const cache=trustedCache(env)||path.join(safe.HOME,".npm");return {...safe,NPM_CONFIG_CACHE:cache,NPM_CONFIG_USERCONFIG:"/dev/null",NPM_CONFIG_GLOBALCONFIG:"/dev/null",NPM_CONFIG_REGISTRY:"https://registry.npmjs.org",NPM_CONFIG_PREFER_OFFLINE:"true",NPM_CONFIG_FETCH_RETRIES:"1"};}
+function npmFailure(stderr,spawnCode){
+ const match=String(stderr||"").match(/^npm (?:ERR!|error) code ([A-Z][A-Z0-9_]{1,40})\s*$/im);
+ // Return only an enumerated error symbol, never registry URLs, paths or error prose.
+ const allow=new Set(["EUSAGE","EAI_AGAIN","ENOTFOUND","EACCES","EPERM","ENOENT","EINTEGRITY","ECONNRESET","ECONNREFUSED","ETIMEDOUT","E401","E403","E404","ENOSPC","ERESOLVE","EBADENGINE","ENOTCACHED","EEXIST","ENOTDIR","ERR_INVALID_ARG_TYPE"]);
+ const code=match?.[1]?.toUpperCase()||spawnCode;return allow.has(code)?code:"UNCLASSIFIED";
+}
+function call(cmd,args,cwd,env,label){const r=spawnSync(cmd,args,{cwd,env,encoding:"utf8",maxBuffer:32*1024*1024,stdio:["ignore","pipe","pipe"]});if(r.status!==0){const m=(r.stderr||"").split("\n").find(x=>/^LCM_18U_PREPARATION_STOPPED [A-Z0-9_]+$/.test(x));if(m)console.error(m);if(cmd==="npm")console.error("LCM_18V_NPM_DIAGNOSTIC "+label+" "+npmFailure(r.stderr,r.error?.code));throw Error(label);}return r.stdout||"";}
 function git(cwd,env,...args){return call("git",args,cwd,env,"PINNED_GIT_FAILED").trim();}
 function clone(work,safe,name,remote,commits,rev,main=false){const dest=path.join(work,name);fs.mkdirSync(dest,{mode:0o700});git(dest,safe,"init","--quiet");for(const sha of commits)git(dest,safe,"fetch","--depth=1","--no-tags",remote,sha);git(dest,safe,"checkout","--detach","--quiet",rev);assert.equal(git(dest,safe,"rev-parse","HEAD"),rev,"GIT_PIN_MISMATCH");if(main)git(dest,safe,"branch","main",rev);return dest;}
 function within(work,p){assert(typeof p==="string","PRIVATE_DIRECTORY_MISSING");const d=fs.realpathSync(p);assert(d.startsWith(work+path.sep)&&fs.statSync(d).isDirectory(),"PRIVATE_RESULT_OUTSIDE_BUILD");return d;}
@@ -47,10 +60,14 @@ async function run(env,mode){
   phase="CLONE_INPUTS";
   const base=clone(work,safe,"base",SITE,[BASE],BASE,true),op=clone(work,safe,"op",SITE,[BASE,OP],OP),ref=clone(work,safe,"ref",SITE,[REF],REF),publication=clone(work,safe,"publication",SITE,[PUB],PUB),sandbox=clone(work,safe,"sandbox",SANDBOX,[SOURCE,STAGE],STAGE);
   phase="DEPENDENCIES";
-  call("npm",["ci","--ignore-scripts","--no-audit","--no-fund"],op,safe,"DEPENDENCIES_FAILED");
-  const tools=path.join(work,"tools");fs.mkdirSync(tools,{mode:0o700});
-  call("npm",["install","--prefix",tools,"--no-audit","--no-fund","--save-exact","wrangler@4.171.1"],work,safe,"WRANGLER_INSTALL_FAILED");
-  const wrangler=path.join(tools,"node_modules",".bin","wrangler");
+  const npm=npmEnv(env,safe);
+  call("npm",["ci","--ignore-scripts","--no-audit","--no-fund"],op,npm,"DEPENDENCIES_FAILED");
+  console.log("LCM_18V_DEPENDENCIES_READY");
+  phase="WRANGLER_INSTALL";
+  const wranglerArgs=["--yes","--package=wrangler@4.171.1","--","wrangler"];
+  const version=call("npm",["exec",...wranglerArgs,"--version"],op,npm,"WRANGLER_INSTALL_FAILED").trim();
+  assert(version.includes("4.171.1"),"WRANGLER_VERSION_MISMATCH");
+  console.log("LCM_18V_WRANGLER_READY");
   phase="STAGE_HISTORICAL";
   const helper=(script,args)=>JSON.parse(call(process.execPath,[path.join(sandbox,script),...args],sandbox,safe,"MIGRATION_STAGE_FAILED"));
   const migration=within(work,helper("tools/migration/prepare-migration-package.cjs",[base]).outputDirectory),stage=within(work,helper("tools/migration/stage-dev-release.cjs",[base,migration]).privateDirectory);
@@ -72,10 +89,10 @@ async function run(env,mode){
   const config=mode==="private-operational"?"wrangler.18u-private.json":"wrangler.18u-local-only.json";
   // Dry run only. No Cloudflare token, user credentials, or operational key in command environment or result.
   phase="WRANGLER_DRY_RUN";
-  const dry=call(wrangler,["deploy","--dry-run","--config",config,"--outdir",path.join(work,"dry")],bundle,safe,"WRANGLER_DRY_RUN_FAILED");
+  const dry=call("npm",["exec","--offline",...wranglerArgs,"deploy","--dry-run","--config",config,"--outdir",path.join(work,"dry")],bundle,npm,"WRANGLER_DRY_RUN_FAILED");
   assert(dry.includes("--dry-run: exiting now.")&&dry.includes("Total Upload"),"DRY_RUN_UNCONFIRMED");
   return {mode,sourceCommit:head,canonicalMain:MAIN,preparation:p,devKeyVerifiedByAuthSettings:keyVerified,wranglerDryRun:true,credentialIsolation:true,noUpload:true,noPromotion:true};
  }catch(e){const code=String(e.message??"").split("\n")[0].trim();console.error("LCM_18V_STAGE_FAILURE "+phase+" "+(/^[A-Z][A-Z0-9_]*$/.test(code)?code:e.code??e.name));throw e;}finally{fs.rmSync(work,{recursive:true,force:true});}
 }
-module.exports={guard,safeEnv,verifyDevKey,run,BRANCH};
+module.exports={guard,safeEnv,trustedCache,npmEnv,npmFailure,verifyDevKey,run,BRANCH};
 if(require.main===module){const mode=process.env.LCM_18V_MODE==="explicit-ci-no-upload"?"rehearsal":"private-operational";run(process.env,mode).then(r=>console.log("LCM_18V_NO_UPLOAD "+JSON.stringify(r))).catch(e=>{console.error("LCM_18V_STOPPED",/^[A-Z][A-Z0-9_]*$/.test(e.message)?e.message:e.code??e.name);process.exitCode=1;});}
