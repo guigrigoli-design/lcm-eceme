@@ -1,0 +1,102 @@
+{
+  "package": "03G.18V / 03G.18V.1",
+  "status": "CI_PASSED_PRIVATE_CLOUDFLARE_PREPARATION_BLOCKED_AT_NPM_CI_NO_UPLOAD",
+  "canonicalMain": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+  "candidateCommits": [
+    "e1a2b79a5d606f3a4f8433648106bf475a88c4ce",
+    "579760a83f856e6eb0976ce3e07a05056a3e3408"
+  ],
+  "ci": [
+    {
+      "run": 53332228616,
+      "job": 165165244854,
+      "testsPassed": 11,
+      "result": "success"
+    },
+    {
+      "run": 53332730069,
+      "job": 165166818498,
+      "testsPassed": 11,
+      "result": "success"
+    }
+  ],
+  "assetAudit": {
+    "regularFiles": 108,
+    "directories": 5,
+    "normalizedDigest": "7daba188987e47fff15fd021323d9bfbb655bdf956f7c834e019117da1cbeeb8",
+    "serverAndAuxiliaryFilesBeforeWrangler": 45,
+    "previous18UCountAfterBrowserAndWorkerd": 66,
+    "exactCauseOfCountDifferenceUnverified": true,
+    "serverUnchangedDuringKeySubstitution": true
+  },
+  "cloudflare": {
+    "worker": "lcm-eceme-dev",
+    "integrationPrevious": "507d97ae5b3053d221113faa400110fc379dce3b",
+    "integrationNow": "4022f6c44b8befbd8154010fe44f55a97fef5953",
+    "changedPathOnly": "scripts/cloudflare-protected-dev.cjs",
+    "launcherBehavior": "No upload; old automatic upload path disabled by replacement on integration branch.",
+    "builds": [
+      {
+        "commit": "1267f29806baa451973d666bf3f782cd7a40e71f",
+        "buildId": "d3f89dd0-0a58-4092-af94-c705c42eda08",
+        "result": "failed",
+        "durationSeconds": 46,
+        "marker": "LCM_18V_LAUNCHER_STOPPED ERR_ASSERTION"
+      },
+      {
+        "commit": "4022f6c44b8befbd8154010fe44f55a97fef5953",
+        "buildId": "33e52872-7f0a-45ee-a602-31cc37d97848",
+        "result": "failed",
+        "durationSeconds": 47,
+        "marker": "LCM_18V_STAGE_FAILURE DEPENDENCIES DEPENDENCIES_FAILED",
+        "failedOperation": "npm ci in pinned operational checkout",
+        "causeNotYetEstablished": true
+      }
+    ],
+    "realDevPublicKeyVerification": false,
+    "realDryRunReached": false,
+    "activeVersion": "6ae7e594-afa5-48d1-810e-1d6bc71e25bc",
+    "activeVersionVerifiedAgainstHistoricBuild": "972343ab-51e7-4073-a659-83f8d87a2a95",
+    "activeTrafficPercent": 100,
+    "newVersionCreated": false,
+    "upload": false,
+    "promotion": false
+  },
+  "integrationCI": {
+    "first": 53332419109,
+    "second": 53332848947,
+    "result": "failure",
+    "preExistingBaselineRun": 52571620241,
+    "baselineSameThreeFailures": [
+      "guard is not a function",
+      "isolatedEnv is not a function",
+      "uploadArgs is not a function"
+    ],
+    "browserPublicSuccess": true,
+    "repairRequired": true
+  },
+  "credentials": {
+    "individualToken": "LCM-DEV-Wrangler-Scoped",
+    "policy": "Individual Workers Editor restricted to lcm-eceme-dev",
+    "exists": true,
+    "availableInBuildSelector": false,
+    "secretValueAccessed": false,
+    "uploadRouteBlocked": true,
+    "broadBuildTokenNotPassedToPreparationChildren": true
+  },
+  "next": {
+    "repairDependencyInstallationUsingAuditedRunnerCacheAndSanitizedNpmErrorCode": true,
+    "verifyAllServerFilesBeforeAndAfterWorkerd": true,
+    "compatibilizeLegacyIntegrationTestsWithNoUploadLauncher": true,
+    "thenVerifyActualDEVPublishableKeyAndDryRun": true,
+    "requireDedicatedCredentialSecureStorageAndExplicitApprovalBeforeUpload": true
+  },
+  "preservation": {
+    "main": true,
+    "prod": true,
+    "supabaseNoMutation": true,
+    "users": true,
+    "invitesBlocked": true,
+    "publicationBlocked": true
+  }
+}
