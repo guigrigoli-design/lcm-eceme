@@ -11,7 +11,7 @@ const uid=JSON.parse(Buffer.from(bearer().split(".")[1],"base64url")).sub;
 const user={id:uid,aud:"authenticated",role:"authenticated",is_anonymous:false,email:"fixture@example.invalid",created_at:"2026-01-01T00:00:00Z",app_metadata:{provider:"email",providers:["email"]},user_metadata:{},factors:[]};
 async function main(){
  const f=await fixture(),snapshot=JSON.parse(fs.readFileSync(path.join(root,"private-server/snapshot.json"))),{createWorker}=require(path.join(root,"tools/dev-worker/runtime.cjs")),worker=createWorker(snapshot),env={...f.env,LCM_DEV_SNAPSHOT_DIGEST:snapshot.snapshotDigest,LCM_DEV_PUBLICATION_MODE:"disabled"};
- const browser=await chromium.launch({headless:true}),context=await browser.newContext({serviceWorkers:"block"}),page=await context.newPage(),errors=[],unexpected=[],authCalls=[],observations=[];
+ const browser=await chromium.launch({headless:true}),context=await browser.newContext({serviceWorkers:"block"}),page=await context.newPage(),errors=[],unexpected=[],authCalls=[],observations=[],snapshots=[];
  let role="administrator",active=true,delayed=false,release,observed,phase="initial";
  page.on("pageerror",e=>errors.push(e.name));
  page.on("requestfailed",r=>{if(new URL(r.url()).origin===AUTH)errors.push("AUTH_REQUEST_FAILED");});
@@ -32,12 +32,12 @@ async function main(){
    unexpected.push("AUTH_ENDPOINT");return route.abort();
   }
   if(u.origin!==ORIGIN){unexpected.push("EXTERNAL_ORIGIN");return route.abort();}
-  if(p===ROUTE&&verb==="POST"){
+  if((p===ROUTE||p==="/api/admin/snapshot")&&verb==="POST"){
    const headers=await req.allHeaders();assert.equal(headers.authorization,"Bearer "+bearer());assert.equal(headers.origin,ORIGIN);assert(!headers["cf-access-jwt-assertion"]);
-   assert.deepEqual(req.postDataJSON(),{proposalDigest:D});observations.push(p);
+   if(p===ROUTE){assert.deepEqual(req.postDataJSON(),{proposalDigest:D});observations.push(p);}else{assert.deepEqual(req.postDataJSON(),{});snapshots.push(p);}
    const oldFetch=globalThis.fetch,oldNow=Date.now;let result;
    try{globalThis.fetch=f.request;Date.now=()=>NOW*1000;result=await worker.fetch(new Request(ORIGIN+p,{method:"POST",headers:{Origin:ORIGIN,Authorization:headers.authorization,"Content-Type":"application/json","Cf-Access-Jwt-Assertion":access()},body:req.postData()}),env);}finally{globalThis.fetch=oldFetch;Date.now=oldNow;}
-   assert.equal(result.status,200);if(delayed){observed();await new Promise(r=>release=r);}
+   assert.equal(result.status,200);if(p===ROUTE&&delayed){observed();await new Promise(r=>release=r);}
    return route.fulfill({status:result.status,headers:Object.fromEntries(result.headers),body:await result.text()}).catch(()=>{});
   }
   if(verb!=="GET"||p.startsWith("/api/")){unexpected.push("WRITE_OR_UNEXPECTED_API");return route.abort();}
@@ -63,17 +63,23 @@ async function main(){
   const panel=page.locator("#observer-read-only-panel"),field=panel.getByLabel("Identificador da proposta"),button=panel.getByRole("button",{name:"Consultar proposta"}),status=panel.getByRole("status");
   assert.equal(await panel.isVisible(),false);assert.equal(await page.locator("#admin-invite").isVisible(),false);
   phase="login";await page.locator("#email").fill("fixture@example.invalid");await page.locator("#password").fill("fixture-only-password");await page.locator("#login").getByRole("button",{name:"Entrar",exact:true}).click();
-  phase="admin-panel";await panel.waitFor({state:"visible",timeout:15000});assert.equal(await page.locator("#admin-invite").isVisible(),false);
+  phase="admin-panel";await page.locator("#connected-load").waitFor({state:"visible",timeout:15000});assert.equal(await page.locator("#admin-invite").isVisible(),false);
+  // The actual historical Central only reveals its connected workspace after
+  // its own snapshot handler loads and validates the institutional digest.
+  assert.equal(await panel.isVisible(),false);
+  phase="load-real-snapshot";await page.locator("#connected-load").click();
+  await panel.waitFor({state:"visible",timeout:15000});assert.equal(snapshots.length,1);
+  const priorCalls=f.calls.length;
   assert.equal(await button.isDisabled(),true);await field.fill("inválido");assert.equal(await button.isDisabled(),true);await field.fill(D);await button.click();
   phase="observation";await panel.getByText("Observação verificada.",{exact:true}).waitFor({timeout:15000});assert.equal(await panel.getByText("Publicação bloqueada.",{exact:true}).isVisible(),true);
-  assert.equal(f.calls.length,22);assert.equal(await panel.getByRole("button").count(),1);
+  assert.equal(f.calls.length-priorCalls,22);assert.equal(await panel.getByRole("button").count(),1);
   assert(authCalls.includes("/rest/v1/rpc/lcm_admin_session_valid"));
-  phase="logout-inflight";delayed=true;const started=new Promise(r=>observed=r);await button.click();await started;
+  phase="logout-inflight";delayed=true;const started=new Promise(r=>observed=r);await button.click();await Promise.race([started,new Promise((_,reject)=>setTimeout(()=>reject(Error("PENDING_OBSERVATION_NOT_STARTED")),15000))]);
   await page.locator("#logout").click();await panel.waitFor({state:"hidden"});assert.equal(await field.inputValue(),"");release();await page.locator("#login").waitFor({state:"visible"});
   assert.equal(await panel.getByText("Observação verificada.").count(),0);
   assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
   assert.equal(observations.length,2);assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
-  console.log("LCM_18S_CHROMIUM_PASS real_sdk real_controller no_external_network logout_inflight read_only");
- }catch(e){const trace=await page.evaluate(()=>({trace:globalThis.__lcmTestTrace??[],sectionMounted:document.getElementById("institutional-admin")?.dataset.mounted??null,sectionHidden:document.getElementById("institutional-admin")?.hidden??null,observerHidden:document.getElementById("observer-read-only-panel")?.hidden??null,authorizedHidden:document.getElementById("authorized")?.hidden??null})).catch(()=>null);console.error("LCM_18S_BROWSER_DIAGNOSTIC",JSON.stringify({phase,authCalls,observations:observations.length,errors,unexpected,trace}));throw e;}finally{if(release)release();await browser.close();}
+  console.log("LCM_18S_CHROMIUM_PASS real_sdk real_controller verified_snapshot no_external_network logout_inflight read_only");
+ }catch(e){const trace=await page.evaluate(()=>({trace:globalThis.__lcmTestTrace??[],sectionMounted:document.getElementById("institutional-admin")?.dataset.mounted??null,sectionHidden:document.getElementById("institutional-admin")?.hidden??null,observerHidden:document.getElementById("observer-read-only-panel")?.hidden??null,authorizedHidden:document.getElementById("authorized")?.hidden??null})).catch(()=>null);console.error("LCM_18S_BROWSER_DIAGNOSTIC",JSON.stringify({phase,authCalls,observations:observations.length,snapshots:snapshots.length,errors,unexpected,trace}));throw e;}finally{if(release)release();await browser.close();}
 }
 main().catch(e=>{console.error("LCM_18S_CHROMIUM_FAILED",e.name);process.exitCode=1;});
