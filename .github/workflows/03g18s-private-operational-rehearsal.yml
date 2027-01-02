@@ -75,7 +75,7 @@ jobs:
           # external browser navigation; all requests intercepted by the driver.
           (cd "$TMPDIR/op" && npx --no-install playwright install --with-deps chromium)
           browser_status=0
-          node 03g18s/browser-full.cjs "$bundle" "$q" "$TMPDIR/op" || browser_status=$?
+          timeout --kill-after=10s 90s node 03g18s/browser-full.cjs "$bundle" "$q" "$TMPDIR/op" || browser_status=$?
           echo "LCM_18S_BROWSER_STATUS $browser_status"
           # Wrangler bundle and local HTTPS emulator only. The config cannot
           # address the DEV or PROD worker name; no version upload or promotion.

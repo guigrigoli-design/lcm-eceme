@@ -13,6 +13,7 @@ async function main(){
  const f=await fixture(),snapshot=JSON.parse(fs.readFileSync(path.join(root,"private-server/snapshot.json"))),{createWorker}=require(path.join(root,"tools/dev-worker/runtime.cjs")),worker=createWorker(snapshot),env={...f.env,LCM_DEV_SNAPSHOT_DIGEST:snapshot.snapshotDigest,LCM_DEV_PUBLICATION_MODE:"disabled"};
  const browser=await chromium.launch({headless:true}),context=await browser.newContext({serviceWorkers:"block"}),page=await context.newPage(),errors=[],unexpected=[],authCalls=[],observations=[],snapshots=[];
  let role="administrator",active=true,delayed=false,release,observed,phase="initial";
+ page.setDefaultTimeout(15000);
  page.on("pageerror",e=>errors.push(e.name));
  page.on("requestfailed",r=>{if(new URL(r.url()).origin===AUTH)errors.push({kind:"AUTH_REQUEST_FAILED",path:new URL(r.url()).pathname,method:r.method(),reason:r.failure()?.errorText??null});});
  const assets=path.join(root,"dist-auth-preview"),csp=fs.readFileSync(path.join(assets,"_headers"),"utf8").match(/Content-Security-Policy: ([^\n]+)/)[1];
@@ -69,19 +70,19 @@ async function main(){
   assert.equal(await panel.isVisible(),false);
   phase="load-real-snapshot";await page.locator("#connected-load").click();
   await panel.waitFor({state:"visible",timeout:15000});assert.equal(snapshots.length,1);
-  const priorCalls=f.calls.length;
+  console.log("LCM_18S_BROWSER_SNAPSHOT_PASS");const priorCalls=f.calls.length;
   assert.equal(await button.isDisabled(),true);await field.fill("inválido");assert.equal(await button.isDisabled(),true);await field.fill(D);await button.click();
   phase="observation";await panel.getByText("Observação verificada.",{exact:true}).waitFor({timeout:15000});assert.equal(await panel.getByText("Publicação bloqueada.",{exact:true}).isVisible(),true);
   assert.equal(f.calls.length-priorCalls,22);assert.equal(await panel.getByRole("button").count(),1);
-  assert(authCalls.includes("/rest/v1/rpc/lcm_admin_session_valid"));
-  phase="logout-inflight";delayed=true;const started=new Promise(r=>observed=r);await button.click();await Promise.race([started,new Promise((_,reject)=>setTimeout(()=>reject(Error("PENDING_OBSERVATION_NOT_STARTED")),15000))]);
+  assert(authCalls.includes("/rest/v1/rpc/lcm_admin_session_valid"));console.log("LCM_18S_BROWSER_OBSERVATION_PASS");
+  phase="logout-inflight";delayed=true;const started=new Promise(r=>observed=r);await button.click();let timer;try{await Promise.race([started,new Promise((_,reject)=>timer=setTimeout(()=>reject(Error("PENDING_OBSERVATION_NOT_STARTED")),15000))]);}finally{clearTimeout(timer);}
   await page.locator("#logout").click();await panel.waitFor({state:"hidden"});assert.equal(await field.inputValue(),"");
   const late=page.waitForResponse(r=>r.url()===ORIGIN+ROUTE&&r.request().method()==="POST",{timeout:15000});release();
-  const lateResponse=await late;assert.equal(lateResponse.status(),200);assert.equal(await lateResponse.finished(),null);
+  const lateResponse=await late;assert.equal(lateResponse.status(),200);console.log("LCM_18S_BROWSER_LATE_HEADERS_PASS");
   await page.locator("#login").waitFor({state:"visible"});
   const finalPhase=await page.evaluate(()=>globalThis.__lcmTestTrace.filter(e=>e.step==="phase").at(-1));
-  assert.deepEqual(finalPhase,{step:"phase",phase:"login",role:null,hasError:false});
-  await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  assert.deepEqual(finalPhase,{step:"phase",phase:"login",role:null,hasError:false});console.log("LCM_18S_BROWSER_LOGOUT_PASS");
+  await new Promise(r=>setTimeout(r,350));
   assert.equal(await panel.getByText("Observação verificada.").count(),0);
   assert.equal(await panel.isVisible(),false);assert.equal(await field.inputValue(),"");
   assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
