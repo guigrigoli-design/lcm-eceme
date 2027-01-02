@@ -26,11 +26,12 @@ function trustedCache(env){
  if(!candidate||!path.isAbsolute(candidate))return null;
  try{const real=fs.realpathSync(candidate);return fs.statSync(real).isDirectory()&&real!==path.parse(real).root?real:null;}catch{return null;}
 }
-function npmEnv(env,safe){const cache=trustedCache(env)||path.join(safe.HOME,".npm");return {...safe,NPM_CONFIG_CACHE:cache,NPM_CONFIG_USERCONFIG:"/dev/null",NPM_CONFIG_GLOBALCONFIG:"/dev/null",NPM_CONFIG_REGISTRY:"https://registry.npmjs.org",NPM_CONFIG_PREFER_OFFLINE:"true",NPM_CONFIG_FETCH_RETRIES:"1"};}
+function npmEnv(env,safe){const cache=trustedCache(env)||path.join(safe.HOME,".npm");return {...safe,NPM_CONFIG_CACHE:cache,NPM_CONFIG_USERCONFIG:path.join(safe.HOME,"npm-user-empty.conf"),NPM_CONFIG_GLOBALCONFIG:path.join(safe.HOME,"npm-global-empty.conf"),NPM_CONFIG_REGISTRY:"https://registry.npmjs.org",NPM_CONFIG_PREFER_OFFLINE:"true",NPM_CONFIG_FETCH_RETRIES:"1"};}
 function npmFailure(stderr,spawnCode){
  const match=String(stderr||"").match(/^npm (?:ERR!|error) code ([A-Z][A-Z0-9_]{1,40})\s*$/im);
  // Return only an enumerated error symbol, never registry URLs, paths or error prose.
  const allow=new Set(["EUSAGE","EAI_AGAIN","ENOTFOUND","EACCES","EPERM","ENOENT","EINTEGRITY","ECONNRESET","ECONNREFUSED","ETIMEDOUT","E401","E403","E404","ENOSPC","ERESOLVE","EBADENGINE","ENOTCACHED","EEXIST","ENOTDIR","ERR_INVALID_ARG_TYPE"]);
+ if(/double-loading config/.test(stderr||""))return "NPM_CONFIG_DUPLICATE";
  const code=match?.[1]?.toUpperCase()||spawnCode;return allow.has(code)?code:"UNCLASSIFIED";
 }
 function call(cmd,args,cwd,env,label){const r=spawnSync(cmd,args,{cwd,env,encoding:"utf8",maxBuffer:32*1024*1024,stdio:["ignore","pipe","pipe"]});if(r.status!==0){const m=(r.stderr||"").split("\n").find(x=>/^LCM_18U_PREPARATION_STOPPED [A-Z0-9_]+$/.test(x));if(m)console.error(m);if(cmd==="npm")console.error("LCM_18V_NPM_DIAGNOSTIC "+label+" "+npmFailure(r.stderr,r.error?.code));throw Error(label);}return r.stdout||"";}
@@ -61,6 +62,7 @@ async function run(env,mode){
   const base=clone(work,safe,"base",SITE,[BASE],BASE,true),op=clone(work,safe,"op",SITE,[BASE,OP],OP),ref=clone(work,safe,"ref",SITE,[REF],REF),publication=clone(work,safe,"publication",SITE,[PUB],PUB),sandbox=clone(work,safe,"sandbox",SANDBOX,[SOURCE,STAGE],STAGE);
   phase="DEPENDENCIES";
   const npm=npmEnv(env,safe);
+  for(const f of [npm.NPM_CONFIG_USERCONFIG,npm.NPM_CONFIG_GLOBALCONFIG])fs.writeFileSync(f,"",{mode:0o600,flag:"wx"});
   call("npm",["ci","--ignore-scripts","--no-audit","--no-fund"],op,npm,"DEPENDENCIES_FAILED");
   console.log("LCM_18V_DEPENDENCIES_READY");
   phase="WRANGLER_INSTALL";
