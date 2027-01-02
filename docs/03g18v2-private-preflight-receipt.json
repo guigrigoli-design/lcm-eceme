@@ -1,0 +1,38 @@
+{
+  "package": "03G.18V.2",
+  "date": "2027-01-02",
+  "candidate_commit": "d1449e51bb6982f023fae273b4bae7e2d3220cf4",
+  "github_run": 53333918889,
+  "unit_tests": {
+    "passed": 13,
+    "failed": 0
+  },
+  "rehearsal": {
+    "assets": 108,
+    "serverFiles": 45,
+    "serverUnchanged": true,
+    "dryRun": true,
+    "realDevKeyVerified": false
+  },
+  "integration_commit": "a799352733ba10fca04acc32867c02351eefe6d4",
+  "integration_run": 53334065958,
+  "integration_result": "success",
+  "cloudflare_build": {
+    "id": "a3161bec-d522-4f92-a438-158b09be9cf4",
+    "status": "failed",
+    "safe_diagnostic": "DEPENDENCIES_FAILED UNCLASSIFIED",
+    "automatic_install": "success",
+    "private_install": "failed"
+  },
+  "active_dev_version": "6ae7e594-afa5-48d1-810e-1d6bc71e25bc",
+  "active_traffic_percent": 100,
+  "package_json_blob": "479c7fc2ba0f5bab1a53441820c5fa28864d3421",
+  "package_lock_blob": "03f6f717848888f5db24391df2796841ba625af0",
+  "canonical_main": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+  "upload": false,
+  "promotion": false,
+  "prod_changes": false,
+  "invite_changes": false,
+  "user_changes": false,
+  "next": "03G.18V.3 verified copy of automatic install and direct npm CLI invocation; private verification still pending"
+}

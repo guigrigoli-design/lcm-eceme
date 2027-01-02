@@ -34,7 +34,37 @@ function npmFailure(stderr,spawnCode){
  if(/double-loading config/.test(stderr||""))return "NPM_CONFIG_DUPLICATE";
  const code=match?.[1]?.toUpperCase()||spawnCode;return allow.has(code)?code:"UNCLASSIFIED";
 }
-function call(cmd,args,cwd,env,label){const r=spawnSync(cmd,args,{cwd,env,encoding:"utf8",maxBuffer:32*1024*1024,stdio:["ignore","pipe","pipe"]});if(r.status!==0){const m=(r.stderr||"").split("\n").find(x=>/^LCM_18U_PREPARATION_STOPPED [A-Z0-9_]+$/.test(x));if(m)console.error(m);if(cmd==="npm")console.error("LCM_18V_NPM_DIAGNOSTIC "+label+" "+npmFailure(r.stderr,r.error?.code));throw Error(label);}return r.stdout||"";}
+// Resolve the npm CLI installed beside the exact Node binary; avoid executor shims
+// that rely on the original HOME or load credentials from profile configuration.
+function npmCli(exec=process.execPath){
+ const node=fs.realpathSync(exec),candidate=path.resolve(path.dirname(node),"../lib/node_modules/npm/bin/npm-cli.js");
+ const real=fs.realpathSync(candidate),metadata=JSON.parse(fs.readFileSync(path.resolve(path.dirname(real),"../package.json"),"utf8"));
+ assert.equal(metadata.name,"npm","NPM_CLI_IDENTITY");assert.match(metadata.version,/^\d+\.\d+\.\d+$/,"NPM_VERSION_INVALID");return real;
+}
+function reuseDependencies(root,op){
+ for(const f of ["package.json","package-lock.json"])assert(fs.readFileSync(path.join(root,f)).equals(fs.readFileSync(path.join(op,f))),"DEPENDENCY_LOCK_MISMATCH");
+ const source=path.join(root,"node_modules"),dest=path.join(op,"node_modules"),real=fs.realpathSync(source);
+ assert.equal(real,source,"DEPENDENCY_ROOT_ALIAS");
+ assert(!fs.existsSync(dest),"DEPENDENCY_DESTINATION_EXISTS");
+ const lock=JSON.parse(fs.readFileSync(path.join(op,"package-lock.json"),"utf8")).packages;
+ const installed=JSON.parse(fs.readFileSync(path.join(source,".package-lock.json"),"utf8")).packages;
+ assert(lock&&installed,"DEPENDENCY_MANIFEST_MISSING");
+ let count=0;
+ for(const [name,entry] of Object.entries(lock)){
+  if(!name)continue;
+  assert(/^node_modules\/(?:[A-Za-z0-9@._-]+\/)*[A-Za-z0-9._-]+$/.test(name)&&!name.split("/").some(x=>x===".."||x==="."),"DEPENDENCY_PATH_INVALID");
+  const recorded=installed[name];
+  if(!recorded){assert(entry.optional===true,"REQUIRED_DEPENDENCY_MISSING");continue;}
+  assert.equal(recorded.version,entry.version,"DEPENDENCY_VERSION_MISMATCH");assert.equal(recorded.integrity,entry.integrity,"DEPENDENCY_INTEGRITY_MISMATCH");
+  const pkg=path.join(root,name,"package.json"),stat=fs.lstatSync(pkg);assert(stat.isFile()&&!stat.isSymbolicLink(),"DEPENDENCY_PACKAGE_INVALID");
+  assert.equal(JSON.parse(fs.readFileSync(pkg,"utf8")).version,entry.version,"DEPENDENCY_INSTALLED_VERSION_MISMATCH");count++;
+ }
+ for(const name of Object.keys(installed))assert(Object.hasOwn(lock,name),"UNDECLARED_DEPENDENCY");
+ assert(count>0,"DEPENDENCIES_EMPTY");
+ fs.cpSync(source,dest,{recursive:true,verbatimSymlinks:true,filter:f=>{const stat=fs.lstatSync(f);if(stat.isSymbolicLink()){const link=fs.readlinkSync(f),target=fs.realpathSync(f);assert(!path.isAbsolute(link)&&target.startsWith(real+path.sep),"DEPENDENCY_LINK_OUTSIDE_ROOT");}else assert(stat.isFile()||stat.isDirectory(),"DEPENDENCY_SPECIAL_FILE");return true;}});
+ return count;
+}
+function call(cmd,args,cwd,env,label,diagnostic=false){const r=spawnSync(cmd,args,{cwd,env,encoding:"utf8",maxBuffer:32*1024*1024,stdio:["ignore","pipe","pipe"]});if(r.status!==0){const m=(r.stderr||"").split("\n").find(x=>/^LCM_18U_PREPARATION_STOPPED [A-Z0-9_]+$/.test(x));if(m)console.error(m);if(diagnostic)console.error("LCM_18V_NPM_DIAGNOSTIC "+label+" "+npmFailure(r.stderr,r.error?.code)+" STATUS_"+(Number.isInteger(r.status)?r.status:"NONE")+" SIGNAL_"+(r.signal??"NONE"));throw Error(label);}return r.stdout||"";}
 function git(cwd,env,...args){return call("git",args,cwd,env,"PINNED_GIT_FAILED").trim();}
 function clone(work,safe,name,remote,commits,rev,main=false){const dest=path.join(work,name);fs.mkdirSync(dest,{mode:0o700});git(dest,safe,"init","--quiet");for(const sha of commits)git(dest,safe,"fetch","--depth=1","--no-tags",remote,sha);git(dest,safe,"checkout","--detach","--quiet",rev);assert.equal(git(dest,safe,"rev-parse","HEAD"),rev,"GIT_PIN_MISMATCH");if(main)git(dest,safe,"branch","main",rev);return dest;}
 function within(work,p){assert(typeof p==="string","PRIVATE_DIRECTORY_MISSING");const d=fs.realpathSync(p);assert(d.startsWith(work+path.sep)&&fs.statSync(d).isDirectory(),"PRIVATE_RESULT_OUTSIDE_BUILD");return d;}
@@ -61,13 +91,26 @@ async function run(env,mode){
   phase="CLONE_INPUTS";
   const base=clone(work,safe,"base",SITE,[BASE],BASE,true),op=clone(work,safe,"op",SITE,[BASE,OP],OP),ref=clone(work,safe,"ref",SITE,[REF],REF),publication=clone(work,safe,"publication",SITE,[PUB],PUB),sandbox=clone(work,safe,"sandbox",SANDBOX,[SOURCE,STAGE],STAGE);
   phase="DEPENDENCIES";
-  const npm=npmEnv(env,safe);
+  const npm=npmEnv(env,{...safe,PATH:path.dirname(fs.realpathSync(process.execPath))+path.delimiter+safe.PATH});
   for(const f of [npm.NPM_CONFIG_USERCONFIG,npm.NPM_CONFIG_GLOBALCONFIG])fs.writeFileSync(f,"",{mode:0o600,flag:"wx"});
-  call("npm",["ci","--ignore-scripts","--no-audit","--no-fund"],op,npm,"DEPENDENCIES_FAILED");
-  console.log("LCM_18V_DEPENDENCIES_READY");
+  const cli=npmCli(),npmCall=(args,cwd,label)=>call(process.execPath,[cli,...args],cwd,npm,label,true);
+  let dependencyMode="ci-clean-install",dependencyCount=null;
+  if(mode==="private-operational"){
+   const root=fs.realpathSync(env.LCM_18V_INSTALLED_ROOT);
+   assert.equal(git(root,safe,"rev-parse","HEAD"),env.WORKERS_CI_COMMIT_SHA,"DEPENDENCY_CHECKOUT_MISMATCH");
+   dependencyCount=reuseDependencies(root,op);dependencyMode="verified-build-install";
+  }else{
+   npmCall(["ci","--ignore-scripts","--no-audit","--no-fund"],op,"DEPENDENCIES_FAILED");
+   const installed=path.join(work,"installed");fs.mkdirSync(installed,{mode:0o700});
+   for(const f of ["package.json","package-lock.json"])fs.copyFileSync(path.join(op,f),path.join(installed,f));
+   fs.renameSync(path.join(op,"node_modules"),path.join(installed,"node_modules"));
+   dependencyCount=reuseDependencies(installed,op);dependencyMode="ci-clean-install-and-verified-copy";
+  }
+  console.log("LCM_18V_DEPENDENCIES_READY "+dependencyMode);
+
   phase="WRANGLER_INSTALL";
   const wranglerArgs=["--yes","--package=wrangler@4.171.1","--","wrangler"];
-  const version=call("npm",["exec",...wranglerArgs,"--version"],op,npm,"WRANGLER_INSTALL_FAILED").trim();
+  const version=npmCall(["exec",...wranglerArgs,"--version"],op,"WRANGLER_INSTALL_FAILED").trim();
   assert(version.includes("4.171.1"),"WRANGLER_VERSION_MISMATCH");
   console.log("LCM_18V_WRANGLER_READY");
   phase="STAGE_HISTORICAL";
@@ -91,10 +134,10 @@ async function run(env,mode){
   const config=mode==="private-operational"?"wrangler.18u-private.json":"wrangler.18u-local-only.json";
   // Dry run only. No Cloudflare token, user credentials, or operational key in command environment or result.
   phase="WRANGLER_DRY_RUN";
-  const dry=call("npm",["exec","--offline",...wranglerArgs,"deploy","--dry-run","--config",config,"--outdir",path.join(work,"dry")],bundle,npm,"WRANGLER_DRY_RUN_FAILED");
+  const dry=npmCall(["exec","--offline",...wranglerArgs,"deploy","--dry-run","--config",config,"--outdir",path.join(work,"dry")],bundle,"WRANGLER_DRY_RUN_FAILED");
   assert(dry.includes("--dry-run: exiting now.")&&dry.includes("Total Upload"),"DRY_RUN_UNCONFIRMED");
-  return {mode,sourceCommit:head,canonicalMain:MAIN,preparation:p,devKeyVerifiedByAuthSettings:keyVerified,wranglerDryRun:true,credentialIsolation:true,noUpload:true,noPromotion:true};
+  return {mode,sourceCommit:head,canonicalMain:MAIN,preparation:p,dependencyMode,dependencyCount,devKeyVerifiedByAuthSettings:keyVerified,wranglerDryRun:true,credentialIsolation:true,noUpload:true,noPromotion:true};
  }catch(e){const code=String(e.message??"").split("\n")[0].trim();console.error("LCM_18V_STAGE_FAILURE "+phase+" "+(/^[A-Z][A-Z0-9_]*$/.test(code)?code:e.code??e.name));throw e;}finally{fs.rmSync(work,{recursive:true,force:true});}
 }
-module.exports={guard,safeEnv,trustedCache,npmEnv,npmFailure,verifyDevKey,run,BRANCH};
+module.exports={guard,safeEnv,trustedCache,npmEnv,npmFailure,npmCli,reuseDependencies,verifyDevKey,run,BRANCH};
 if(require.main===module){const mode=process.env.LCM_18V_MODE==="explicit-ci-no-upload"?"rehearsal":"private-operational";run(process.env,mode).then(r=>console.log("LCM_18V_NO_UPLOAD "+JSON.stringify(r))).catch(e=>{console.error("LCM_18V_STOPPED",/^[A-Z][A-Z0-9_]*$/.test(e.message)?e.message:e.code??e.name);process.exitCode=1;});}
