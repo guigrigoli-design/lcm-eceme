@@ -1,0 +1,131 @@
+{
+  "schema": "lcm-03g18s-private-operational-rehearsal-v1",
+  "package": "03G.18S",
+  "date": "2027-01-01",
+  "timeZone": "America/New_York",
+  "status": "PRIVATE_CI_REHEARSAL_PASS_NO_UPLOAD_NOT_DEPLOYABLE",
+  "testedCommit": "3b90498f82c604d79c5902ca01cf11c0c758dc8a",
+  "branch": "dev/03g18s-operational-rehearsal",
+  "run": {
+    "id": 53235465869,
+    "jobId": 164858300983,
+    "conclusion": "success",
+    "url": "https://github.com/guigrigoli-design/lcm-eceme/actions/runs/53235465869",
+    "completedMarkerAtUTC": "2027-01-02T02:25:21.2686482Z"
+  },
+  "composition": {
+    "status": "HISTORICAL_PRIVATE_ASSETS_COMPOSED_NOT_UPLOADED",
+    "canonicalSource": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+    "historicalSource": "49557aac3534b23d14f2f552bec2f67c8ac8eaf2",
+    "publicDigest": "87d38dbea5fc1ec77ed8fada6d7c3a45f98416a710e2e31abbd033788a6446ec",
+    "snapshotDigest": "431f3a5f9ce5f716cd8a83d1d4db19557ee4010043f5ce36970b3e12a164e943",
+    "canonicalDifferences": [
+      {
+        "path": "index.html",
+        "operational": "086bd37b0bf6613acaef3ea9a0289e22e5bbdc3f",
+        "canonical": "2e92972250d5332eb7f3708b64eeb4cf06d62f6a"
+      }
+    ],
+    "assetSummary": {
+      "count": 108,
+      "scripts": 24,
+      "styles": 2,
+      "digest": "7daba188987e47fff15fd021323d9bfbb655bdf956f7c834e019117da1cbeeb8"
+    },
+    "isolatedRuntimeFiles": 11,
+    "syntheticKey": true,
+    "observerEnabled": false,
+    "publicationEnabled": false,
+    "deployable": false
+  },
+  "publications": {
+    "total": 65,
+    "domain1": 24,
+    "domain2": 19,
+    "domain3": 22,
+    "canonicalBlob": "6125fe2fe2e16b63b16cd2db698960af0cc524ee"
+  },
+  "tests": {
+    "unitTestsPassed": 8,
+    "unitTestsFailed": 0,
+    "chromium": {
+      "passed": true,
+      "realChromium": true,
+      "actualPinnedSupabaseSDK": true,
+      "actualInstitutionalController": true,
+      "syntheticAuthAndAccess": true,
+      "actualHistoricalSnapshotLoaded": true,
+      "observationVerified": true,
+      "subrequestsPerPositiveObservation": 22,
+      "lateResponseHTTP200AfterLogout": true,
+      "UIStayedHiddenAndInputCleared": true,
+      "localOrSessionStorageEntries": 0,
+      "unexpectedNetworkRequests": 0,
+      "realHostedLogin": false
+    },
+    "wrangler": {
+      "version": "4.171.1",
+      "dryRunPassed": true,
+      "workerBundleKiB": 281.15,
+      "gzipKiB": 67.56,
+      "reportedAssetReadCount": 113,
+      "localInventoryCountBeforeWrangler": 108,
+      "countDifferenceReconciliationRequired": true
+    },
+    "workerd": {
+      "passed": true,
+      "localOnly": true,
+      "observerDisabled404": true,
+      "protectedSnapshotWithoutCredentialsDenied": true,
+      "actualStaticAssetAfterInternalRedirect": true,
+      "positiveObservationOnWorkerd": false
+    }
+  },
+  "previousAttempts": [
+    {
+      "id": 53200360156,
+      "result": "failure",
+      "reason": "Chromium timeout"
+    },
+    {
+      "id": 53234109887,
+      "result": "failure",
+      "reason": "admin workspace was not loaded"
+    },
+    {
+      "id": 53234112132,
+      "result": "failure",
+      "reason": "workspace and internal static redirect tests"
+    },
+    {
+      "id": 53234447874,
+      "result": "failure",
+      "reason": "workspace hidden until historical snapshot load; dry-run and workerd passed"
+    },
+    {
+      "id": 53234739621,
+      "result": "failure",
+      "reason": "synthetic logout request failure; snapshot and observation completed; workerd passed"
+    },
+    {
+      "id": 53234999525,
+      "result": "cancelled",
+      "reason": "stalled late-response synchronization; cancelled only this test run; generic quality checks passed"
+    }
+  ],
+  "guardrails": {
+    "mainUnchanged": true,
+    "workerNameLocalOnly": "lcm-03g18s-local-only",
+    "uploaded": false,
+    "promoted": false,
+    "prodTouched": false,
+    "supabaseMutations": false,
+    "invitationsOrProfileWritesEnabled": false,
+    "independentReviewConfirmed": false
+  },
+  "remaining": [
+    "Reconcile pre-Wrangler and Wrangler asset counts and exact final asset manifest; verify current operational DEV version and binding inventory in read-only mode.",
+    "Use authorized DEV-only inputs, verify exact institutional snapshot/current canonical delta and operational target; no synthetic keys for deployment.",
+    "Prepare specific isolated DEV version upload without traffic promotion only after authorization and readiness. Hosted authentication and positive observation on actual Cloudflare edge still require verification; no real independent reviewer or publication authorization."
+  ]
+}
