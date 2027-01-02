@@ -74,7 +74,9 @@ jobs:
           # Run actual pinned browser dependencies. No saved page/artifact, no
           # external browser navigation; all requests intercepted by the driver.
           (cd "$TMPDIR/op" && npx --no-install playwright install --with-deps chromium)
-          node 03g18s/browser-full.cjs "$bundle" "$q" "$TMPDIR/op"
+          browser_status=0
+          node 03g18s/browser-full.cjs "$bundle" "$q" "$TMPDIR/op" || browser_status=$?
+          echo "LCM_18S_BROWSER_STATUS $browser_status"
           # Wrangler bundle and local HTTPS emulator only. The config cannot
           # address the DEV or PROD worker name; no version upload or promotion.
           npm install --prefix "$TMPDIR/tools" --no-audit --no-fund --save-exact wrangler@4.171.1
@@ -84,4 +86,5 @@ jobs:
           "$wrangler" dev --local --local-protocol https --ip 127.0.0.1 --port 8787 --config "$bundle/wrangler.local-only.json" > "$TMPDIR/workerd.log" 2>&1 &
           worker_pid=$!
           node 03g18s/local-probe.cjs 8787
+          test "$browser_status" -eq 0
           echo LCM_18S_REHEARSAL_COMPLETE_NOT_UPLOADED
