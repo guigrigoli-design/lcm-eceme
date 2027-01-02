@@ -12,15 +12,16 @@ const user={id:uid,aud:"authenticated",role:"authenticated",email:"fixture@examp
 async function main(){
  const f=await fixture(),snapshot=JSON.parse(fs.readFileSync(path.join(root,"private-server/snapshot.json"))),{createWorker}=require(path.join(root,"tools/dev-worker/runtime.cjs")),worker=createWorker(snapshot),env={...f.env,LCM_DEV_SNAPSHOT_DIGEST:snapshot.snapshotDigest,LCM_DEV_PUBLICATION_MODE:"disabled"};
  const browser=await chromium.launch({headless:true}),context=await browser.newContext({serviceWorkers:"block"}),page=await context.newPage(),errors=[],unexpected=[],authCalls=[],observations=[];
- let role="administrator",active=true,delayed=false,release,observed;
- page.on("pageerror",()=>errors.push("PAGE_ERROR"));
+ let role="administrator",active=true,delayed=false,release,observed,phase="initial";
+ page.on("pageerror",e=>errors.push(e.name));
+ page.on("requestfailed",r=>{if(new URL(r.url()).origin===AUTH)errors.push("AUTH_REQUEST_FAILED");});
  const assets=path.join(root,"dist-auth-preview"),csp=fs.readFileSync(path.join(assets,"_headers"),"utf8").match(/Content-Security-Policy: ([^\n]+)/)[1];
  const resolve=async route=>{
   const req=route.request(),u=new URL(req.url()),p=u.pathname,verb=req.method();
   if(u.origin===AUTH){
-   const headers={"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Headers":"*","Access-Control-Allow-Methods":"GET,POST,OPTIONS","Vary":"Origin"};
+   const headers={"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info, x-supabase-api-version, prefer, accept-profile, content-profile, range","Access-Control-Allow-Methods":"GET,POST,OPTIONS","Vary":"Origin"};
    const json=x=>route.fulfill({status:200,headers,contentType:"application/json",body:JSON.stringify(x)});
-   if(verb==="OPTIONS")return route.fulfill({status:204,headers,body:""});
+   if(verb==="OPTIONS"){const requested=(await req.allHeaders())["access-control-request-headers"];if(requested)headers["Access-Control-Allow-Headers"]=requested;return route.fulfill({status:204,headers,body:""});}
    assert.equal((await req.allHeaders()).apikey,KEY,"SDK_KEY_NOT_PLACEHOLDER");
    authCalls.push(p);
    if(p==="/auth/v1/token"&&verb==="POST"&&u.searchParams.get("grant_type")==="password")return json({access_token:bearer(),token_type:"bearer",expires_in:100,expires_at:NOW+100,refresh_token:"fixture-refresh-token",user});
@@ -47,21 +48,21 @@ async function main(){
  try{
   await context.route("**/*",r=>resolve(r).catch(async()=>{unexpected.push("ROUTE_ASSERTION");await r.abort().catch(()=>{});}));
   await page.clock.setFixedTime(new Date(NOW*1000));
-  await page.goto(ORIGIN+"/auth-dev.html?lang=pt");
+  phase="navigation";await page.goto(ORIGIN+"/auth-dev.html?lang=pt");
   const panel=page.locator("#observer-read-only-panel"),field=panel.getByLabel("Identificador da proposta"),button=panel.getByRole("button",{name:"Consultar proposta"}),status=panel.getByRole("status");
   assert.equal(await panel.isVisible(),false);assert.equal(await page.locator("#admin-invite").isVisible(),false);
-  await page.locator("#email").fill("fixture@example.invalid");await page.locator("#password").fill("fixture-only-password");await page.locator("#login").getByRole("button",{name:"Entrar",exact:true}).click();
-  await panel.waitFor({state:"visible",timeout:15000});assert.equal(await page.locator("#admin-invite").isVisible(),false);
+  phase="login";await page.locator("#email").fill("fixture@example.invalid");await page.locator("#password").fill("fixture-only-password");await page.locator("#login").getByRole("button",{name:"Entrar",exact:true}).click();
+  phase="admin-panel";await panel.waitFor({state:"visible",timeout:15000});assert.equal(await page.locator("#admin-invite").isVisible(),false);
   assert.equal(await button.isDisabled(),true);await field.fill("inválido");assert.equal(await button.isDisabled(),true);await field.fill(D);await button.click();
-  await panel.getByText("Observação verificada.",{exact:true}).waitFor({timeout:15000});assert.equal(await panel.getByText("Publicação bloqueada.",{exact:true}).isVisible(),true);
+  phase="observation";await panel.getByText("Observação verificada.",{exact:true}).waitFor({timeout:15000});assert.equal(await panel.getByText("Publicação bloqueada.",{exact:true}).isVisible(),true);
   assert.equal(f.calls.length,22);assert.equal(await panel.getByRole("button").count(),1);
   assert(authCalls.includes("/rest/v1/rpc/lcm_admin_session_valid"));
-  delayed=true;const started=new Promise(r=>observed=r);await button.click();await started;
+  phase="logout-inflight";delayed=true;const started=new Promise(r=>observed=r);await button.click();await started;
   await page.locator("#logout").click();await panel.waitFor({state:"hidden"});assert.equal(await field.inputValue(),"");release();await page.locator("#login").waitFor({state:"visible"});
   assert.equal(await panel.getByText("Observação verificada.").count(),0);
   assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
   assert.equal(observations.length,2);assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
   console.log("LCM_18S_CHROMIUM_PASS real_sdk real_controller no_external_network logout_inflight read_only");
- }finally{if(release)release();await browser.close();}
+ }catch(e){console.error("LCM_18S_BROWSER_DIAGNOSTIC",JSON.stringify({phase,authCalls,observations:observations.length,errors,unexpected}));throw e;}finally{if(release)release();await browser.close();}
 }
 main().catch(e=>{console.error("LCM_18S_CHROMIUM_FAILED",e.name);process.exitCode=1;});
