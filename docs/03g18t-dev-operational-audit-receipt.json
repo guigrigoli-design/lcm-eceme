@@ -1,0 +1,580 @@
+{
+  "package": "03G.18T",
+  "status": "READ_ONLY_DEV_AUDIT_AND_EXACT_ASSET_INVENTORY_PASSED_UPLOAD_NOT_AUTHORIZED",
+  "canonicalSource": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+  "testedCommit": "79b70e2ae0fcef3fc085899148472aebabfed83d",
+  "runId": 53235991576,
+  "jobId": 164860018705,
+  "conclusion": "success",
+  "completedAtUtc": "2027-01-02T02:30:13.6664366Z",
+  "tests": {
+    "passed": 9,
+    "failed": 0,
+    "actualChromiumPinnedSdkAndController": true,
+    "actualLocalWorkerd": true,
+    "wranglerDryRun": true,
+    "wranglerVersion": "4.171.1",
+    "upstreamSynthetic": true,
+    "realAuthenticatedEdgeNotTested": true
+  },
+  "assetAudit": {
+    "beforeBrowser": {
+      "fileCount": 108,
+      "directoryCount": 5,
+      "entryCount": 113,
+      "digest": "7daba188987e47fff15fd021323d9bfbb655bdf956f7c834e019117da1cbeeb8",
+      "directories": [
+        "js",
+        "js/modules",
+        "lcm-admin",
+        "vendor",
+        "vendor/licenses"
+      ],
+      "hidden": []
+    },
+    "beforeWrangler": {
+      "fileCount": 108,
+      "directoryCount": 5,
+      "entryCount": 113,
+      "digest": "7daba188987e47fff15fd021323d9bfbb655bdf956f7c834e019117da1cbeeb8",
+      "directories": [
+        "js",
+        "js/modules",
+        "lcm-admin",
+        "vendor",
+        "vendor/licenses"
+      ],
+      "hidden": []
+    },
+    "afterWrangler": {
+      "fileCount": 108,
+      "directoryCount": 5,
+      "entryCount": 113,
+      "digest": "7daba188987e47fff15fd021323d9bfbb655bdf956f7c834e019117da1cbeeb8",
+      "directories": [
+        "js",
+        "js/modules",
+        "lcm-admin",
+        "vendor",
+        "vendor/licenses"
+      ],
+      "hidden": []
+    },
+    "comparison": {
+      "actualFiles": 108,
+      "directories": 5,
+      "allEntries": 113,
+      "wranglerReported": [
+        113
+      ],
+      "unchanged": true,
+      "exactFileMatch": false,
+      "manifest": [
+        [
+          "_headers",
+          "ea72cd268e777940165ec09d2b930951e235ead68312d67b459e5c69319ccbd5"
+        ],
+        [
+          "adriana.png",
+          "0faf45e1828e280695bdedb8fe301ec2761142226bf8da97e0abe993da040f97"
+        ],
+        [
+          "alfeu.png",
+          "6ffc2f94fe937a903488259c1b0ec4a4b122881e8a7913eb8c7afc38d2410fc0"
+        ],
+        [
+          "ariel.png",
+          "81c1699ae6cad6397ad4f44a6cc7216917809ac4e72a1acb1038402ce4722c4d"
+        ],
+        [
+          "auth-dev.css",
+          "15bd291045379cfb21969681a3f264c84a684a0eb6490c8d6f6beffc0a777cc4"
+        ],
+        [
+          "auth-dev.html",
+          "691219d63df0282ddc55997abdd432470a03428219a21dbb1909e204b60f057b"
+        ],
+        [
+          "barcellos.png",
+          "98772dffbfd3fb193c8cdd728aff680de452551a2a7ec7920450d30d3dc3f814"
+        ],
+        [
+          "bemvindo.png",
+          "f237e5767f3184bec9c74f4ff399a68d276e421267c9d85c64073bf78ab950f5"
+        ],
+        [
+          "betat.png",
+          "03265ba26cf15165b89068ce6e3d629036f47a0263b7f4796fa45177b551fb3e"
+        ],
+        [
+          "branquinho.png",
+          "c8ee0560db60158bcf45e7f224539517e6400caebb9badddf7ace3f8898ad7a5"
+        ],
+        [
+          "brasao-lcm.png",
+          "b74fba469819ca04521b2f8de2642bedb624d8c1b390764878a1d53b83ef81d9"
+        ],
+        [
+          "brasil.png",
+          "6dea9a96336a0584b1411cd4e3c573c8eda02d61f9c1c9e116db2011fcad05c2"
+        ],
+        [
+          "carloshenrique.png",
+          "cea056b5a123e3ad5f9dfb67beac122107c4ec48f4d3bb91cb8859f3488a20bc"
+        ],
+        [
+          "danielcorrea.png",
+          "a75accfaaf93410ead26545e82f54fb54264dc96df85622224d8ff09e1e3985f"
+        ],
+        [
+          "data_coordinators.json",
+          "03a148638f19125b00471b255a62007688be1b8b06179e7b8be6ebc2badcdf2e"
+        ],
+        [
+          "data_domains.json",
+          "2634848b4a8734f7ccea65e828f4168b3e274c15323451369e9aab5e3f8ab578"
+        ],
+        [
+          "data_emeriti.json",
+          "3087498b5fb850692a9979f7405b780c7fc0696b6e590da29e348ca88e244b6e"
+        ],
+        [
+          "data_events.json",
+          "5ae25267eb272312287e838bb3e4019c9244cae29cd4aa0f17dcbf6197970f0c"
+        ],
+        [
+          "data_ic.json",
+          "1d424c0f2e1db900dc6351b4e8764a17e015e1a3bd86d2656bf095229193b2a4"
+        ],
+        [
+          "data_intro.json",
+          "740d7e079c1d2d6252f444bc43543303f15362bea852a1813355f55e36de1ebc"
+        ],
+        [
+          "data_news.json",
+          "551f9877daf219e692592a09677017a5ad5d01cf7b10a1b06efbc462c849f99f"
+        ],
+        [
+          "data_publications.json",
+          "e76e5fb23869eefbb1f1c08297c1c0bb3d7a1e1ea8940f791152a33ff8d7edfe"
+        ],
+        [
+          "data_researchers.json",
+          "6ee1b7e8e20700dd5817a47368520f1c44c0eae77686df8431dc313ef5c8bccb"
+        ],
+        [
+          "data_theses.json",
+          "5f93a639826019e8e0d57c6cb2bd905d9e0adf78703d165aaf5d33763c42ed51"
+        ],
+        [
+          "deotti.png",
+          "f1f7c4a91213f93447ad5e1a7e0da9359c65d8849e84c691ad77b1dae5443e2c"
+        ],
+        [
+          "diniz.png",
+          "f65cc4ac6761941b5f66f288413e0ef4c8dd6744757e337a2a40313676645a03"
+        ],
+        [
+          "dominio1.png",
+          "b8b44866a5f8ccf054012619c2d1e25a501e304bb09927488484459a0a8e3db8"
+        ],
+        [
+          "dominio2.png",
+          "57edd73b3db4e9b2b36bc870fef210fb8a30efcbfff7341ebbfbd935e0e57c37"
+        ],
+        [
+          "dominio3.png",
+          "7cf18619faa6df5a2f1cb659e875ab454bd8dfce72e138943c82a2d63cbd487a"
+        ],
+        [
+          "duran.png",
+          "704ca3e7b7c73c98311ca31ba80a64ebddf4be587e7941c2ca41459b85350692"
+        ],
+        [
+          "ebio.png",
+          "6dd2b790a6463ef5de1d665700a6990d3d8c62dd27970ed6ca2feece6dffa55f"
+        ],
+        [
+          "elany.png",
+          "acc138f1edcf42e06473c653ffe8087f5b1c0a5274aafc477ab90a189eae96f3"
+        ],
+        [
+          "eliezer.png",
+          "6ea01b0939e4927652df3872f6601682efe69a98ec31585785cda2d686e32bda"
+        ],
+        [
+          "esley.png",
+          "e31efceff8d8549cc5056f598a495588b5f8aa8935490aacae87bd6e605bcc78"
+        ],
+        [
+          "fiuzaneto.png",
+          "6e509dbb72338a147a918b19c515b788bb046f27173a793f5398d2c5b6efc82f"
+        ],
+        [
+          "grigoli.png",
+          "1cb567cc41b75b2365ddc2cbf847e0061126e20cbb7f24805d5f31684445f461"
+        ],
+        [
+          "guilhermediniz.png",
+          "9d324f109ecd1f817c7eabd16f85c93c30e39091f057e2f0bcb6fa4f960e36b8"
+        ],
+        [
+          "henrique.png",
+          "91e816d9652eee17acc562d6bc51a1fb01bd872e54ab8908e44fafecc92246fc"
+        ],
+        [
+          "index.html",
+          "e88b2ae880010bdcbe4948dcfde782e200746578d9cd6a4c099c7ab66cc75dce"
+        ],
+        [
+          "israel.png",
+          "d85b0f07921b9c2067104931b3dc478be10e553c6ee457adcec1a15703703463"
+        ],
+        [
+          "jairo.png",
+          "b43ef039d124c89eb17b9dce65e5ec5105a46db87d38d43bb0659127b444c276"
+        ],
+        [
+          "josias.png",
+          "2660e5ecb0ef960eec06163bd7e13e28676b0d6e08a76568b8bae29e0a3018fd"
+        ],
+        [
+          "js/app_core.js",
+          "fef1d1c1c4c7328fd8bce32056f85f8e9f7e1b7c41acd8dce69285ae71efa1cb"
+        ],
+        [
+          "js/auth-dev-config.js",
+          "c38cda9d047288b10a4dc02a7b680cf09b6f9767d2cbd7f4fd624aa584fe3320"
+        ],
+        [
+          "js/auth-dev-page.js",
+          "8bf85ba737d7b2256a11882f6d67be23c3dd076ed474ed8934a0495ca411a220"
+        ],
+        [
+          "js/auth-i18n.js",
+          "2f99ac807350a84afed31dd8b1a42de2fe9f3b0154bed2a321c866273e1de389"
+        ],
+        [
+          "js/content-safety.js",
+          "683a4eeb336c1932f163dfef3781417a455fa19e30eee4ff5cff50213e196e77"
+        ],
+        [
+          "js/lcm-auth.js",
+          "a811d72f1ff04f556246ef1c86e5e6b37f8c63a81590acdcb5bdb1f4e0f5edbf"
+        ],
+        [
+          "js/modules/view_cnp.js",
+          "a1ff99bbe9ae4e58f20b788a25004dfa250286e194225fdae6b9525383b318b8"
+        ],
+        [
+          "js/modules/view_contact.js",
+          "289f290f834063562589f2422378573d9790681dba1f257531c045c7e9f791ec"
+        ],
+        [
+          "js/modules/view_domains.js",
+          "ec29beccd07a6ba4d0597a9b5fc607bfebd592b15bcb8a0e5781e446a2a85557"
+        ],
+        [
+          "js/modules/view_emeriti.js",
+          "1b84517b45b5a51de085dec30bb0a14d48d289c3d285f13c3aedb0dfd62b44ad"
+        ],
+        [
+          "js/modules/view_events.js",
+          "69d84fcc79fa77ab3dbf318d9d363a3b9d3a8645ad332dc4d3e6785077422949"
+        ],
+        [
+          "js/modules/view_home.js",
+          "9b3e3f1e856485dd13b003cc7b93cc055cf0df07cad58e1341562d36e5415548"
+        ],
+        [
+          "js/modules/view_leadership.js",
+          "33ecd7d9eb465cdc3cd7131f8f77b04123f0c452ba63a11c6b218640441e663c"
+        ],
+        [
+          "js/modules/view_publications.js",
+          "c1407ba085beaf5a82979a411f27bcb0271dde2df66fa315ab471ce21f30182a"
+        ],
+        [
+          "js/modules/view_researchers.js",
+          "bdd088a702737f403bccd96fbc95e7f27676df3d71c1ae80bac6217e1a0451ae"
+        ],
+        [
+          "js/modules/view_theses.js",
+          "45b71b2e001bec65ce916f175e544faf252ba77badddffc4b2005a387ab6ebed"
+        ],
+        [
+          "juliocesar.png",
+          "c8600e61600a0ac7097b85225e7bbc2fa6cf27c2fe81033faa72385836b5fed4"
+        ],
+        [
+          "lcm-admin/academic-model.js",
+          "1c2302f6844e500fec02cdb99f5ca1a5edaf3b7a0830916b43fe229d099816cd"
+        ],
+        [
+          "lcm-admin/admin-editor.js",
+          "46f8e5228340c8de75a087ec00f41cc66161537213b0a622eafb83b97074c8c6"
+        ],
+        [
+          "lcm-admin/admin-model.js",
+          "f0993224ee5836d0a7a68e7e467071fe06a8b90b72f57d86e9a92d1f69d997b1"
+        ],
+        [
+          "lcm-admin/connected-client.js",
+          "90f79e4d04a201f8c860899af8b6bb0ca8ed93bd3034b025b47fff0aeb5192e0"
+        ],
+        [
+          "lcm-admin/dev-baseline.js",
+          "e531acc21d646dbe75738e70d30ebc18ff2e3e931df79245418b8fc1b3189728"
+        ],
+        [
+          "lcm-admin/dev-client.js",
+          "b871485b4508bce59583f62d7572d7521e8065e5812054b6ce56cee9cee4320b"
+        ],
+        [
+          "lcm-admin/dev-transport.js",
+          "765251fa468e00088173345a0298f777d157d58776fbe1e6e27eed6e45f11949"
+        ],
+        [
+          "lcm-admin/draft-client.js",
+          "2d74afc835ee134f8987d50e251d7344de48ef158e400e216ba4a39678cb7a23"
+        ],
+        [
+          "lcm-admin/draft-ui.js",
+          "d7b9d73f7d1f507c587434964af0ade31660b494d5aadef838d898e17f60ba40"
+        ],
+        [
+          "lcm-admin/ic-model.js",
+          "3483d01a5fd619ee27d690bfe5d893689e35a1c4b96ad1d57256f9a570fdda46"
+        ],
+        [
+          "lcm-admin/institutional-mount.js",
+          "2db51368366e43dd7c39ccb520fcf6d06f8a6300b6c363ed90e6711b45e4b800"
+        ],
+        [
+          "lcm-admin/institutional-session.js",
+          "9c12eebac1236bcc147a17b946fb7a1b69bd6ee50cbb349d1c6f94565b67b139"
+        ],
+        [
+          "lcm-admin/intro-model.js",
+          "078ee95324dc892a07f68d0df2fe22b72523d8e455a6c1a41317cac7b9bb41ac"
+        ],
+        [
+          "lcm-admin/members-model.js",
+          "0878477df0e65da179be1d8e051f24d6a4a657bfc7964900620eaa8e59ef1430"
+        ],
+        [
+          "lcm-admin/observer-browser.js",
+          "f12d41c0ffa467003a801b75a7064a7a99fa3362041cdd73d70a6218a5f36063"
+        ],
+        [
+          "lcm-admin/panel.css",
+          "2bdd5f2df63beff0f9055e65d3fc2a44b1e062aab5a067d02f796fd06c4b3fba"
+        ],
+        [
+          "lcm-admin/publication-review-ui.js",
+          "75ffd0e84d50caef4d82bc9e8e65a2f86437144b27a79f558ab27e584a2fc015"
+        ],
+        [
+          "lcm-admin/publication-submission-ui.js",
+          "5a64381352399c4f766a8579db3da5622bf353e7cf4c8df4e2b3c8870fee8048"
+        ],
+        [
+          "lcm-admin/safety.js",
+          "683a4eeb336c1932f163dfef3781417a455fa19e30eee4ff5cff50213e196e77"
+        ],
+        [
+          "lcm-admin/structure-model.js",
+          "ae2f89ee031b965ceaf97a1cc3e1037dea9b27cfe35b193ab65c294e31abb197"
+        ],
+        [
+          "lorena.png",
+          "a3e17694588cb8be2f61c1af862cba7eaeff2c85b1b10967af03636430076ab0"
+        ],
+        [
+          "magda.png",
+          "239812df7b6d2155e448d7bf6e7c1efbaa54d63670325dfab972a642d8c7f061"
+        ],
+        [
+          "mardonio.png",
+          "c587e80fc02fb1c4f42e385a5d42b69a7759a4007538008dec740a871f0ac2e7"
+        ],
+        [
+          "marinho.png",
+          "1ec46628e023ec498231f8b81a680afaaa532a9d7c75fc3bd5a4eff3b09ab2b0"
+        ],
+        [
+          "marinho2.png",
+          "d18e39b9bd12b2f0a6121eddd3fb021a3879772ad3dfddbfb6d19bb7de154c55"
+        ],
+        [
+          "martini.png",
+          "78457184a3d200efa12b16545742a546f5754fdcbd724349a80a8034e2adcca7"
+        ],
+        [
+          "migon.png",
+          "a0c59338048e623d1db5eae5b9195fc03ef268080c000c8f18068f63a83be4f1"
+        ],
+        [
+          "mila.png",
+          "8972a8acfb217c115e507920b89381561f4b988a9404e0e2dab5734d7f0d4b21"
+        ],
+        [
+          "moleiro.png",
+          "742da2dba4fad9535c4472d1dc9717d6acd1fad01c9dec0a6cc4fdf8715791af"
+        ],
+        [
+          "montenegro.png",
+          "8ea658f7bac23473fe1a5aee983f9c5c47e11e9fd44d15cc0cb2cf6a0442479e"
+        ],
+        [
+          "pabloahedo.png",
+          "04988bdb8a5808f93c984490a1d797cca7a834841996a8a5795410f4dc93b629"
+        ],
+        [
+          "parra.png",
+          "4f73496399c686ec5a37c0a3598ec60c87612baa5d5d999005a2568f9b4cf460"
+        ],
+        [
+          "rabelo.png",
+          "8edb6193748ebfe1ae6da8dd87f332ea18649d75f2d56be341185740f4fa3170"
+        ],
+        [
+          "rafaelpinheiro.png",
+          "4d7c2cf36dd712046734abadc23f68a4633ae4837cfc17a0ab1c4146e1cbd0d8"
+        ],
+        [
+          "reis.png",
+          "40277794bfb55d1b4326a581e309676b4a95b9c61bd79531349fb6d1aa232012"
+        ],
+        [
+          "saloes.png",
+          "7f6e0e110f6aa05125623b184a984f50866ceb2a85fc886a2d5e14e1f504c1e8"
+        ],
+        [
+          "seelig.png",
+          "889e642609307a34ba11c820452413d80c98e4cdd1df321d71d193abbf0d4038"
+        ],
+        [
+          "serra.png",
+          "3a8a87eac5f4e12f5833f67b86ea1bc77163e6d5ab85ea1001802aeabec10f5c"
+        ],
+        [
+          "shoji.png",
+          "dde6f1c6a0db145ca38b2da0ee3cc91106a6ca12e18bc48551bd77476841eeb0"
+        ],
+        [
+          "silvalima.png",
+          "015a3011827bfd73598b9442163b60158ac9f6a3043d8144a10c9afe70ea3f7d"
+        ],
+        [
+          "tarso.png",
+          "951e6e67faaaf1e034b5d4a39694a60eff54628035ae16ee960d3072af857aa6"
+        ],
+        [
+          "tbandeira.png",
+          "c996b4b1d13e7a386e99aff2bdcd51668ff66488910e3191ee533ff2abc16051"
+        ],
+        [
+          "teixeira.png",
+          "87f60ee17ea602ad582cb0aab077709326a0e7171719d51d0d56e58e77be60c2"
+        ],
+        [
+          "thiago.png",
+          "fdfa97698f79d83a1c1adb4769ce3f16200844a2c3172c28d906b51ad88baf59"
+        ],
+        [
+          "thiagocardoso.png",
+          "119981727d01f4ebf375ab287fbb87158b56e6867a439b1692bf3e4403a9535c"
+        ],
+        [
+          "valente.png",
+          "3a5bbe106654aa9288cf85d0eeaa11ff7ca3aa06d7f5d541bf262b831679ede3"
+        ],
+        [
+          "vasques.png",
+          "998827eb2024fc0e0dda402ad965163538a89cb4ef62067b69da246254dba52b"
+        ],
+        [
+          "vendor/licenses/supabase-LICENSE",
+          "334dd6820e2eaeab2064e7c59001b810566728a28a41a7c1dbf69bbee17d0936"
+        ],
+        [
+          "vendor/supabase.js",
+          "41d8bb734a812c41b876a55beb410fe817b5f3910effa2c0cae5199efdd1e474"
+        ]
+      ]
+    },
+    "interpretation": "The 113 CLI-reported count exactly equals 108 regular files plus 5 enumerated directories. All regular-file paths and hashes are invariant. CLI log implementation was not independently located; the arithmetic reconciliation is observed, its internal counting algorithm is not directly verified."
+  },
+  "cloudflareReadOnly": {
+    "worker": "lcm-eceme-dev",
+    "activeVersionShort": "6ae7e594",
+    "trafficPercent": 100,
+    "previousVersionShort": "8f08b9c2",
+    "accessPolicyApplies": true,
+    "workersDevUrlEnabled": true,
+    "previewUrlsEnabled": false,
+    "customDomainsOrZoneRoutesPresent": false,
+    "overviewAssetsBinding": "ASSETS",
+    "compatibilityDate": "2026-12-07",
+    "compatibilityFlags": [
+      "nodejs_compat"
+    ],
+    "buildRepository": "guigrigoli-design/lcm-eceme",
+    "buildBranch": "integration/03g9a-dev-functional",
+    "buildCommand": "true",
+    "deployCommand": "node scripts/cloudflare-protected-dev.cjs --upload",
+    "buildsDisabled": false,
+    "productionWorkerSettingsNotInspected": true,
+    "publicationMode": "explicit-dev-review-only-v1",
+    "observerModePresent": false,
+    "runtimeNamesObserved": [
+      "LCM_ACCESS_ALLOWED_EMAIL",
+      "LCM_ACCESS_AUDIENCE",
+      "LCM_ACCESS_TEAM_ORIGIN",
+      "LCM_DEV_CANONICAL_GITHUB_READ_TOKEN",
+      "LCM_DEV_DRAFT_HMAC_SECRET",
+      "LCM_DEV_PUBLICATION_HMAC_SECRET",
+      "LCM_DEV_PUBLICATION_MODE",
+      "LCM_DEV_PUBLISHABLE_KEY",
+      "LCM_DEV_SNAPSHOT_DIGEST"
+    ],
+    "credentialValuesNotReadOrExported": true,
+    "credentialScopeAndValidityNotRevalidated": true
+  },
+  "nextGate": {
+    "target": "lcm-eceme-dev",
+    "method": "version-only upload following explicit authorization and an audited isolated credential path, no promotion",
+    "candidateObserverMode": "disabled",
+    "candidatePublicationMode": "disabled",
+    "observerActivationSeparate": true,
+    "realPublishableKeyRequiredForOperationalBuild": true,
+    "noPlaceholder": true,
+    "credentialSource": "existing authorized DEV build secret, never export to repository or logs",
+    "verifyExistingConfigBeforeAttempt": true,
+    "requirePreservedExistingAccessAndBindings": true,
+    "requireNoPreviewUrls": true,
+    "requireSnapshotDigestMatch": true,
+    "runPrivateAuthenticDEVTestOnlyAfterControlledPromotionApproval": true,
+    "independentReviewRequiredForPublication": true
+  },
+  "changes": {
+    "cloudflare": false,
+    "supabase": false,
+    "main": false,
+    "prod": false,
+    "users": false,
+    "invites": false,
+    "upload": false,
+    "promotion": false,
+    "publication": false
+  },
+  "parallelQualityChecks": [
+    {
+      "id": 53235991396,
+      "name": "LCM quality checks",
+      "status": "in_progress",
+      "conclusion": null
+    }
+  ]
+}
