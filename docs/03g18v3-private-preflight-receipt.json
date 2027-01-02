@@ -1,0 +1,58 @@
+{
+  "package": "03G.18V.3",
+  "date": "2027-01-02",
+  "status": "PRIVATE_OPERATIONAL_PREPARATION_PASSED_NO_UPLOAD",
+  "candidate_commit": "0583fd7d3d7ca84ecfcb95e4869fbd2b472b7edf",
+  "integration_commit": "f9afcd15030798a8b2e3e9e523574506b7d7e0ba",
+  "canonical_main": "bff46ab11c3d136a2aaf4b49c339ffc7ca9f1015",
+  "github": {
+    "rehearsal_run": 53334532022,
+    "job": 165172579500,
+    "quality_run": 53334531878,
+    "integration_run": 53334692244,
+    "all_success": true,
+    "rehearsal_tests_passed": 15,
+    "dependency_count": 88
+  },
+  "cloudflare": {
+    "worker": "lcm-eceme-dev",
+    "build_id": "ba2f3f51-6fa9-4ad6-a9d5-ac11ed62470e",
+    "result": "success",
+    "marker": "LCM_18V_PRIVATE_OPERATIONAL_PREPARED_NO_UPLOAD",
+    "dependency_mode": "verified-build-install",
+    "dependency_count": 88,
+    "assets": 108,
+    "server_unchanged": true,
+    "dev_publishable_key_verified_by_auth_settings": true,
+    "wrangler_dry_run": true,
+    "upload": false,
+    "promotion": false,
+    "active_version": "6ae7e594-afa5-48d1-810e-1d6bc71e25bc",
+    "active_traffic_percent": 100
+  },
+  "asset_summary": {
+    "count": 108,
+    "directories": 5,
+    "normalized_digest": "7daba188987e47fff15fd021323d9bfbb655bdf956f7c834e019117da1cbeeb8",
+    "server_files": 45,
+    "modified_asset_only": "js/auth-dev-config.js",
+    "snapshot_digest": "431f3a5f9ce5f716cd8a83d1d4db19557ee4010043f5ce36970b3e12a164e943"
+  },
+  "preserved": {
+    "canonical_main": true,
+    "prod": true,
+    "users": true,
+    "invites_blocked": true,
+    "profile_writes_disabled_in_candidate": true,
+    "publication_review_disabled_in_candidate": true,
+    "runtime_secrets_unchanged": true,
+    "access_protection_unchanged": true
+  },
+  "limitations": [
+    "Private dependency verification used npm's successful automatic install, exact package and lock manifests, package versions and contained symlinks; does not independently rehash every extracted package file against the registry tarball.",
+    "The real DEV key was confirmed only via read-only Auth settings endpoint, not authenticated user workflows.",
+    "No new version exists from this build; runtime acceptance and promotion not performed.",
+    "Any upload requires explicit authorization and a DEV-only scoped credential, not the broad Workers Builds token."
+  ],
+  "next": "03G.18W scoped DEV version upload only; no traffic promotion, after authorization"
+}
