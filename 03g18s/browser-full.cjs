@@ -14,21 +14,21 @@ async function main(){
  const browser=await chromium.launch({headless:true}),context=await browser.newContext({serviceWorkers:"block"}),page=await context.newPage(),errors=[],unexpected=[],authCalls=[],observations=[],snapshots=[];
  let role="administrator",active=true,delayed=false,release,observed,phase="initial";
  page.on("pageerror",e=>errors.push(e.name));
- page.on("requestfailed",r=>{if(new URL(r.url()).origin===AUTH)errors.push("AUTH_REQUEST_FAILED");});
+ page.on("requestfailed",r=>{if(new URL(r.url()).origin===AUTH)errors.push({kind:"AUTH_REQUEST_FAILED",path:new URL(r.url()).pathname,method:r.method(),reason:r.failure()?.errorText??null});});
  const assets=path.join(root,"dist-auth-preview"),csp=fs.readFileSync(path.join(assets,"_headers"),"utf8").match(/Content-Security-Policy: ([^\n]+)/)[1];
  const resolve=async route=>{
   const req=route.request(),u=new URL(req.url()),p=u.pathname,verb=req.method();
   if(u.origin===AUTH){
    const headers={"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info, x-supabase-api-version, prefer, accept-profile, content-profile, range","Access-Control-Allow-Methods":"GET,POST,OPTIONS","Vary":"Origin"};
    const json=x=>route.fulfill({status:200,headers,contentType:"application/json",body:JSON.stringify(x)});
-   if(verb==="OPTIONS"){const requested=(await req.allHeaders())["access-control-request-headers"];if(requested)headers["Access-Control-Allow-Headers"]=requested;return route.fulfill({status:204,headers,body:""});}
+   if(verb==="OPTIONS"){const requested=(await req.allHeaders())["access-control-request-headers"];if(requested)headers["Access-Control-Allow-Headers"]=requested;return route.fulfill({status:204,headers});}
    assert.equal((await req.allHeaders()).apikey,KEY,"SDK_KEY_NOT_PLACEHOLDER");
    authCalls.push(p);
    if(p==="/auth/v1/token"&&verb==="POST"&&u.searchParams.get("grant_type")==="password")return json({access_token:bearer(),token_type:"bearer",expires_in:100,expires_at:NOW+100,refresh_token:"fixture-refresh-token",user});
    if(p==="/auth/v1/user"&&verb==="GET")return json(user);
    if(p==="/rest/v1/rpc/lcm_access_context"&&verb==="POST")return json([{user_id:uid,display_name:"Conta sintética",role,domain_id:1,mfa_required:false,access_granted:true}]);
    if(p==="/rest/v1/rpc/lcm_admin_session_valid"&&verb==="POST")return json(active);
-   if(p==="/auth/v1/logout"&&verb==="POST")return route.fulfill({status:204,headers,body:""});
+   if(p==="/auth/v1/logout"&&verb==="POST")return json({});
    unexpected.push("AUTH_ENDPOINT");return route.abort();
   }
   if(u.origin!==ORIGIN){unexpected.push("EXTERNAL_ORIGIN");return route.abort();}
@@ -75,8 +75,15 @@ async function main(){
   assert.equal(f.calls.length-priorCalls,22);assert.equal(await panel.getByRole("button").count(),1);
   assert(authCalls.includes("/rest/v1/rpc/lcm_admin_session_valid"));
   phase="logout-inflight";delayed=true;const started=new Promise(r=>observed=r);await button.click();await Promise.race([started,new Promise((_,reject)=>setTimeout(()=>reject(Error("PENDING_OBSERVATION_NOT_STARTED")),15000))]);
-  await page.locator("#logout").click();await panel.waitFor({state:"hidden"});assert.equal(await field.inputValue(),"");release();await page.locator("#login").waitFor({state:"visible"});
+  await page.locator("#logout").click();await panel.waitFor({state:"hidden"});assert.equal(await field.inputValue(),"");
+  const late=page.waitForResponse(r=>r.url()===ORIGIN+ROUTE&&r.request().method()==="POST",{timeout:15000});release();
+  const lateResponse=await late;assert.equal(lateResponse.status(),200);assert.equal(await lateResponse.finished(),null);
+  await page.locator("#login").waitFor({state:"visible"});
+  const finalPhase=await page.evaluate(()=>globalThis.__lcmTestTrace.filter(e=>e.step==="phase").at(-1));
+  assert.deepEqual(finalPhase,{step:"phase",phase:"login",role:null,hasError:false});
+  await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
   assert.equal(await panel.getByText("Observação verificada.").count(),0);
+  assert.equal(await panel.isVisible(),false);assert.equal(await field.inputValue(),"");
   assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
   assert.equal(observations.length,2);assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
   console.log("LCM_18S_CHROMIUM_PASS real_sdk real_controller verified_snapshot no_external_network logout_inflight read_only");
